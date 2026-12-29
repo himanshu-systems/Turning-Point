@@ -43,6 +43,14 @@ jobs:
             echo "::endgroup::"
           done
           [ -z "$failed" ] || { echo "::error::failed:$failed"; exit 1; }
+      - name: Three sealed ones, one by hand, and the count
+        if: always() && !cancelled()
+        env: { TP_COLOR: "1" }
+        run: |
+          . ~/.turning-point/env
+          time target/release/tp challenge --rounds 3 --clean
+          printf 'wrong 2\ntest\nrestart\nsubmit\n' | target/release/tp break --model script --finish --clean
+          target/release/tp tally
       - name: The records
         if: always()
         uses: actions/upload-artifact@v4

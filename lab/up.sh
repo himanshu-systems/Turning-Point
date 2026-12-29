@@ -23,16 +23,24 @@ again() { local n; for n in 5 15 45; do "$@" && return; sleep "$n"; done; "$@"; 
 
 say "Preflight"
 [ "$(uname -m)" = x86_64 ] || die "only tried on x86_64"
+command -v apt-get >/dev/null || die "only tried on Ubuntu; on another system follow https://docs.virtax.dev/setup/install"
+command -v cargo >/dev/null || echo "note: no cargo here yet. Turning Point itself needs Rust: https://rustup.rs"
 sudo -n true 2>/dev/null || die "$(id -un) needs sudo without a password: Virtax's installer uses it"
 [ -e /dev/kvm ] || die "no /dev/kvm: this computer cannot run virtual machines (use 'tp demo --backend sim' instead)"
 kernel=$(uname -r)
 [ "$(printf '%s\n' 6.17 "${kernel%%-*}" | sort -V | head -1)" = 6.17 ] || die "kernel $kernel is older than 6.17"
+# An unsigned host module is not loaded under Secure Boot, and the installer would find that out only at the end.
+if [ "$(od -An -t u1 -j 4 -N 1 /sys/firmware/efi/efivars/SecureBoot-* 2>/dev/null | tr -d ' ')" = 1 ]; then
+  die "Secure Boot is on, and Virtax's host module is not signed: turn it off in the firmware settings"
+fi
+memory=$(awk '/^MemTotal/{print int($2/1048576)}' /proc/meminfo)
+[ "$memory" -ge 7 ] || die "$memory GiB of memory: up to five machines of 1 GiB run at once, so 8 GiB are needed"
 free_gib() { df --output=avail -BG /var/lib | tr -dc 0-9; }
 # Virtax's worker keeps 20 GiB of the disk free. With less, machine writes wait
 # and nothing says why, so refuse here instead of hanging later.
 need=$((POOL_GIB + 22))
 [ "$(free_gib)" -ge "$need" ] || die "$(free_gib) GiB free at /var/lib, and this needs $need (pool $POOL_GIB + 20 held back by the worker + 2)"
-echo "kernel $kernel, $(nproc) cpus, $(awk '/^MemTotal/{printf "%.0f", $2/1048576}' /proc/meminfo) GiB memory, $(free_gib) GiB free"
+echo "kernel $kernel, $(nproc) cpus, $memory GiB memory, $(free_gib) GiB free"
 
 say "Packages"
 need_pkgs=()
