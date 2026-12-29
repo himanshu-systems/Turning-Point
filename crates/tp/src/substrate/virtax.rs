@@ -10,7 +10,7 @@ use tokio_stream::StreamExt;
 use tp_contract::{Reply, Request};
 use virtax::{Arrival, Bytes, Client, DiskState, Ended, Exec, PointState, RemoveDisks, Size, Typed, UsesService, Written};
 
-use super::{Captured, Fault, Faults, From, Inventory, Machine, Point, Tag, millis};
+use super::{Captured, Faults, From, Inventory, Machine, Point, Tag, millis};
 
 const RUN: &str = "tp.run";
 const ROLE: &str = "tp.role";
@@ -21,7 +21,7 @@ const HELPER: [&str; 2] = ["/usr/local/bin/tp-guest", "rpc"];
 pub struct Cluster {
     client: Client,
     image: String,
-    faults: Faults,
+    pub(super) faults: Faults,
 }
 
 /// A wait of the SDK's, with an end.
@@ -69,9 +69,6 @@ impl Cluster {
     }
 
     pub async fn start(&self, from: From<'_>, tag: &Tag) -> Result<Machine> {
-        if self.faults.due(Fault::NoMachines) {
-            bail!("INJECTED: no machine can be made");
-        }
         let origin = match from {
             From::Image => self.image_disk().await?,
             From::Point(point) | From::DiskOf(point) => {
@@ -102,7 +99,10 @@ impl Cluster {
                     .machines()
                     .create_oci(&disk.id, size)
                     .name(&name)
-                    .command(["/usr/local/bin/tp-guest", "boot"])
+                    // Arguments and no command: the image names its program in CMD, and with a command of our own
+                    // Virtax would hand it the image's CMD as arguments on top.
+                    .args(["/usr/local/bin/tp-guest", "boot"])
+                    .env("TP_RUSTC", "/usr/local/bin/tp-rustc")
                     .service(UsesService::new("turning-point"));
                 for (key, value) in labels() {
                     make = make.label(key, value);
@@ -110,9 +110,6 @@ impl Cluster {
                 within(120, "starting a machine", make.wait()).await
             }
         };
-        if self.faults.due(Fault::LoseAnswer) {
-            bail!("INJECTED: the answer to the request for a machine was lost");
-        }
         match started? {
             Arrival::Arrived(machine) => Ok(Machine { id: machine.id.to_string(), trial: tag.trial.clone() }),
             Arrival::CalledOff { machine, why, .. } => bail!("{} was called off: {why}", machine.id),
@@ -120,15 +117,15 @@ impl Cluster {
         }
     }
 
-    pub async fn ask(&self, machine: &Machine, request: &Request) -> Result<Reply> {
+    /// `said` is what is sent; `request` only says how long it may take.
+    pub async fn ask(&self, machine: &Machine, request: &Request, said: Vec<u8>) -> Result<Reply> {
         let limit: u64 = match request {
             Request::Build | Request::Cases { .. } | Request::PublicTest | Request::Step { .. } => 180,
             _ => 30,
         };
-        let input = serde_json::to_vec(request)?;
-        let said = async {
+        let answered = async {
             let exec = Exec::new(HELPER).timeout(Duration::from_secs(limit));
-            let typed = tokio_stream::iter([Typed::Chunk(input), Typed::End]);
+            let typed = tokio_stream::iter([Typed::Chunk(said), Typed::End]);
             let mut written = self.client.machine(machine.id.as_str()).exec(exec, typed).await?;
             let (mut out, mut err) = (Vec::new(), Vec::new());
             while let Some(part) = written.next().await {
@@ -142,7 +139,7 @@ impl Cluster {
             }
             bail!("the helper's output ended without saying how it ended")
         };
-        let out = within(limit + 5, &format!("asking {}", machine.id), said).await?;
+        let out = within(limit + 5, &format!("asking {}", machine.id), answered).await?;
         serde_json::from_slice(&out).with_context(|| format!("reading the helper's answer {:?}", String::from_utf8_lossy(&out)))
     }
 
@@ -194,13 +191,5 @@ impl Cluster {
     pub async fn remove_disk(&self, disk: &str) -> Result<()> {
         within(60, "removing a disk", self.client.disk(disk).remove()).await?;
         Ok(())
-    }
-
-    pub fn fault(&self, fault: Fault) {
-        self.faults.add(fault);
-    }
-
-    pub fn mend(&self) {
-        self.faults.clear();
     }
 }

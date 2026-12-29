@@ -200,6 +200,8 @@ impl Local {
         let body = json!({
             "model": self.model, "messages": said, "tools": tools, "parallel_tool_calls": false,
             "temperature": self.temperature, "seed": seed & 0x7fff_ffff, "max_tokens": room, "cache_prompt": true,
+            // On a processor without a GPU a model that thinks first gets nowhere in the time a try has.
+            "chat_template_kwargs": {"enable_thinking": false},
         });
         let mut request = self.http.post(format!("{}/chat/completions", self.url)).json(&body);
         if let Some(key) = &self.key {

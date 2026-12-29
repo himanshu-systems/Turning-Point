@@ -363,7 +363,14 @@ impl Lab {
             return Ok(None);
         }
         // Before anything is spent: is this the conversation of this machine?
-        let history = paired(save, conversation)?;
+        let history = match paired(save, conversation) {
+            Ok(history) => history,
+            Err(error) => {
+                trial.outcome = Outcome::InvalidState;
+                trial.why.push(format!("{error:#}"));
+                return Ok(None);
+            }
+        };
         let (machine, lease) = self.fork(&save.manifest, &save.point, &save.id, &self.tag("trial", &trial.id)).await?;
         let worked = self.work_and_judge(&machine, &lease, policy, history, trial).await;
         let passed = matches!(worked, Ok(())) && trial.outcome == Outcome::Pass;

@@ -27,7 +27,11 @@ jobs:
           cargo build --release --locked -p tp >build.log 2>&1 & building=$!
           time lab/up.sh
           wait $building || { tail -40 build.log; exit 1; }
+      - name: T01 to T10
+        env: { TP_COLOR: "1" }
+        run: . ~/.turning-point/env && time target/release/tp selftest
       - name: Every planted failure
+        if: always() && !cancelled()
         env: { TP_COLOR: "1" }
         run: |
           . ~/.turning-point/env

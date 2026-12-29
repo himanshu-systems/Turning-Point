@@ -8,6 +8,7 @@ pub mod model;
 pub mod record;
 pub mod recover;
 pub mod scenarios;
+pub mod selftest;
 pub mod stats;
 pub mod substrate;
 pub mod talk;

@@ -10,7 +10,7 @@ mod virtax;
 use std::path::Path;
 use std::time::Duration;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use serde::{Deserialize, Serialize};
 use tp_contract::{Manifest, Reply, Request};
 
@@ -80,8 +80,12 @@ pub enum From<'a> {
 pub enum Fault {
     /// The next machine is made, and the answer that says so never arrives.
     LoseAnswer,
-    /// The next machine is not made, and neither are those after it.
+    /// The next machine is made twice, as when a request is carried out and then sent again.
+    Twice,
+    /// No machine is made from now on, until [`Substrate::mend`].
     NoMachines,
+    /// Only the first half of the next request arrives.
+    CutRequest,
 }
 
 pub enum Substrate {
@@ -118,19 +122,15 @@ impl Substrate {
     pub async fn start(&self, from: From<'_>, tag: &Tag) -> Result<(Machine, Manifest)> {
         let mut found = self.find(tag).await?;
         if found.is_empty() {
-            let made = match self {
-                Self::Virtax(cluster) => cluster.start(from, tag).await,
-                Self::Sim(sim) => sim.start(from, tag),
-            };
-            match made {
-                Ok(machine) => found.push(machine),
-                // It is not known whether there is one now. Look, rather than guess or make another.
-                Err(error) => {
-                    found = self.find(tag).await?;
-                    if found.is_empty() {
-                        return Err(error);
-                    }
-                }
+            if self.faults().due(Fault::Twice) {
+                self.make(from, tag).await?;
+            }
+            let made = self.make(from, tag).await;
+            // An answer says that there is one, and none says nothing. Look in either case: rather than guess, and
+            // because a request that was sent twice on the way can have been carried out twice.
+            found = self.find(tag).await?;
+            if found.is_empty() {
+                return Err(made.err().unwrap_or_else(|| anyhow!("a machine was made, and the cluster does not list it")));
             }
         }
         if found.len() > 1 {
@@ -139,6 +139,20 @@ impl Substrate {
         let machine = found.remove(0);
         let manifest = self.supervised(&machine).await?;
         Ok((machine, manifest))
+    }
+
+    async fn make(&self, from: From<'_>, tag: &Tag) -> Result<Machine> {
+        if self.faults().due(Fault::NoMachines) {
+            bail!("INJECTED: no machine can be made");
+        }
+        let machine = match self {
+            Self::Virtax(cluster) => cluster.start(from, tag).await,
+            Self::Sim(sim) => sim.start(from, tag),
+        }?;
+        if self.faults().due(Fault::LoseAnswer) {
+            bail!("INJECTED: the answer to the request for a machine was lost");
+        }
+        Ok(machine)
     }
 
     /// Until the supervisor answers and Virtax has told the guest service which machine it is in: before that, no
@@ -166,9 +180,13 @@ impl Substrate {
     }
 
     pub async fn ask(&self, machine: &Machine, request: &Request) -> Result<Reply> {
+        let mut said = serde_json::to_vec(request)?;
+        if self.faults().due(Fault::CutRequest) {
+            said.truncate(said.len() / 2);
+        }
         match self {
-            Self::Virtax(cluster) => cluster.ask(machine, request).await,
-            Self::Sim(sim) => sim.ask(machine, request),
+            Self::Virtax(cluster) => cluster.ask(machine, request, said).await,
+            Self::Sim(sim) => sim.ask(machine, &serde_json::from_slice(&said).context("the helper cannot read it")?),
         }
     }
 
@@ -232,18 +250,19 @@ impl Substrate {
         }
     }
 
-    pub fn fault(&self, fault: Fault) {
+    fn faults(&self) -> &Faults {
         match self {
-            Self::Virtax(cluster) => cluster.fault(fault),
-            Self::Sim(sim) => sim.fault(fault),
+            Self::Virtax(cluster) => &cluster.faults,
+            Self::Sim(sim) => &sim.faults,
         }
     }
 
+    pub fn fault(&self, fault: Fault) {
+        self.faults().0.lock().expect("no panic holds it").push(fault);
+    }
+
     pub fn mend(&self) {
-        match self {
-            Self::Virtax(cluster) => cluster.mend(),
-            Self::Sim(sim) => sim.mend(),
-        }
+        self.faults().0.lock().expect("no panic holds it").clear();
     }
 }
 
@@ -266,19 +285,11 @@ impl Inventory {
 struct Faults(std::sync::Mutex<Vec<Fault>>);
 
 impl Faults {
-    fn add(&self, fault: Fault) {
-        self.0.lock().expect("no panic holds it").push(fault);
-    }
-
-    fn clear(&self) {
-        self.0.lock().expect("no panic holds it").clear();
-    }
-
     /// Whether this one is due; a fault that happens once is then used up.
     fn due(&self, fault: Fault) -> bool {
         let mut faults = self.0.lock().expect("no panic holds it");
         match faults.iter().position(|one| *one == fault) {
-            Some(at) if fault == Fault::LoseAnswer => {
+            Some(at) if fault != Fault::NoMachines => {
                 faults.remove(at);
                 true
             }

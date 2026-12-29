@@ -8,19 +8,19 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use tp_contract::{Moment, Reply, Request};
 use tp_guest::queue::Plain;
 use tp_guest::world::{Memory, World};
 
-use super::{Captured, Fault, Faults, From, Inventory, Machine, Point, Tag, millis};
+use super::{Captured, Faults, From, Inventory, Machine, Point, Tag, millis};
 
 pub struct Sim {
     directory: PathBuf,
     rustc: String,
     next: AtomicU64,
-    faults: Faults,
+    pub(super) faults: Faults,
 }
 
 /// What a real machine would have in memory.
@@ -57,9 +57,6 @@ impl Sim {
     }
 
     pub fn start(&self, from: From<'_>, tag: &Tag) -> Result<Machine> {
-        if self.faults.due(Fault::NoMachines) {
-            bail!("INJECTED: no machine can be made");
-        }
         let (id, path) = self.place("machines")?;
         let blank = Held { queue: Plain::new(), memory: Memory { parked: true, ..Memory::default() } };
         let of = match from {
@@ -84,9 +81,6 @@ impl Sim {
             self.ask(&machine, &Request::Hook { moment: Moment::AfterStartFromPoint })?;
         }
         self.ask(&machine, &Request::Named { machine: id })?;
-        if self.faults.due(Fault::LoseAnswer) {
-            bail!("INJECTED: the answer to the request for a machine was lost");
-        }
         Ok(machine)
     }
 
@@ -137,14 +131,6 @@ impl Sim {
             points: cards("points")?.into_iter().map(|(id, card)| Point { id, of: card.of.unwrap_or_default() }).collect(),
             loose_disks: Vec::new(),
         })
-    }
-
-    pub fn fault(&self, fault: Fault) {
-        self.faults.add(fault);
-    }
-
-    pub fn mend(&self) {
-        self.faults.clear();
     }
 }
 

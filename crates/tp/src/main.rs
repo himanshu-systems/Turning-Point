@@ -12,6 +12,7 @@ use tp::model::Model;
 use tp::record::{self, Journal, Policy, Status};
 use tp::recover::{Effort, Found};
 use tp::scenarios::Kind;
+use tp::selftest::Bench;
 use tp::substrate::{Mode, Substrate};
 use tp::task::Rng;
 use tp::talk::{bad, bold, dim, good};
@@ -32,6 +33,13 @@ enum Command {
     Demo(Demo),
     /// Let an agent work, and recover its run if it fails
     Run(Run),
+    /// T01 to T10: break machines, answers and models on purpose, and check what is done about it
+    Selftest {
+        #[arg(long, value_enum, default_value = "virtax")]
+        backend: Backend,
+        /// Only these, such as T05
+        only: Vec<String>,
+    },
     /// Finish the batch in the machine a run handed over. Works once
     Finish { run: String },
     /// Remove every machine, point and disk of a run
@@ -125,6 +133,18 @@ async fn run(cli: Cli) -> Result<bool> {
             let seed = run.common.seed.unwrap_or_else(Rng::fresh_seed);
             let found = one(&runs, None, Model::named(&run.model)?, Model::named(&run.model)?, seed, &run.common).await?;
             Ok(found.candidate.is_some())
+        }
+        Command::Selftest { backend, only } => {
+            let seed = Rng::fresh_seed();
+            let bench = Bench { live: backend == Backend::Virtax, runs: &runs, seed };
+            let mode = if bench.live { Mode::Live } else { Mode::Simulated };
+            println!("{} {mode}, seed {seed:#x}", bold("selftest"));
+            let done = bench.all(&only).await;
+            let passed = done.iter().filter(|t| t.pass).count();
+            std::fs::create_dir_all(&runs)?;
+            std::fs::write(runs.join("selftest.json"), serde_json::to_string_pretty(&serde_json::json!({"mode": mode, "seed": seed, "tests": done}))?)?;
+            println!("{} {passed} of {} passed, {mode}", bold("selftest:"), done.len());
+            Ok(passed == done.len())
         }
         Command::Finish { run } => {
             let directory = place(&runs, &run)?;
