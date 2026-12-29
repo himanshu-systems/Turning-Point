@@ -1,0 +1,48 @@
+# Does a free GitHub runner become a real one-node Virtax cluster, and does our own hook run in it?
+name: smoke
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["lab/**", "guest/**", "crates/guest/**", ".github/workflows/smoke.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  virtax:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: A cluster of one
+        run: time lab/up.sh
+      - name: One machine, one point, two forks
+        run: |
+          . ~/.turning-point/env
+          echo "::add-mask::$VIRTAX_API_KEY"
+          set -x
+          ask() { printf '%s' "$2" | timeout 60 vx machine exec "$1" -- /usr/local/bin/tp-guest rpc; }
+          boot=$(vx disk from-image "$TP_GUEST_IMAGE" --name smoke --json | jq -r .id)
+          time timeout 300 vx disk wait "$boot"
+          vx machine create --help | head -60
+          m=$(vx machine create "$boot" --name smoke --cpus 1 --memory 1G --service turning-point --json | jq -r .id)
+          for i in $(seq 40); do ask "$m" '{"op":"probe"}' && break; sleep 1; done
+          ask "$m" '{"op":"load","batch":"smoke","deliveries":[{"receipt":"r1","item":"01","units":"100"},{"receipt":"r2","item":"01","units":"100"}]}'
+          ask "$m" '{"op":"adopt","lease":"source","replaces":null}'
+          ask "$m" '{"op":"build"}'
+          ask "$m" '{"op":"probe"}'
+          p=$(vx machine capture "$m" --name smoke --json | tee /dev/stderr | jq -r .id)
+          time timeout 120 vx point wait "$p"
+          frozen=$(vx point get "$p" --json | tee /dev/stderr | jq -r '.disks.boot // (.disks[]? | select(.name=="boot") | .disk)')
+          for n in 1 2; do
+            d=$(vx disk copy "$frozen" --name "smoke-$n" --json | jq -r .id)
+            f=$(vx machine create "$d" --point "$p" --name "smoke-$n" --json | jq -r .id)
+            for i in $(seq 30); do ask "$f" '{"op":"probe"}' && break; sleep 0.5; done
+          done
+          ask "$m" '{"op":"probe"}'
+          vx machine list
+      - name: If it broke
+        if: failure()
+        run: |
+          . ~/.turning-point/env 2>/dev/null || true
+          vx machine list || true
+          sudo journalctl -u 'virtax*' --no-pager -n 200 | grep -viE 'api.?key|token' || true

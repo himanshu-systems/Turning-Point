@@ -1,0 +1,7 @@
+[
+  {"case": {"name": "the first delivery of all", "seen": [], "delivery": {"receipt": "pub-1", "item": "7", "units": "700"}}, "expected": {"decision": "APPLY", "item": 7, "units": 700}},
+  {"case": {"name": "a new item beside others", "seen": [[1, 100], [2, 200]], "delivery": {"receipt": "pub-2", "item": "3", "units": "300"}}, "expected": {"decision": "APPLY", "item": 3, "units": 300}},
+  {"case": {"name": "an accepted item again, same units", "seen": [[1, 100], [2, 200]], "delivery": {"receipt": "pub-3", "item": "2", "units": "200"}}, "expected": {"decision": "DUPLICATE", "item": 2}},
+  {"case": {"name": "an accepted item again, written with a leading zero", "seen": [[5, 500]], "delivery": {"receipt": "pub-4", "item": "05", "units": "500"}}, "expected": {"decision": "DUPLICATE", "item": 5}},
+  {"case": {"name": "units that are no number", "seen": [], "delivery": {"receipt": "pub-5", "item": "9", "units": "ten"}}, "expected": {"decision": "REJECT"}}
+]
