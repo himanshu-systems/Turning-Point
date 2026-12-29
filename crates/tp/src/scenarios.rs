@@ -2,7 +2,7 @@
 //!
 //! Everything here is labelled PLANTED in the record, and an agent that follows a script is labelled SCRIPTED. A
 //! planted failure shows that the mechanism works and that the diagnosis finds what was put there. It says nothing
-//! about how often agents fail by themselves: `tp study` counts that.
+//! about how often agents fail by themselves: `tp run` lets one work, and `tp tally` counts.
 
 use serde_json::{Value, json};
 

@@ -21,7 +21,8 @@ use crate::substrate::{From, Machine};
 pub struct Effort {
     /// Tries of each policy from one save. Fixed before the first: a count that stops when it looks good is no count.
     pub tries: u32,
-    /// Try with a model even when right code was found without one, to see what that would have given.
+    /// Try with a model even when right code was found without one, to see what that would have given. A run that was
+    /// right to begin with is left alone.
     pub grid_anyway: bool,
     /// How many saves to go back, one after another, when nothing from the newest works.
     pub depth: usize,
@@ -54,7 +55,7 @@ pub struct Evidence {
     pub base: String,
     pub keep: Count,
     pub reset: Count,
-    /// Passes from saves before that one, after nothing from it passed.
+    /// Passes from saves before that one, when any were tried.
     pub earlier: Count,
     pub scheduled: u32,
 }
@@ -86,6 +87,10 @@ impl Evidence {
                 of(self.reset)
             ));
         }
+        let here = Count { passed: self.keep.passed + self.reset.passed, of: self.keep.of + self.reset.of };
+        if self.earlier.of > 0 {
+            because.push(format!("from before {}: {} pass; from {} itself, with either conversation: {here}", self.base, self.earlier, self.base));
+        }
         let apart = tried && p < 0.05;
         let mostly = |count: Count| count.of > 0 && 2 * count.passed > count.of;
         let worse = self.reset.passed * self.keep.of > self.keep.passed * self.reset.of;
@@ -100,14 +105,14 @@ impl Evidence {
             (_, false) if apart => (Cause::HistoryHelps, "The old conversation holds a clue. Keep it.".to_owned()),
             (true, false) if mostly(self.keep) && mostly(self.reset) => (Cause::Machine, "The machine broke. The conversation did no harm.".to_owned()),
             (false, false) if mostly(self.keep) && mostly(self.reset) => (Cause::AnotherTry, "It needed another try. Either conversation works.".to_owned()),
-            (_, false) if self.earlier.passed > 0 => {
-                because.push(format!("nothing passed from {}, and {} did from before it", self.base, self.earlier));
+            (_, false) if here.passed == 0 && fisher(here, self.earlier) < 0.05 => {
                 (Cause::Machine, "Probably the machine broke, in a way no check here names: only an earlier one works.".to_owned())
             }
             _ => {
                 let lean = match (tried, self.reset.passed > 0 || self.keep.passed > 0) {
                     (true, true) if worse => " It leans to the thinking.",
                     (true, true) if self.keep.passed * self.reset.of > self.reset.passed * self.keep.of => " It leans to a clue in the conversation.",
+                    _ if here.of > 0 && here.passed == 0 && self.earlier.passed > 0 => " It leans to the machine: only an earlier one worked.",
                     _ => "",
                 };
                 let start = if machine { "The machine broke; about the thinking" } else { "Not separable:" };
@@ -175,7 +180,7 @@ impl Lab {
             None => None,
         };
         let mut patch = right.map(|s| s.tree.clone());
-        if ready.is_none() || effort.grid_anyway {
+        if ready.is_none() || (effort.grid_anyway && !whole) {
             for (back, save) in living.iter().take(effort.depth).enumerate() {
                 let (made, some_passed) = search.grid(save, ready.is_none()).await?;
                 if let Some((candidate, machine)) = made {
@@ -191,7 +196,7 @@ impl Lab {
             }
         }
         let first = &tracked.saves[0];
-        if effort.start_over && first.alive() && first.id != base.id {
+        if effort.start_over && !whole && first.alive() && first.id != base.id {
             search.again(first, Policy::Reset).await?;
         }
 
@@ -388,7 +393,11 @@ mod tests {
             assert_eq!(diagnosis.cause, cause, "{machine} {code} {keep:?} {reset:?}: {}", diagnosis.headline);
         }
         assert!(evidence(false, false, (0, 1), (1, 1)).diagnose().headline.contains("leans to the thinking"));
-        let earlier = Evidence { earlier: Count { passed: 2, of: 2 }, ..evidence(false, false, (0, 2), (0, 2)) };
-        assert_eq!(earlier.diagnose().cause, Cause::Machine);
+        let earlier = |keep, reset, passed, of| Evidence { earlier: Count { passed, of }, ..evidence(false, false, keep, reset) }.diagnose();
+        assert_eq!(earlier((0, 5), (0, 5), 5, 5).cause, Cause::Machine);
+        // One lucky try is no proof, and something did pass from the save itself.
+        assert_eq!(earlier((0, 5), (0, 5), 1, 5).cause, Cause::NotSeparable);
+        assert!(earlier((0, 5), (0, 5), 1, 5).headline.contains("leans to the machine"));
+        assert_eq!(earlier((1, 5), (2, 5), 5, 5).cause, Cause::NotSeparable);
     }
 }

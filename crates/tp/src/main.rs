@@ -168,7 +168,9 @@ async fn run(cli: Cli) -> Result<bool> {
         }
         Command::Selftest { backend, only } => {
             let seed = Rng::fresh_seed();
-            let bench = Bench { live: backend == Backend::Virtax, runs: &runs, seed };
+            // In a place of their own: these are tests of this program, and no tally counts them.
+            let place = runs.join("selftest");
+            let bench = Bench { live: backend == Backend::Virtax, runs: &place, seed };
             let mode = if bench.live { Mode::Live } else { Mode::Simulated };
             println!("{} {mode}, seed {seed:#x}", bold("selftest"));
             let done = bench.all(&only).await;
@@ -309,6 +311,8 @@ async fn one(runs: &Path, job: Job, model: Model, seed: u64, common: &Common) ->
     if job.planted_by_script
         && let Some(refused) = tracked.conversation.iter().find_map(|m| if let Message::Tools { results } = m { results.iter().find(|r| r.error) } else { None })
     {
+        lab.close_bench().await?;
+        finish::sweep(&lab.substrate, &run, &[]).await?;
         bail!("the failure could not be planted: {} was answered with {:?}", refused.name, refused.text);
     }
     let effort = Effort { tries: common.tries, grid_anyway: common.all, depth: 2, tokens: 400_000, start_over: common.all };

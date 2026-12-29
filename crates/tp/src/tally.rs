@@ -226,7 +226,7 @@ pub struct Tally {
     pub work: Work,
 }
 
-/// Every directory below `from` with a journal in it.
+/// Every directory below `from` with a journal in it, except the self-test's.
 pub fn journals(from: &Path) -> Result<Vec<PathBuf>> {
     let mut found = Vec::new();
     let mut left = vec![from.to_owned()];
@@ -237,7 +237,7 @@ pub fn journals(from: &Path) -> Result<Vec<PathBuf>> {
         }
         for entry in std::fs::read_dir(&directory).with_context(|| format!("reading {}", directory.display()))? {
             let entry = entry?;
-            if entry.file_type()?.is_dir() && !entry.file_name().to_string_lossy().starts_with('.') {
+            if entry.file_type()?.is_dir() && !entry.file_name().to_string_lossy().starts_with('.') && entry.file_name() != "selftest" {
                 left.push(entry.path());
             }
         }
