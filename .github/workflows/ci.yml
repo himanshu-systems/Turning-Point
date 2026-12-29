@@ -18,9 +18,15 @@ jobs:
     env: { TP_COLOR: "1" }
     steps:
       - name: The sources
+        env:
+          TOKEN: ${{ github.token }}
         run: |
           git init -q --object-format="$([ ${#GITHUB_SHA} = 64 ] && echo sha256 || echo sha1)" .
-          git fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA" && git checkout -q FETCH_HEAD
+          # With the job's own token, which may only read: the repository can be private.
+          sign_in="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$sign_in" fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+          echo "$(nproc) cpus, $(free -g | awk '/^Mem/{print $2}') GiB memory, $(df -BG --output=avail / | tail -1 | tr -d ' ') free, kvm: $(ls /dev/kvm 2>/dev/null || echo none)"
       - run: rustup toolchain install stable --profile minimal --component clippy --no-self-update >/dev/null && rustup default stable
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
