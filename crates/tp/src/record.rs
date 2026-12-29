@@ -323,6 +323,14 @@ impl Journal {
     }
 }
 
+/// The lock is on the open file, and a program that is just being started has a copy of that until it runs. So closing
+/// the file is not enough to let go of it.
+impl Drop for Journal {
+    fn drop(&mut self) {
+        let _ = self.file.get_mut().unwrap_or_else(std::sync::PoisonError::into_inner).0.unlock();
+    }
+}
+
 /// One writer at a time. The lock goes with the process, however that ends.
 fn alone(file: &File) -> Result<()> {
     file.try_lock().map_err(|_| anyhow::anyhow!("another tp is writing this run's journal"))
@@ -370,6 +378,17 @@ mod tests {
         let entries = read(directory.path()).unwrap();
         assert_eq!(entries.iter().map(|e| e.n).collect::<Vec<_>>(), [0, 1]);
         assert!(Journal::create(directory.path(), true).is_err(), "a journal is never started over");
+    }
+
+    #[test]
+    fn a_journal_that_is_let_go_can_be_taken_up_though_its_file_is_still_open_somewhere() {
+        let directory = tempfile::tempdir().unwrap();
+        let journal = Journal::create(directory.path(), true).unwrap();
+        let elsewhere = journal.file.lock().unwrap().0.try_clone().unwrap();
+        assert!(Journal::resume(directory.path(), true).is_err(), "two write one journal");
+        drop(journal);
+        assert!(Journal::resume(directory.path(), true).is_ok());
+        drop(elsewhere);
     }
 
     #[test]
