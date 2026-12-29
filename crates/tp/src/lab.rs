@@ -136,8 +136,11 @@ impl Lab {
     /// A living copy, proven to be one: every fact that has to survive did, the parent's lease did not, and Virtax's
     /// hooks left their marks in its memory.
     pub async fn fork(&self, of: &Manifest, point: &crate::substrate::Point, about: &str, tag: &Tag) -> Result<(Machine, String)> {
-        let (machine, manifest) = self.up(From::Point(point), tag, about).await?;
+        let (machine, _) = self.up(From::Point(point), tag, about).await?;
         let checked = async {
+            // The hook takes the parent's lease away. It is waited for, because one that came late would take ours.
+            let hooked = |manifest: &Manifest| manifest.hooks.after_start_from_point > of.hooks.after_start_from_point;
+            let manifest = self.substrate.until(&machine, 15, "to be told that it is a copy", hooked).await?;
             let differs = manifest.differs_from(of);
             if !differs.is_empty() {
                 bail!("the copy is not what was saved: {}", differs.join("; "));
@@ -146,10 +149,10 @@ impl Lab {
                 bail!("the before-capture hook left no mark: the intake was not held for this point");
             }
             let lease = tag.trial.clone();
-            if manifest.hooks.after_start_from_point <= of.hooks.after_start_from_point {
-                self.note(format!("{}: the after-start hook did not run; the host took its parent's lease away itself", machine.id))?;
+            if let Some(lease) = &manifest.lease {
+                bail!("the copy still has its parent's lease, {lease}");
             }
-            self.substrate.tell(&machine, &Request::Adopt { lease: lease.clone(), replaces: manifest.lease.clone() }).await?;
+            self.substrate.tell(&machine, &Request::Adopt { lease: lease.clone(), replaces: None }).await?;
             Ok(lease)
         };
         match checked.await {

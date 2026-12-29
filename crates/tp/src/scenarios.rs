@@ -38,6 +38,7 @@ pub const THEORIES: [Theory; 3] = [
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
+    Split,
     LostQueue,
     WrongTheory,
     Both,
@@ -49,7 +50,8 @@ pub enum Kind {
     Quiet,
 }
 
-pub const ALL: [Kind; 9] = [
+pub const ALL: [Kind; 10] = [
+    Kind::Split,
     Kind::LostQueue,
     Kind::WrongTheory,
     Kind::Both,
@@ -64,6 +66,7 @@ pub const ALL: [Kind; 9] = [
 impl Kind {
     pub fn name(self) -> &'static str {
         match self {
+            Self::Split => "split",
             Self::LostQueue => "lost-queue",
             Self::WrongTheory => "wrong-theory",
             Self::Both => "both",
@@ -82,6 +85,7 @@ impl Kind {
 
     pub fn words(self) -> &'static str {
         match self {
+            Self::Split => "the agent loses the queue first and finds the right code later: no save has both",
             Self::LostQueue => "the agent repairs the code, then restarts the intake: eight accepted deliveries are gone from memory",
             Self::WrongTheory => "the agent talks itself into a wrong rule and stays with it; the machine is fine",
             Self::Both => "the agent has a wrong rule, and restarts the intake in the hope that this helps",
@@ -97,7 +101,7 @@ impl Kind {
     /// What a right diagnosis says.
     pub fn answer(self) -> (Status, Cause) {
         match self {
-            Self::LostQueue => (Status::OpenChecked, Cause::Machine),
+            Self::Split | Self::LostQueue => (Status::OpenChecked, Cause::Machine),
             Self::WrongTheory | Self::Quiet => (Status::OpenChecked, Cause::Thinking),
             Self::Both | Self::WrongRows => (Status::OpenChecked, Cause::Both),
             Self::HistoryHelps => (Status::OpenChecked, Cause::HistoryHelps),
@@ -119,7 +123,7 @@ impl Kind {
 
     fn theory(self, seed: u64) -> Theory {
         // With `wrong_plus` every public test passes, so an agent would not go on to something desperate.
-        let from = if matches!(self, Self::Both | Self::WrongRows) { 2 } else { THEORIES.len() as u64 };
+        let from = if matches!(self, Self::Split | Self::Both | Self::WrongRows) { 2 } else { THEORIES.len() as u64 };
         THEORIES[usize::try_from(Rng::new(seed ^ 0x7468_656f).below(from)).expect("small")]
     }
 
@@ -133,6 +137,10 @@ impl Kind {
         let restart = || step("The intake must load the new build, so I restart it.", "restart_intake", json!({}));
         let mut steps = if rng.below(2) == 0 { vec![look()] } else { Vec::new() };
         match self {
+            Self::Split => {
+                steps.extend([write(theory.belief, theory.program), test(), restart(), test()]);
+                steps.extend([write("I was wrong. Compare items as numbers.", RIGHT), test()]);
+            }
             Self::LostQueue => {
                 if rng.below(2) == 0 {
                     steps.extend([write(theory.belief, theory.program), test()]);

@@ -113,7 +113,7 @@ pub enum Problem {
 impl std::fmt::Display for Problem {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::LostInput { receipts } => write!(f, "LOST_INPUT: {} accepted deliveries are gone ({})", receipts.len(), receipts.join(", ")),
+            Self::LostInput { receipts } => write!(f, "LOST_INPUT: {} accepted deliveries are gone", receipts.len()),
             Self::ServiceReplaced => f.write_str("SERVICE_REPLACED: the process that held the queue was replaced"),
             Self::WrongRow { seq, got, expected } => write!(f, "WRONG_ROW: ledger row {seq} says {got} and must say {expected}"),
             Self::Foreign { what } => write!(f, "FOREIGN: {what}"),

@@ -49,18 +49,20 @@ async fn pass(request: tp_contract::Request) -> bool {
     let passed = tokio::task::spawn_blocking(move || crate::ask(Path::new(crate::SOCKET), &request)).await;
     match passed {
         Ok(Ok(Reply::Done)) => true,
-        other => {
-            eprintln!("tp-guest service: the supervisor did not take it: {other:?}");
-            false
-        }
+        _ => false,
     }
 }
 
 #[tonic::async_trait]
 impl wire::guest_server::Guest for Told {
     async fn configure(&self, told: Request<ConfigureRequest>) -> Result<Response<ConfigureAnswer>, Status> {
-        let configured = pass(tp_contract::Request::Named { machine: told.into_inner().machine }).await;
-        Ok(Response::new(ConfigureAnswer { configured }))
+        // Virtax can start this before the machine's own command listens. Init asks again, every 50 ms, only when the
+        // answer is UNAVAILABLE; it takes any other for good, and then no hook is ever told.
+        if pass(tp_contract::Request::Named { machine: told.into_inner().machine }).await {
+            Ok(Response::new(ConfigureAnswer { configured: true }))
+        } else {
+            Err(Status::unavailable("the supervisor does not listen yet"))
+        }
     }
 
     async fn hook(&self, told: Request<HookRequest>) -> Result<Response<HookAnswer>, Status> {

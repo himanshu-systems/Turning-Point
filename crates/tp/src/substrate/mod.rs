@@ -141,16 +141,27 @@ impl Substrate {
         Ok((machine, manifest))
     }
 
+    /// Until the supervisor answers and Virtax has told the guest service which machine it is in: before that, no
+    /// hook reaches it.
     async fn supervised(&self, machine: &Machine) -> Result<Manifest> {
-        let until = tokio::time::Instant::now() + Duration::from_secs(45);
+        self.until(machine, 45, "to be told its name", |manifest| manifest.named.as_ref() == Some(&machine.id)).await
+    }
+
+    /// Asks a machine again and again until what it says is so, for a bounded time.
+    pub async fn until(&self, machine: &Machine, seconds: u64, what: &str, so: impl Fn(&Manifest) -> bool) -> Result<Manifest> {
+        let until = tokio::time::Instant::now() + Duration::from_secs(seconds);
         loop {
-            match self.probe(machine).await {
-                Ok(manifest) => return Ok(manifest),
-                Err(error) if tokio::time::Instant::now() > until => {
-                    return Err(error.context(format!("the supervisor in {} does not answer", machine.id)));
-                }
-                Err(_) => tokio::time::sleep(Duration::from_millis(100)).await,
+            let probed = self.probe(machine).await;
+            if let Ok(manifest) = &probed
+                && so(manifest)
+            {
+                return probed;
             }
+            if tokio::time::Instant::now() > until {
+                let why = probed.err().map_or_else(|| "it answers, and that has not happened".to_owned(), |e| format!("{e:#}"));
+                bail!("waited {seconds} s for {} {what}: {why}", machine.id);
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
         }
     }
 
@@ -199,6 +210,13 @@ impl Substrate {
             Self::Sim(sim) => sim.remove_point(point),
         }
         .with_context(|| format!("removing point {}", point.id))
+    }
+
+    pub async fn remove_disk(&self, disk: &str) -> Result<()> {
+        match self {
+            Self::Virtax(cluster) => cluster.remove_disk(disk).await,
+            Self::Sim(_) => bail!("a simulation has no disks of its own"),
+        }
     }
 
     /// The machines that carry this tag, as the cluster itself has them.

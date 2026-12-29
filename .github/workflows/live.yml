@@ -1,0 +1,51 @@
+# Everything on real Virtax: a free GitHub runner becomes a one-node cluster, and every planted failure is found and
+# repaired on it. No secret and no key is needed, so a fork of this repository can run it too.
+name: live
+on:
+  push:
+    branches: ["claude/**", main]
+    paths: ["lab/**", "guest/**", "crates/**", Cargo.lock, .github/workflows/live.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: live-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scenarios:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 50
+    steps:
+      # Not actions/checkout: this repository names its objects with SHA-256, and v5 makes a SHA-1 one to fetch into.
+      - name: The sources
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} = 64 ] && echo sha256 || echo sha1)" .
+          git fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA" && git checkout -q FETCH_HEAD
+      - name: The program, and a cluster of one
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update >/dev/null && rustup default stable
+          cargo build --release --locked -p tp >build.log 2>&1 & building=$!
+          time lab/up.sh
+          wait $building || { tail -40 build.log; exit 1; }
+      - name: Every planted failure
+        env: { TP_COLOR: "1" }
+        run: |
+          . ~/.turning-point/env
+          failed=
+          for scenario in split lost-queue wrong-theory both wrong-rows history-helps another-try too-late hopeless quiet; do
+            echo "::group::$scenario"
+            controls=; case $scenario in split|quiet) controls=--controls;; esac
+            time target/release/tp demo $scenario $controls --finish --clean || failed="$failed $scenario"
+            echo "::endgroup::"
+          done
+          [ -z "$failed" ] || { echo "::error::failed:$failed"; exit 1; }
+      - name: The records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: runs, path: runs, if-no-files-found: ignore }
+      - name: If it broke
+        if: failure()
+        run: |
+          . ~/.turning-point/env 2>/dev/null || true
+          vx machine list || true; free -m; df -h /
+          sudo journalctl -u 'virtax*' --no-pager -n 120 | grep -viE 'api.?key|token' || true

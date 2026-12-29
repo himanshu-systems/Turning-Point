@@ -2,6 +2,7 @@
 //! that, and hands back the newest workspace that passes checks the agent never saw.
 
 pub mod agent;
+pub mod finish;
 pub mod lab;
 pub mod model;
 pub mod record;

@@ -88,6 +88,8 @@ pub enum Policy {
     Files,
     /// The save's own disk, booted: what a disk snapshot can give.
     Disk,
+    /// Everything the save has, memory too: what a Point gives.
+    Whole,
 }
 
 impl std::fmt::Display for Policy {
@@ -100,6 +102,7 @@ impl std::fmt::Display for Policy {
             Self::Clean => "CLEAN",
             Self::Files => "FILES ONLY",
             Self::Disk => "DISK ONLY",
+            Self::Whole => "WHOLE POINT",
         })
     }
 }
@@ -290,14 +293,16 @@ impl Journal {
         std::fs::create_dir_all(directory)?;
         let path = directory.join("journal.jsonl");
         let file = File::options().create_new(true).append(true).open(&path).with_context(|| format!("{} is there already", path.display()))?;
+        alone(&file)?;
         Ok(Self { directory: directory.to_owned(), file: Mutex::new((file, 0)), quiet })
     }
 
     /// Goes on with a journal, after what is in it.
     pub fn resume(directory: &Path, quiet: bool) -> Result<(Self, Vec<Entry>)> {
         let path = directory.join("journal.jsonl");
+        let file = File::options().append(true).open(&path).with_context(|| format!("opening {}", path.display()))?;
+        alone(&file)?;
         let (entries, whole) = read_with_length(&path)?;
-        let file = File::options().append(true).open(&path)?;
         // A last line that was cut short never counted. It goes, so that the next one starts on a line of its own.
         file.set_len(whole)?;
         let next = entries.last().map_or(0, |last| last.n + 1);
@@ -317,6 +322,11 @@ impl Journal {
         guard.1 += 1;
         Ok(())
     }
+}
+
+/// One writer at a time. The lock goes with the process, however that ends.
+fn alone(file: &File) -> Result<()> {
+    file.try_lock().map_err(|_| anyhow::anyhow!("another tp is writing this run's journal"))
 }
 
 pub fn read(directory: &Path) -> Result<Vec<Entry>> {

@@ -19,10 +19,10 @@ use crate::substrate::{From, Machine};
 /// How much may be spent.
 #[derive(Clone, Copy, Debug)]
 pub struct Effort {
-    /// Tries of each policy from one save.
+    /// Tries of each policy from one save. Fixed before the first: a count that stops when it looks good is no count.
     pub tries: u32,
-    /// Stop after the first pair of which one passes. A study does not: it runs every try it planned.
-    pub stop_early: bool,
+    /// Try with a model even when right code was found without one, to see what that would have given.
+    pub grid_anyway: bool,
     /// How many saves to go back, one after another, when nothing from the newest works.
     pub depth: usize,
     /// Output tokens for all tries together. A pair is started only when both its tries fit.
@@ -175,14 +175,14 @@ impl Lab {
             None => None,
         };
         let mut patch = right.map(|s| s.tree.clone());
-        if ready.is_none() || !effort.stop_early {
+        if ready.is_none() || effort.grid_anyway {
             for (back, save) in living.iter().take(effort.depth).enumerate() {
                 let (made, some_passed) = search.grid(save, ready.is_none()).await?;
                 if let Some((candidate, machine)) = made {
                     patch = Some(candidate.tree.clone());
                     ready = Some((candidate, machine));
                 }
-                if some_passed || ready.is_some() || !effort.stop_early {
+                if some_passed || ready.is_some() {
                     break;
                 }
                 if back + 1 < living.len().min(effort.depth) {
@@ -336,9 +336,6 @@ impl Search<'_> {
                     self.lab.down(&machine).await?;
                 }
                 self.trials.push(trial);
-            }
-            if self.effort.stop_early && found.is_some() {
-                break;
             }
         }
         Ok((found, some_passed))
