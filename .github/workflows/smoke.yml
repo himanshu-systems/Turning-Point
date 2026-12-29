@@ -24,12 +24,12 @@ jobs:
           . ~/.turning-point/env
           echo "::add-mask::$VIRTAX_API_KEY"
           set -x
-          ask() { printf '%s' "$2" | timeout 60 vx machine exec "$1" -- /usr/local/bin/tp-guest rpc; }
+          ask() { printf '%s' "$2" | timeout 60 vx machine exec --input "$1" -- /usr/local/bin/tp-guest rpc; echo; }
           boot=$(vx disk from-image "$TP_GUEST_IMAGE" --name smoke --json | jq -r .id)
           time timeout 300 vx disk wait "$boot"
-          vx machine create --help | head -60
           m=$(vx machine create "$boot" --name smoke --cpus 1 --memory 1G --service turning-point --json | jq -r .id)
           for i in $(seq 40); do ask "$m" '{"op":"probe"}' && break; sleep 1; done
+          vx machine get "$m"
           ask "$m" '{"op":"load","batch":"smoke","deliveries":[{"receipt":"r1","item":"01","units":"100"},{"receipt":"r2","item":"01","units":"100"}]}'
           ask "$m" '{"op":"adopt","lease":"source","replaces":null}'
           ask "$m" '{"op":"build"}'
