@@ -53,8 +53,7 @@ pub struct Save {
     /// The action it was taken after.
     pub after: String,
     pub point: Point,
-    pub taken_ms: u64,
-    pub ready_ms: u64,
+    pub kept_ms: u64,
     pub manifest: Manifest,
     pub tree: Tree,
     /// How many messages of the conversation had been said, and the digest of exactly those.

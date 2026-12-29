@@ -69,7 +69,7 @@ pub fn tell(event: &Event) {
         Event::Up { machine, role, from, ms } => dim(&format!("  + {} for {role}, from {from}, {ms} ms", machine.id)),
         Event::Saved { save } => {
             let health = if save.alive() { good("alive") } else { bad(&save.problems.iter().map(ToString::to_string).collect::<Vec<_>>().join("; ")) };
-            format!("  {} after {}  {} rows, {} waiting, {} messages, held {} ms  {health}", bold(&save.id), save.after, save.manifest.ledger_rows, save.manifest.pending.len(), save.messages, save.taken_ms)
+            format!("  {} after {}  {} rows, {} waiting, {} messages, kept in {} ms  {health}", bold(&save.id), save.after, save.manifest.ledger_rows, save.manifest.pending.len(), save.messages, save.kept_ms)
         }
         Event::Quarantined { point, why } => format!("  {} {}: {why}", bad("not used"), point.id),
         Event::Said { trial, message, ms, .. } => match message {

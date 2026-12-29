@@ -58,10 +58,18 @@ pub struct Point {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Captured {
     pub point: Point,
-    /// Until the call answered, which is when the machine runs on.
-    pub taken_ms: u64,
-    /// Until all of the point was in the pool.
-    pub ready_ms: u64,
+    /// Until all of the point was in the pool. The machine was held still for a small part of that.
+    pub kept_ms: u64,
+}
+
+/// How long a program that speaks every millisecond was silent.
+#[derive(Clone, Copy, Debug)]
+pub struct Heard {
+    /// At most, in the second before a point was asked for: the noise of listening.
+    pub usual_ms: u64,
+    /// At most, while the point was taken.
+    pub longest_ms: u64,
+    pub kept_ms: u64,
 }
 
 /// What a machine starts from.
@@ -89,13 +97,13 @@ pub enum Fault {
 }
 
 pub enum Substrate {
-    Virtax(Cluster),
+    Virtax(Box<Cluster>),
     Sim(Sim),
 }
 
 impl Substrate {
     pub async fn virtax() -> Result<Self> {
-        Ok(Self::Virtax(Cluster::connect().await?))
+        Ok(Self::Virtax(Box::new(Cluster::connect().await?)))
     }
 
     pub fn sim(directory: &Path) -> Result<Self> {
@@ -211,6 +219,14 @@ impl Substrate {
         match self {
             Self::Virtax(cluster) => cluster.capture(machine, tag).await,
             Self::Sim(sim) => sim.capture(machine, tag),
+        }
+    }
+
+    /// How long a point holds its machine still, heard from outside. A simulation holds nothing still.
+    pub async fn listen(&self, machine: &Machine, tag: &Tag) -> Result<Option<Heard>> {
+        match self {
+            Self::Virtax(cluster) => Ok(Some(cluster.listen(machine, tag).await?)),
+            Self::Sim(_) => Ok(None),
         }
     }
 

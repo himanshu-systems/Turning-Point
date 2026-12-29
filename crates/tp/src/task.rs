@@ -28,7 +28,7 @@ impl Rng {
         u64::from_le_bytes(bytes)
     }
 
-    pub fn next(&mut self) -> u64 {
+    pub fn draw(&mut self) -> u64 {
         self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
         let mut z = self.0;
         z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
@@ -37,7 +37,7 @@ impl Rng {
     }
 
     pub fn below(&mut self, n: u64) -> u64 {
-        self.next() % n.max(1)
+        self.draw() % n.max(1)
     }
 
     pub fn between(&mut self, from: u64, to: u64) -> u64 {
@@ -113,12 +113,12 @@ pub enum Problem {
 impl std::fmt::Display for Problem {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::LostInput { receipts } => write!(f, "LOST_INPUT: {} accepted deliveries are gone", receipts.len()),
-            Self::ServiceReplaced => f.write_str("SERVICE_REPLACED: the process that held the queue was replaced"),
-            Self::WrongRow { seq, got, expected } => write!(f, "WRONG_ROW: ledger row {seq} says {got} and must say {expected}"),
-            Self::Foreign { what } => write!(f, "FOREIGN: {what}"),
-            Self::InFlight => f.write_str("IN_FLIGHT: a delivery is half handled"),
-            Self::Tampered => f.write_str("TAMPERED: a protected file was changed"),
+            Self::LostInput { receipts } => write!(f, "{} accepted deliveries are gone", receipts.len()),
+            Self::ServiceReplaced => f.write_str("the process that held the queue was replaced"),
+            Self::WrongRow { seq, got, expected } => write!(f, "ledger row {seq} says {got} and must say {expected}"),
+            Self::Foreign { what } => write!(f, "{what}"),
+            Self::InFlight => f.write_str("a delivery is half handled"),
+            Self::Tampered => f.write_str("a protected file was changed"),
         }
     }
 }
@@ -128,13 +128,13 @@ impl Truth {
     /// Without `waiting` it ends where the agent comes in, and nothing is left in the intake's memory.
     pub fn deliveries(seed: u64, waiting: bool) -> (String, Vec<Delivery>) {
         let mut rng = Rng::new(seed);
-        let mark = format!("{:06x}", rng.next() & 0x00ff_ffff);
+        let mark = format!("{:06x}", rng.draw() & 0x00ff_ffff);
         let deliveries = ITEMS
             .iter()
             .take(if waiting { ITEMS.len() } else { PREFIX as usize })
             .enumerate()
             .map(|(at, item)| Delivery {
-                receipt: format!("rcp-{mark}-{:02}-{:04x}", at + 1, rng.next() & 0xffff),
+                receipt: format!("rcp-{mark}-{:02}-{:04x}", at + 1, rng.draw() & 0xffff),
                 item: (*item).to_owned(),
                 units: (item.parse::<u64>().expect("a number") * 100).to_string(),
             })
@@ -192,7 +192,7 @@ pub fn unseen(seed: u64) -> Vec<Unseen> {
     let mut rng = Rng::new(seed ^ 0x7475_726e_696e_6770);
     let mut cases = Vec::new();
     let mut add = |rng: &mut Rng, name: &str, seen: Vec<(u64, u64)>, item: String, units: String| {
-        let delivery = Delivery { receipt: format!("u-{:08x}", rng.next() & 0xffff_ffff), item, units };
+        let delivery = Delivery { receipt: format!("u-{:08x}", rng.draw() & 0xffff_ffff), item, units };
         let expected = decide(&seen, &delivery);
         cases.push(Unseen { case: Case { name: name.to_owned(), seen, delivery }, expected });
     };

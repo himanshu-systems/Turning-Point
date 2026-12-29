@@ -5,17 +5,20 @@ use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use tp::agent::Caps;
+use tp::agent::{Caps, Message};
+use tp::challenge::{Round, Seal};
 use tp::finish::{self, Past};
+use tp::hands;
 use tp::lab::{Lab, Plan};
 use tp::model::Model;
-use tp::record::{self, Journal, Policy, Status};
+use tp::record::{self, Event, Journal, Policy, Status};
 use tp::recover::{Effort, Found};
 use tp::scenarios::Kind;
 use tp::selftest::Bench;
 use tp::substrate::{Mode, Substrate};
 use tp::task::Rng;
 use tp::talk::{bad, bold, dim, good};
+use tp::tally;
 
 #[derive(Parser)]
 #[command(name = "tp", version, about = "Turning Point: did the machine break, or the thinking? Rolls back only that.")]
@@ -31,6 +34,15 @@ struct Cli {
 enum Command {
     /// Break something on purpose and watch it be found and repaired
     Demo(Demo),
+    /// Break things at random. What was broken is sealed first and told only after the diagnosis
+    Challenge {
+        #[arg(long, default_value_t = 3)]
+        rounds: usize,
+        #[command(flatten)]
+        common: Common,
+    },
+    /// Be the agent yourself: break the run by hand, in any way you like, and see whether it is understood
+    Break(Run),
     /// Let an agent work, and recover its run if it fails
     Run(Run),
     /// T01 to T10: break machines, answers and models on purpose, and check what is done about it
@@ -42,6 +54,10 @@ enum Command {
     },
     /// Finish the batch in the machine a run handed over. Works once
     Finish { run: String },
+    /// Write a run's page again, from its journal
+    Report { run: String },
+    /// Count over every run in the runs directory: tally.json, tally.md and tally.html
+    Tally,
     /// Remove every machine, point and disk of a run
     Gc { run: String },
 }
@@ -88,7 +104,7 @@ struct Common {
 struct Demo {
     /// split, lost-queue, wrong-theory, both, wrong-rows, history-helps, another-try, too-late, hopeless or quiet
     scenario: String,
-    /// Who tries again: a script that says it is one, local[:<model>] or claude[:<model>]
+    /// Who tries again: a script that says it is one, local[:<model>] or claude:<model>
     #[arg(long, default_value = "script")]
     model: String,
     #[command(flatten)]
@@ -97,7 +113,7 @@ struct Demo {
 
 #[derive(Args)]
 struct Run {
-    /// local[:<model>] or claude[:<model>]
+    /// local[:<model>] or claude:<model>. For `break` also a script that says it is one
     #[arg(long, default_value = "local")]
     model: String,
     #[command(flatten)]
@@ -123,7 +139,7 @@ async fn run(cli: Cli) -> Result<bool> {
             let kind = Kind::named(&demo.scenario).with_context(|| format!("there is no scenario {:?}", demo.scenario))?;
             let seed = demo.common.seed.unwrap_or_else(Rng::fresh_seed);
             let model = if demo.model == "script" { kind.stand_in(seed) } else { Model::named(&demo.model)? };
-            let found = one(&runs, Some(kind), kind.run(seed), model, seed, &demo.common).await?;
+            let found = one(&runs, Job::planted(kind, seed), model, seed, &demo.common).await?;
             let (status, cause) = kind.answer();
             let right = found.status == status && found.diagnosis.cause == cause;
             println!("\nplanted: {}\nfound:   {:?}, {}  {}", kind.words(), found.diagnosis.cause, found.status, if right { good("as planted") } else { bad("NOT what was planted") });
@@ -131,8 +147,24 @@ async fn run(cli: Cli) -> Result<bool> {
         }
         Command::Run(run) => {
             let seed = run.common.seed.unwrap_or_else(Rng::fresh_seed);
-            let found = one(&runs, None, Model::named(&run.model)?, Model::named(&run.model)?, seed, &run.common).await?;
+            let job = Job { name: "natural", planted: None, agent: Model::named(&run.model)?, waiting: true, late: false, planted_by_script: false };
+            let found = one(&runs, job, Model::named(&run.model)?, seed, &run.common).await?;
             Ok(found.candidate.is_some())
+        }
+        Command::Break(run) => {
+            let seed = run.common.seed.unwrap_or_else(Rng::fresh_seed);
+            let model = if run.model == "script" { hands::stand_in() } else { Model::named(&run.model)? };
+            let job = Job { name: "by-hand", planted: Some("whatever the person at the keyboard did".into()), agent: hands::yours(), waiting: true, late: false, planted_by_script: false };
+            let found = one(&runs, job, model, seed, &run.common).await?;
+            println!("\n{} {}", bold("what broke:"), found.diagnosis.headline);
+            Ok(true)
+        }
+        Command::Challenge { rounds, common } => challenge(&runs, rounds, &common).await,
+        Command::Tally => {
+            let tally = tally::write(&runs)?;
+            print!("{}", tally.markdown());
+            println!("{}", dim(&format!("page: {}", runs.join("tally.html").display())));
+            Ok(true)
         }
         Command::Selftest { backend, only } => {
             let seed = Rng::fresh_seed();
@@ -153,7 +185,13 @@ async fn run(cli: Cli) -> Result<bool> {
             let machine = past.open()?;
             let substrate = substrate(past.mode, &runs).await?;
             let client = format!("finish-{:08x}", Rng::fresh_seed() >> 32);
-            finish::finish(&substrate, &journal, &past.truth, &machine, &client).await
+            let pass = finish::finish(&substrate, &journal, &past.truth, &machine, &client).await?;
+            write_report(&directory)?;
+            Ok(pass)
+        }
+        Command::Report { run } => {
+            write_report(&place(&runs, &run)?)?;
+            Ok(true)
         }
         Command::Gc { run } => {
             let past = Past::read(record::read(&place(&runs, &run)?)?)?;
@@ -172,6 +210,13 @@ fn place(runs: &Path, run: &str) -> Result<PathBuf> {
     Ok(place)
 }
 
+fn write_report(directory: &Path) -> Result<()> {
+    let page = directory.join("report.html");
+    std::fs::write(&page, tp::report::run(&record::read(directory)?)?)?;
+    println!("{}", dim(&format!("page: {}   journal: {}", page.display(), directory.join("journal.jsonl").display())));
+    Ok(())
+}
+
 async fn substrate(mode: Mode, runs: &Path) -> Result<Substrate> {
     match mode {
         Mode::Live => Substrate::virtax().await,
@@ -179,21 +224,93 @@ async fn substrate(mode: Mode, runs: &Path) -> Result<Substrate> {
     }
 }
 
-async fn one(runs: &Path, kind: Option<Kind>, agent: Model, model: Model, seed: u64, common: &Common) -> Result<Found> {
+/// The run that is to fail.
+struct Job {
+    name: &'static str,
+    planted: Option<String>,
+    agent: Model,
+    waiting: bool,
+    late: bool,
+    planted_by_script: bool,
+}
+
+impl Job {
+    fn planted(kind: Kind, seed: u64) -> Self {
+        Self { name: kind.name(), planted: Some(kind.words().to_owned()), agent: kind.run(seed), waiting: kind.waiting(), late: kind.late(), planted_by_script: true }
+    }
+}
+
+async fn challenge(runs: &Path, rounds: usize, common: &Common) -> Result<bool> {
+    let seals: Vec<Seal> = Seal::draw(rounds);
+    println!("{} what is broken in each round, as sha-256, before anything runs:", bold("sealed"));
+    for (at, seal) in seals.iter().enumerate() {
+        println!("  round {}  {}", at + 1, seal.digest());
+    }
+    let mut done: Vec<Round> = Vec::new();
+    for (at, seal) in seals.iter().enumerate() {
+        println!("\n{}", bold(&format!("round {} of {rounds}", at + 1)));
+        let job = Job { name: "sealed", planted: Some(format!("sealed: sha-256 {}", seal.digest())), ..Job::planted(seal.kind, seal.seed) };
+        let run = format!("sealed-{:06x}", seal.seed & 0x00ff_ffff);
+        let found = one(runs, job, seal.kind.stand_in(seal.seed), seal.seed, common).await;
+        let (status, cause) = seal.kind.answer();
+        let mut round = Round { run, sealed: seal.digest(), opened: seal.opened(), planted: seal.kind.words().into(), found: None, status: None, headline: String::new(), right: false };
+        match found {
+            Ok(found) => {
+                round.right = found.status == status && found.diagnosis.cause == cause;
+                (round.found, round.status, round.headline) = (Some(found.diagnosis.cause), Some(found.status), found.diagnosis.headline);
+            }
+            // A round that could not be run is a round that was not won.
+            Err(error) => round.headline = format!("it could not be run: {error:#}"),
+        }
+        println!("{} {}\n  planted: {}\n  {}", bold("the seal opens:"), round.opened, round.planted, if round.right { good("found as planted") } else { bad("NOT found as planted") });
+        if let Ok((journal, _)) = Journal::resume(&runs.join(&round.run), true) {
+            journal.write(Event::Note { text: format!("the seal opens: {}: {}", round.opened, round.planted) })?;
+            write_report(&runs.join(&round.run))?;
+        }
+        done.push(round);
+    }
+    println!("\n{}", bold("round  sealed as      planted         found"));
+    for (at, (round, seal)) in done.iter().zip(&seals).enumerate() {
+        println!("  {:<4} {}…  {:<14}  {}  {}", at + 1, &round.sealed[..12], seal.kind.name(), if round.right { good("yes") } else { bad("NO ") }, round.headline);
+    }
+    if let Some(first) = done.first() {
+        println!("{}", dim(&format!("check a seal yourself: printf '%s' '{}' | sha256sum", first.opened)));
+    }
+    std::fs::create_dir_all(runs)?;
+    std::fs::write(runs.join("challenge.json"), serde_json::to_string_pretty(&done)? + "\n")?;
+    Ok(done.iter().all(|round| round.right))
+}
+
+async fn one(runs: &Path, job: Job, model: Model, seed: u64, common: &Common) -> Result<Found> {
     let mode = if common.backend == Backend::Virtax { Mode::Live } else { Mode::Simulated };
-    let scenario = kind.map_or("natural", Kind::name);
+    let scenario = job.name;
     let run = format!("{scenario}-{:06x}", seed & 0x00ff_ffff);
     let directory = runs.join(&run);
     let plan = Plan {
         run: run.clone(),
         scenario: scenario.to_owned(),
-        planted: kind.map(|k| k.words().to_owned()),
+        planted: job.planted,
         seed,
         caps: Caps { turns: common.turns, output_tokens: common.tokens, seconds: common.seconds },
-        waiting: kind.is_none_or(Kind::waiting),
+        waiting: job.waiting,
     };
-    let lab = Lab::open(substrate(mode, runs).await?, model, &directory, plan, false).await?;
-    let tracked = lab.track(&agent, kind.is_some_and(Kind::late)).await?;
+    let lab = match Lab::open(substrate(mode, runs).await?, model, &directory, plan, false).await {
+        Ok(lab) => lab,
+        Err(error) => {
+            // No journal names its machine as begun, but its label does.
+            if let Err(left) = finish::sweep(&substrate(mode, runs).await?, &run, &[]).await {
+                eprintln!("{} {left:#}", bad("and something of it is left:"));
+            }
+            return Err(error);
+        }
+    };
+    let tracked = lab.track(&job.agent, job.late).await?;
+    // A plant that did not take hold would make a right diagnosis look wrong, or a wrong one right.
+    if job.planted_by_script
+        && let Some(refused) = tracked.conversation.iter().find_map(|m| if let Message::Tools { results } = m { results.iter().find(|r| r.error) } else { None })
+    {
+        bail!("the failure could not be planted: {} was answered with {:?}", refused.name, refused.text);
+    }
     let effort = Effort { tries: common.tries, grid_anyway: common.all, depth: 2, tokens: 400_000, start_over: common.all };
     let found = lab.recover(&tracked, effort).await?;
     if let Some(tree) = &found.patch {
@@ -216,6 +333,6 @@ async fn one(runs: &Path, kind: Option<Kind>, agent: Model, model: Model, seed: 
     } else if found.status == Status::OpenChecked && !common.finish {
         println!("\n{} tp finish {run}   {}", bold("next:"), dim(&format!("and later: tp gc {run}")));
     }
-    println!("{}", dim(&format!("journal: {}", directory.join("journal.jsonl").display())));
+    write_report(&directory)?;
     Ok(found)
 }

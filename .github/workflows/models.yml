@@ -1,0 +1,50 @@
+# Which open model is good enough to repair the program now and then, and quick enough on a runner without a GPU?
+# The machines are simulated here: this chooses a model and says nothing about Virtax.
+name: models
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [.github/workflows/models.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gpt-oss-20b, repo: ggml-org/gpt-oss-20b-GGUF, file: "mxfp4" }
+          - { name: lfm2-8b-a1b, repo: LiquidAI/LFM2-8B-A1B-GGUF, file: "Q4_K_M" }
+          - { name: qwen3.5-4b, repo: unsloth/Qwen3.5-4B-GGUF, file: "Q4_K_M" }
+          - { name: qwen3.5-9b, repo: unsloth/Qwen3.5-9B-GGUF, file: "Q4_K_M" }
+          - { name: gemma-4-e4b, repo: unsloth/gemma-4-E4B-it-GGUF, file: "Q4_K_M" }
+          - { name: ling-mini-2, repo: inclusionAI/Ling-mini-2.0-GGUF, file: "Q4_K_M" }
+          - { name: qwen3-coder-30b-q2, repo: unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF, file: "Q2_K.gguf" }
+    env: { TP_COLOR: "1" }
+    steps:
+      - name: The sources
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} = 64 ] && echo sha256 || echo sha1)" .
+          git fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA" && git checkout -q FETCH_HEAD
+      - name: The program and the model
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update >/dev/null && rustup default stable
+          cargo build --release --locked -p tp 2>&1 | tail -1
+          mkdir -p ~/llama && cd ~/llama
+          url=$(curl -sSL https://api.github.com/repos/ggml-org/llama.cpp/releases/latest | jq -r '.assets[].browser_download_url' | grep -E 'bin-ubuntu-x64\.(tar\.gz|zip)$' | head -1)
+          echo "$url"; curl -sSLO "$url"; case $url in *.zip) unzip -q ./*.zip;; *) tar xzf ./*.tar.gz;; esac
+          file=$(curl -sSL "https://huggingface.co/api/models/${{ matrix.repo }}/tree/main" | jq -r '.[].path' | grep -iE '${{ matrix.file }}' | grep -v mmproj | head -1)
+          echo "file: $file"; time curl -sSL -o model.gguf "https://huggingface.co/${{ matrix.repo }}/resolve/main/$file"; ls -la model.gguf
+      - name: Four runs, no second tries
+        run: |
+          server=$(find ~/llama -name llama-server -type f | head -1)
+          "$server" -m ~/llama/model.gguf --alias ${{ matrix.name }} --jinja -c 16384 -np 1 -t 4 --port 8091 > ~/llama/log 2>&1 &
+          for i in $(seq 180); do curl -sf -m 2 http://127.0.0.1:8091/health >/dev/null && break; sleep 1; done
+          for seed in 1 2 3 4; do
+            time target/release/tp run --model local --backend sim --seed $seed --tries 0 --clean --seconds 1500 || true
+          done
+          target/release/tp tally
+          grep -E 'eval time' ~/llama/log | tail -8; free -m

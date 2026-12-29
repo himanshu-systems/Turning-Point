@@ -107,11 +107,14 @@ impl Bench<'_> {
         }
         ensure!(waiting == [7, 8, 8], "waiting: {waiting:?}, not 7, 8 and 8");
         ensure!(before.named != twin.named, "both copies think that they are {:?}", twin.named);
+        let heard = lab.substrate.listen(&lab.source, &lab.tag("save", "heard")).await?;
         sweep(&lab.substrate, &lab.run, &[]).await?;
         Ok(vec![
             format!("both copies began as the original: Redis {}…, 8 waiting, one digest for each of 8 facts", &before.service_nonce[..12]),
             "after one delivery in the first copy: 7 waiting there, 8 in the second, 8 in the original".into(),
-            format!("held still for the capture: {} ms until the machine ran on, {} ms until the Point was kept", save.taken_ms, save.ready_ms),
+            heard.map_or("how long a Point holds a machine still is NOT SHOWN: a simulation holds nothing still".into(), |heard| {
+                format!("a program in the machine that speaks every millisecond fell silent for {} ms while a Point was taken (at most {} ms in the second before); the Point was kept for good after {} ms", heard.longest_ms, heard.usual_ms, heard.kept_ms)
+            }),
         ])
     }
 

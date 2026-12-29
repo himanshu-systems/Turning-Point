@@ -102,7 +102,7 @@ impl Sim {
         copy(&self.directory.join("machines").join(&machine.id), &path)?;
         write(&path.join("card.json"), &Card { tag: tag.clone(), of: Some(machine.id.clone()) })?;
         let ms = millis(start);
-        Ok(Captured { point: Point { id, of: machine.id.clone() }, taken_ms: ms, ready_ms: ms })
+        Ok(Captured { point: Point { id, of: machine.id.clone() }, kept_ms: ms })
     }
 
     pub fn remove(&self, machine: &Machine) -> Result<()> {

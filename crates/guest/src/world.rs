@@ -125,6 +125,8 @@ impl World {
             Request::Unpark { lease } => {
                 self.holds(&lease)?;
                 self.parked = false;
+                // The host says this only after the point it asked for is kept, so nothing has to be held for it.
+                self.held_until = None;
                 Ok(Reply::Done)
             }
             Request::Step { lease, n } => {

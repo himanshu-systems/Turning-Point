@@ -90,19 +90,19 @@ impl Evidence {
         let mostly = |count: Count| count.of > 0 && 2 * count.passed > count.of;
         let worse = self.reset.passed * self.keep.of > self.keep.passed * self.reset.of;
         let (cause, headline) = match (machine, self.code_was_right) {
-            (false, true) if self.handed_in => (Cause::Neither, "NOTHING BROKE. The agent's work was right.".to_owned()),
-            (false, true) => (Cause::Neither, "NOTHING BROKE. The work was right when the agent stopped.".to_owned()),
-            (true, true) => (Cause::Machine, "THE MACHINE broke, not the thinking. The code was right.".to_owned()),
+            (false, true) if self.handed_in => (Cause::Neither, "Nothing broke. The agent's work was right.".to_owned()),
+            (false, true) => (Cause::Neither, "Nothing broke. The work was right when the agent stopped.".to_owned()),
+            (true, true) => (Cause::Machine, "The machine broke, not the thinking. The code was right.".to_owned()),
             (_, false) if apart && worse => (
                 if machine { Cause::Both } else { Cause::Thinking },
-                if machine { "BOTH broke: the machine, and the thinking.".to_owned() } else { "THE THINKING broke. Keep the machine, drop the conversation.".to_owned() },
+                if machine { "Both broke: the machine, and the thinking.".to_owned() } else { "The thinking broke. Keep the machine, drop the conversation.".to_owned() },
             ),
-            (_, false) if apart => (Cause::HistoryHelps, "THE CONVERSATION HOLDS A CLUE. Keep it.".to_owned()),
-            (true, false) if mostly(self.keep) && mostly(self.reset) => (Cause::Machine, "THE MACHINE broke. The conversation did no harm.".to_owned()),
-            (false, false) if mostly(self.keep) && mostly(self.reset) => (Cause::AnotherTry, "IT NEEDED ANOTHER TRY. Either conversation works.".to_owned()),
+            (_, false) if apart => (Cause::HistoryHelps, "The old conversation holds a clue. Keep it.".to_owned()),
+            (true, false) if mostly(self.keep) && mostly(self.reset) => (Cause::Machine, "The machine broke. The conversation did no harm.".to_owned()),
+            (false, false) if mostly(self.keep) && mostly(self.reset) => (Cause::AnotherTry, "It needed another try. Either conversation works.".to_owned()),
             (_, false) if self.earlier.passed > 0 => {
                 because.push(format!("nothing passed from {}, and {} did from before it", self.base, self.earlier));
-                (Cause::Machine, "PROBABLY THE MACHINE, in a way no check here names: only an earlier one works.".to_owned())
+                (Cause::Machine, "Probably the machine broke, in a way no check here names: only an earlier one works.".to_owned())
             }
             _ => {
                 let lean = match (tried, self.reset.passed > 0 || self.keep.passed > 0) {
@@ -110,7 +110,7 @@ impl Evidence {
                     (true, true) if self.keep.passed * self.reset.of > self.reset.passed * self.keep.of => " It leans to a clue in the conversation.",
                     _ => "",
                 };
-                let start = if machine { "THE MACHINE broke; about the thinking" } else { "NOT SEPARABLE:" };
+                let start = if machine { "The machine broke; about the thinking" } else { "Not separable:" };
                 (Cause::NotSeparable, format!("{start} these counts do not say.{lean}"))
             }
         };

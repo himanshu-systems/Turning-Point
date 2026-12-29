@@ -1,6 +1,7 @@
 //! `tp-guest boot` is what the machine runs: it starts Redis and then serves requests on a socket only root can open.
 //! `tp-guest rpc` passes one request from its input to it, and is what the host runs with `machine.exec`.
 //! `tp-guest service` is what Virtax's init runs beside them, for its hooks.
+//! `tp-guest tick` speaks every millisecond: whoever listens hears how long the machine is held still.
 
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::os::unix::fs::PermissionsExt;
@@ -20,9 +21,10 @@ fn main() -> std::process::ExitCode {
     let done = match words.as_slice() {
         ["boot"] => boot(),
         ["rpc"] => rpc(),
+        ["tick"] => tick(),
         ["service", socket] => tokio::runtime::Runtime::new()
             .and_then(|runtime| runtime.block_on(tp_guest::service::serve(Path::new(socket))).map_err(|e| io::Error::other(e.to_string()))),
-        _ => Err(io::Error::other("usage: tp-guest boot | rpc | service <socket>")),
+        _ => Err(io::Error::other("usage: tp-guest boot | rpc | tick | service <socket>")),
     };
     match done {
         Ok(()) => std::process::ExitCode::SUCCESS,
@@ -31,6 +33,16 @@ fn main() -> std::process::ExitCode {
             std::process::ExitCode::FAILURE
         }
     }
+}
+
+fn tick() -> io::Result<()> {
+    let (start, mut out) = (std::time::Instant::now(), io::stdout());
+    while start.elapsed().as_secs() < 20 {
+        out.write_all(b".")?;
+        out.flush()?;
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    Ok(())
 }
 
 fn rpc() -> io::Result<()> {

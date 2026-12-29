@@ -16,8 +16,14 @@ pub fn digest<T: Serialize + ?Sized>(value: &T) -> String {
     digest_bytes(canonical(&value).as_bytes())
 }
 
+/// The first 24 digits of a SHA-256: enough to tell states apart, and short enough to read.
 pub fn digest_bytes(bytes: &[u8]) -> String {
-    Sha256::digest(bytes).iter().take(12).map(|b| format!("{b:02x}")).collect()
+    sha256(bytes)[..24].to_owned()
+}
+
+/// All of it, as `sha256sum` prints it.
+pub fn sha256(bytes: &[u8]) -> String {
+    Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
 fn canonical(value: &serde_json::Value) -> String {

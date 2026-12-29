@@ -10,7 +10,7 @@ use tokio_stream::StreamExt;
 use tp_contract::{Reply, Request};
 use virtax::{Arrival, Bytes, Client, DiskState, Ended, Exec, PointState, RemoveDisks, Size, Typed, UsesService, Written};
 
-use super::{Captured, Faults, From, Inventory, Machine, Point, Tag, millis};
+use super::{Captured, Faults, From, Heard, Inventory, Machine, Point, Tag, millis};
 
 const RUN: &str = "tp.run";
 const ROLE: &str = "tp.role";
@@ -143,6 +143,8 @@ impl Cluster {
         serde_json::from_slice(&out).with_context(|| format!("reading the helper's answer {:?}", String::from_utf8_lossy(&out)))
     }
 
+    /// Takes a point and waits until it is ready. The first answer says only that the cluster agreed to take it: the
+    /// machine is held still some time after that, and before the point is ready.
     pub async fn capture(&self, machine: &Machine, tag: &Tag) -> Result<Captured> {
         let name = format!("{}-{}", tag.run, tag.trial).to_lowercase();
         let start = Instant::now();
@@ -151,7 +153,6 @@ impl Cluster {
             capture = capture.label(key, value.clone());
         }
         let point = within(60, "capturing", capture.into_future()).await?;
-        let taken_ms = millis(start);
         let point = within(120, "waiting for the point", self.client.point(&point.id).ready()).await?;
         if let PointState::Failed { why } = &point.state {
             bail!("the point {} could not be kept: {why}", point.id);
@@ -159,7 +160,42 @@ impl Cluster {
         if point.state != PointState::Ready || point.doubtful.is_some() || point.of.to_string() != machine.id {
             bail!("the point {} is no sound point of {}: {:?}, {:?}, of {}", point.id, machine.id, point.state, point.doubtful, point.of);
         }
-        Ok(Captured { point: Point { id: point.id.to_string(), of: machine.id.clone() }, taken_ms, ready_ms: millis(start) })
+        Ok(Captured { point: Point { id: point.id.to_string(), of: machine.id.clone() }, kept_ms: millis(start) })
+    }
+
+    /// Takes a point while a program in the machine speaks every millisecond, and hears how long it falls silent.
+    pub async fn listen(&self, machine: &Machine, tag: &Tag) -> Result<Heard> {
+        let exec = Exec::new([HELPER[0], "tick"]).timeout(Duration::from_secs(25));
+        let mut said = self.client.machine(machine.id.as_str()).exec(exec, tokio_stream::iter([Typed::End])).await?;
+        let mut last = Instant::now();
+        let mut silence = |part: Option<Result<Written, virtax::Error>>| -> Result<u64> {
+            match part {
+                Some(Ok(Written::Output(_))) => {
+                    let gap = millis(last);
+                    last = Instant::now();
+                    Ok(gap)
+                }
+                Some(Ok(_)) => Ok(0),
+                Some(Err(error)) => Err(error.into()),
+                None => bail!("the program stopped speaking for good"),
+            }
+        };
+        silence(said.next().await)?;
+        let before = Instant::now();
+        let mut usual_ms = 0;
+        while before.elapsed() < Duration::from_secs(1) {
+            usual_ms = usual_ms.max(silence(within(10, "listening", async { Ok::<_, anyhow::Error>(said.next().await) }).await?)?);
+        }
+        let capture = self.capture(machine, tag);
+        tokio::pin!(capture);
+        let mut longest_ms = 0;
+        let captured = loop {
+            tokio::select! {
+                done = &mut capture => break done?,
+                part = said.next() => longest_ms = longest_ms.max(silence(part)?),
+            }
+        };
+        Ok(Heard { usual_ms, longest_ms, kept_ms: captured.kept_ms })
     }
 
     pub async fn remove(&self, machine: &Machine) -> Result<()> {

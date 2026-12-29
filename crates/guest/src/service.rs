@@ -47,10 +47,7 @@ struct Told;
 
 async fn pass(request: tp_contract::Request) -> bool {
     let passed = tokio::task::spawn_blocking(move || crate::ask(Path::new(crate::SOCKET), &request)).await;
-    match passed {
-        Ok(Ok(Reply::Done)) => true,
-        _ => false,
-    }
+    matches!(passed, Ok(Ok(Reply::Done)))
 }
 
 #[tonic::async_trait]

@@ -88,7 +88,7 @@ pub struct Claude {
 const TRIES: u32 = 3;
 
 impl Model {
-    /// `local[:<model>]` with `TP_MODEL_URL`, or `claude[:<model>]` with `ANTHROPIC_API_KEY`.
+    /// `local[:<model>]` with `TP_MODEL_URL`, or `claude:<model>` with `ANTHROPIC_API_KEY`.
     pub fn named(name: &str) -> Result<Self> {
         let (kind, model) = name.split_once(':').unwrap_or((name, ""));
         match kind {
@@ -102,11 +102,12 @@ impl Model {
                     temperature: 0.7,
                 }))
             }
+            "claude" if model.is_empty() => bail!("say which: claude:<model>"),
             "claude" => Ok(Self::Claude(Claude {
                 client: anthropic::Client::from_env().context("Claude needs ANTHROPIC_API_KEY or a sign-in")?,
-                model: if model.is_empty() { "claude-opus-5-6".into() } else { model.into() },
+                model: model.into(),
             })),
-            _ => bail!("unknown model {name:?}: local[:<model>] or claude[:<model>]"),
+            _ => bail!("unknown model {name:?}: local[:<model>] or claude:<model>"),
         }
     }
 
@@ -201,7 +202,7 @@ impl Local {
             "model": self.model, "messages": said, "tools": tools, "parallel_tool_calls": false,
             "temperature": self.temperature, "seed": seed & 0x7fff_ffff, "max_tokens": room, "cache_prompt": true,
             // On a processor without a GPU a model that thinks first gets nowhere in the time a try has.
-            "chat_template_kwargs": {"enable_thinking": false},
+            "chat_template_kwargs": {"enable_thinking": false, "reasoning_effort": "low"},
         });
         let mut request = self.http.post(format!("{}/chat/completions", self.url)).json(&body);
         if let Some(key) = &self.key {
@@ -352,7 +353,7 @@ mod tests {
     async fn claude_is_asked_as_its_api_wants_it() {
         let api = anthropic::transport::mock::MockHttpClient::new();
         api.push_message(anthropic::types::messages::Message::mock("Hello"));
-        let claude = Model::Claude(Claude { client: api.client(), model: "claude-opus-5-6".into() });
+        let claude = Model::Claude(Claude { client: api.client(), model: "some-model".into() });
         let call = Call { id: "toolu_1".into(), name: "status".into(), input: json!({}) };
         let messages = [
             Message::User { text: "Repair it.".into() },

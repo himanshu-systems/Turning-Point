@@ -203,8 +203,7 @@ impl Lab {
             id: id.to_owned(),
             after: after.to_owned(),
             point: captured.point,
-            taken_ms: captured.taken_ms,
-            ready_ms: captured.ready_ms,
+            kept_ms: captured.kept_ms,
             problems: self.truth.problems(&before.manifest, &before.rows),
             manifest: before.manifest,
             tree: before.tree,
@@ -327,7 +326,7 @@ impl Lab {
         let id = self.next_trial();
         let start = Instant::now();
         // The same number for both policies of a pair, and never one that a machine made up (#2980).
-        let seed = task::Rng::new(self.seed ^ (u64::from(attempt) << 32) ^ digest_number(&save.id)).next();
+        let seed = task::Rng::new(self.seed ^ (u64::from(attempt) << 32) ^ digest_number(&save.id)).draw();
         let mut trial = Trial {
             id: id.clone(),
             save: save.id.clone(),
@@ -501,7 +500,7 @@ impl Lab {
         let seen = self.look(&g1).await?;
         let problems = self.truth.problems(&seen.manifest, &seen.rows);
         let saw = if problems.is_empty() {
-            format!("the same Redis process ({}…), {} rows, {} waiting in their order", &seen.manifest.service_nonce[..8], seen.rows.len(), seen.manifest.pending.len())
+            format!("the same queue process ({}…), {} rows, {} waiting in their order", &seen.manifest.service_nonce[..8], seen.rows.len(), seen.manifest.pending.len())
         } else {
             problems.iter().map(Problem::to_string).collect::<Vec<_>>().join("; ")
         };
