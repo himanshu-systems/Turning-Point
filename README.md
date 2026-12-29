@@ -60,7 +60,9 @@ mechanism works. They do not show how often agents fail like this.
 How long a Point holds the program still was measured from outside, with a program that speaks every millisecond. It fell
 silent for 32 ms in one run and for 47 ms in another.
 
-**With a real model and nothing planted:** a study is under way. Its runs, all of them, will be counted here.
+**Not measured yet: how well this recovers the failures of a real model on real Virtax.** Open models have so far run only in the
+simulator, a few runs each, to choose one for that study. `gemma-4-12b` did the task by itself in 3 of 3 runs and `gpt-oss-20b`
+in 3 of 4. `gemma-4-e2b` failed 3 of 3, and none of its 36 further tries passed, with either conversation.
 
 ## Run it
 
@@ -89,8 +91,9 @@ guest image and the guest service of this project. If the server is not fit, it 
 
 ### Without a server
 
-Fork this repository, open *Actions*, choose **live** and press *Run workflow*. A free GitHub runner has KVM and a new enough
-kernel. It becomes a cluster and runs everything below on real Virtax. That is how the evidence here was made.
+Fork this repository, keep the fork public, open *Actions*, choose **live** and press *Run workflow*. The runner of a public
+repository has KVM, a new enough kernel, 4 CPUs and enough disk. It becomes a cluster and runs everything below on real Virtax.
+That is how the evidence here was made. A private repository gets a smaller runner, with too little disk for Virtax.
 
 ### Without virtual machines at all
 

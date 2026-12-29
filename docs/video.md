@@ -22,7 +22,7 @@ The limit is 3 minutes, and only the technology is judged. So: one terminal, one
 | 1:25 | `target/release/tp challenge --rounds 1`, the seal first | "But I could have staged that. So the program breaks something at random, and seals what it broke before it starts. This is the sha-256." |
 | 1:35 | twins starting from the same save, old conversation and clean one | "When the code is wrong, the same machine is woken twice at the same instant. One has the agent's old conversation, one has a clean one. Nothing else differs." |
 | 1:55 | the diagnosis, then "the seal opens", then `printf … \| sha256sum` | "It says what broke. Now the seal opens. And the hash fits." |
-| 2:10 | the page of the study, the table with every run | *(the sentence for this is in the README under "What was measured": say the counts, also the ones that are bad for us)* |
+| 2:10 | the page of the study, the table with every run | *(only if the study was run: say its counts from the README, also the ones that are bad for us. Without it, show `tp challenge` here: the seal, the diagnosis, then `sha256sum`)* |
 | 2:35 | `demo quiet --controls`, the line `control DISK ONLY PASS` | "And here you do not need us: with nothing in memory, a disk snapshot does just as well." |
 | 2:45 | the README, "Run it" | "One script makes a Linux server a cluster. `tp break` lets you be the agent, and break it your way." |
 
