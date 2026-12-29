@@ -117,11 +117,10 @@ pub struct Line {
 }
 
 impl Line {
-    pub fn read(directory: &Path) -> Result<Self> {
-        let entries = record::read(directory)?;
-        let name = directory.file_name().map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-        let mut line = Self {
-            run: name,
+    /// A run of which nothing is known yet.
+    fn unread(run: String, work: Work) -> Self {
+        Self {
+            run,
             mode: None,
             model: String::new(),
             scripted: false,
@@ -143,8 +142,14 @@ impl Line {
             spoiled: 0,
             run_tokens: 0,
             try_tokens: 0,
-            work: Work::of(&entries),
-        };
+            work,
+        }
+    }
+
+    pub fn read(directory: &Path) -> Result<Self> {
+        let entries = record::read(directory)?;
+        let name = directory.file_name().map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+        let mut line = Self::unread(name, Work::of(&entries));
         let mut saves: Vec<&Save> = Vec::new();
         let mut trials = Vec::new();
         let mut checks = Vec::new();
@@ -213,6 +218,7 @@ pub struct Tally {
     pub without_model: usize,
     pub with_model: usize,
     pub nothing: usize,
+    /// Tries of models. Those of scripts are not in it.
     pub keep: Count,
     pub reset: Count,
     pub over: Count,
@@ -264,6 +270,10 @@ impl Tally {
                 Some(_) => tally.with_model += 1,
                 None => tally.nothing += 1,
             }
+            // A script does what it was written to do. Its counts belong in its own row and in no sum.
+            if line.scripted {
+                continue;
+            }
             for (sum, one) in [(&mut tally.keep, line.keep), (&mut tally.reset, line.reset), (&mut tally.over, line.over)] {
                 sum.passed += one.passed;
                 sum.of += one.of;
@@ -296,10 +306,14 @@ impl Tally {
     }
 
     fn words(&self) -> Vec<String> {
-        let mut words = vec![format!("{} runs began. In {} the agent worked to its own end; the others were spoiled by a machine or the model's server and count for nothing.", self.began, self.valid)];
+        let spoiled = match self.began - self.valid {
+            0 => "In every one the agent worked to its own end.".to_owned(),
+            n => format!("In {n} a machine or the model's server failed before the agent was done; they are in the table and in no count."),
+        };
+        let mut words = vec![format!("{} runs began. {spoiled}", self.began)];
         let planted = self.lines.iter().filter(|l| l.planted.is_some()).count();
         if planted > 0 {
-            words.push(format!("{planted} of these runs were broken on purpose, and in {} a script tried again in place of a model. They test this program. They say nothing about how often agents fail, or which conversation is better.", self.lines.iter().filter(|l| l.scripted).count()));
+            words.push(format!("{planted} of these runs were broken on purpose, and in {} a script tried again in place of a model. They test this program. They say nothing about how often agents fail, or which conversation is better, so the scripted counts stand in their rows and are not added up.", self.lines.iter().filter(|l| l.scripted).count()));
         }
         words.push(format!("{} of {} did the job by themselves. {} failed.", self.passed, self.valid, self.failed));
         if self.failed > 0 {
@@ -338,15 +352,17 @@ impl Tally {
             let _ = write!(out, "<li>{}</li>", esc(&line));
         }
         out.push_str("</ul><h2>Every run</h2><div class=\"panel\"><table><tr>");
-        for head in ["Run", "The agent's own run", "Machine it left", "Its code", "KEEP", "RESET", "Start over", "Handed back", "Diagnosis"] {
-            let _ = write!(out, "<th>{head}</th>");
+        for (at, head) in ["Run", "The agent's own run", "Machine it left", "Its code", "KEEP", "RESET", "Start over", "Handed back", "Diagnosis"].iter().enumerate() {
+            let short = if (3..7).contains(&at) { " class=\"n\"" } else { "" };
+            let _ = write!(out, "<th{short}>{head}</th>");
         }
         out.push_str("</tr>");
         for line in &self.lines {
             out.push_str("<tr>");
             for (at, cell) in line.cells().iter().enumerate() {
                 let cell = if at == 0 { format!("<a href=\"{0}/report.html\">{0}</a>", esc(cell)) } else { esc(cell) };
-                let _ = write!(out, "<td>{cell}</td>");
+                let short = if (3..7).contains(&at) { " class=\"n\"" } else { "" };
+                let _ = write!(out, "<td{short}>{cell}</td>");
             }
             out.push_str("</tr>");
         }
@@ -417,6 +433,19 @@ mod tests {
         assert!((sign_test(9, 1) - 0.021_484_375).abs() < 1e-12);
         assert!((sign_test(3, 3) - 1.0).abs() < 1e-12);
         assert!((sign_test(0, 0) - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn what_a_script_did_is_not_added_up() {
+        let line = |scripted: bool| Line {
+            scripted,
+            valid: true,
+            keep: Count { passed: 0, of: 4 },
+            reset: Count { passed: 4, of: 4 },
+            ..Line::unread("a run".into(), Work::default())
+        };
+        let tally = Tally::of(vec![line(true), line(false), line(true)]);
+        assert_eq!((tally.failed, tally.reset.passed, tally.reset.of, tally.reset_better), (3, 4, 4, 1));
     }
 
     #[test]

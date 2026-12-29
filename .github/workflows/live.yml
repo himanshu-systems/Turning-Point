@@ -55,7 +55,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with: { name: runs, path: runs, if-no-files-found: ignore }
-      # The log is public and stays readable without signing in. `lab/records.sh` unpacks what this prints.
+      # So that the journals can be compared with what this very job printed. `lab/records.sh unpack` takes them out.
       - name: The records once more, packed into the log
         if: always()
         run: lab/records.sh pack runs

@@ -11,16 +11,15 @@ permissions:
 jobs:
   model:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 200
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: gpt-oss-20b, repo: ggml-org/gpt-oss-20b-GGUF, file: mxfp4 }
-          - { name: lfm2-8b-a1b, repo: LiquidAI/LFM2-8B-A1B-GGUF, file: Q4_K_M }
-          - { name: qwen3.5-4b, repo: unsloth/Qwen3.5-4B-GGUF, file: Q4_K_M }
-          - { name: qwen3.5-9b, repo: unsloth/Qwen3.5-9B-GGUF, file: Q4_K_M }
+          - { name: gemma-4-e2b, repo: unsloth/gemma-4-E2B-it-GGUF, file: Q4_K_M }
           - { name: gemma-4-e4b, repo: unsloth/gemma-4-E4B-it-GGUF, file: Q4_K_M }
+          - { name: gemma-4-12b, repo: unsloth/gemma-4-12B-it-GGUF, file: Q4_K_M }
+          - { name: lfm2-8b-a1b, repo: LiquidAI/LFM2-8B-A1B-GGUF, file: Q4_K_M }
           - { name: qwen2.5-coder-7b, repo: Qwen/Qwen2.5-Coder-7B-Instruct-GGUF, file: "7b-instruct-q4_k_m.gguf" }
           - { name: qwen3-coder-30b-q2, repo: unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF, file: "-Q2_K.gguf" }
     env:
@@ -39,10 +38,10 @@ jobs:
           cargo build --release --locked -p tp >build.log 2>&1 & building=$!
           lab/model.sh
           wait $building || { tail -40 build.log; exit 1; }
-      - name: Four runs, no second tries
+      - name: Three runs, each tried again three times with either conversation
         run: |
-          for seed in 101 102 103 104; do
-            time target/release/tp run --model "local:$MODEL_NAME" --backend sim --seed $seed --tries 0 --clean --seconds 1500 || true
+          for seed in 101 102 103; do
+            time target/release/tp run --model "local:$MODEL_NAME" --backend sim --seed $seed --tries 3 --clean --seconds 900 || true
           done
           target/release/tp tally
       - name: How fast it was

@@ -200,6 +200,8 @@ impl Local {
             .collect();
         let body = json!({
             "model": self.model, "messages": said, "tools": tools, "parallel_tool_calls": false,
+            // Small models tend to write their code into the talk, where it does nothing. Asked of every policy alike.
+            "tool_choice": "required",
             "temperature": self.temperature, "seed": seed & 0x7fff_ffff, "max_tokens": room, "cache_prompt": true,
             // On a processor without a GPU a model that thinks first gets nowhere in the time a try has.
             "chat_template_kwargs": {"enable_thinking": false, "reasoning_effort": "low"},
