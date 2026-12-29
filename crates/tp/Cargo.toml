@@ -7,6 +7,8 @@ license.workspace = true
 description = "Turning Point: finds out whether the machine or the thinking broke, and rolls back only that"
 
 [dependencies]
+anthropic = "0.5"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json"] }
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -15,6 +17,10 @@ tokio-stream = "0.1"
 tp-contract = { path = "../contract" }
 tp-guest = { path = "../guest" }
 virtax = "0.1.26"
+
+[dev-dependencies]
+anthropic = { version = "0.5", features = ["test-util"] }
+tempfile = "3"
 
 [lints]
 workspace = true

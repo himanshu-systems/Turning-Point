@@ -24,7 +24,7 @@ jobs:
           . ~/.turning-point/env
           echo "::add-mask::$VIRTAX_API_KEY"
           set -x
-          ask() { printf '%s' "$2" | timeout 60 vx machine exec --input "$1" -- /usr/local/bin/tp-guest rpc; echo; }
+          ask() { printf '%s' "$2" | timeout 60 vx machine exec --input "$1" -- /usr/local/bin/tp-guest rpc && echo; }
           boot=$(vx disk from-image "$TP_GUEST_IMAGE" --name smoke --json | jq -r .id)
           time timeout 300 vx disk wait "$boot"
           m=$(vx machine create "$boot" --name smoke --cpus 1 --memory 1G --service turning-point --json | jq -r .id)
