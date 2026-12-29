@@ -18,9 +18,14 @@ jobs:
     steps:
       # Not actions/checkout: this repository names its objects with SHA-256, and v5 makes a SHA-1 one to fetch into.
       - name: The sources
+        env:
+          TOKEN: ${{ github.token }}
         run: |
           git init -q --object-format="$([ ${#GITHUB_SHA} = 64 ] && echo sha256 || echo sha1)" .
-          git fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA" && git checkout -q FETCH_HEAD
+          # With the job's own token, which may only read: the repository can be private.
+          sign_in="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$sign_in" fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
       - name: The program, and a cluster of one
         run: |
           rustup toolchain install stable --profile minimal --no-self-update >/dev/null && rustup default stable
