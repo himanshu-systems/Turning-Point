@@ -41,7 +41,9 @@ impl Sim {
         for kind in ["machines", "points"] {
             std::fs::create_dir_all(directory.join(kind))?;
         }
-        Ok(Self { directory: directory.to_owned(), rustc: rustc()?, next: AtomicU64::new(1), faults: Faults::default() })
+        // The compiler and the programs start in directories of their own, where a relative path names nothing.
+        let directory = directory.canonicalize()?;
+        Ok(Self { directory, rustc: rustc()?, next: AtomicU64::new(1), faults: Faults::default() })
     }
 
     fn place(&self, kind: &str) -> Result<(String, PathBuf)> {
@@ -178,4 +180,19 @@ fn write<T: Serialize>(path: &Path, value: &T) -> Result<()> {
 
 fn read<T: for<'a> Deserialize<'a>>(path: &Path) -> Result<T> {
     Ok(serde_json::from_slice(&std::fs::read(path)?)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_relative_directory_is_as_good_as_any() {
+        let relative = PathBuf::from(format!("../../target/tp-relative-{}", std::process::id()));
+        let sim = Sim::open(&relative).unwrap();
+        let machine = sim.start(From::Image, &Tag { run: "r".into(), role: "source".into(), trial: "t".into() }).unwrap();
+        let built = sim.ask(&machine, &Request::Build);
+        std::fs::remove_dir_all(&relative).unwrap();
+        assert!(matches!(built.unwrap(), Reply::Built { built } if built.ok));
+    }
 }
