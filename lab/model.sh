@@ -4,6 +4,7 @@
 #   MODEL_REPO  the repository on Hugging Face
 #   MODEL_FILE  the file in it, or a part of its name
 #   MODEL_NAME  what the journal calls it
+#   MODEL_ARGS  more arguments for llama-server
 set -euo pipefail
 : "${MODEL_REPO:=unsloth/Qwen3.5-4B-GGUF}" "${MODEL_FILE:=Q4_K_M}" "${MODEL_NAME:=local}"
 # llama.cpp's image `server` of 29 December 2026.
@@ -23,7 +24,7 @@ echo "model: $MODEL_REPO $MODEL_FILE, $(du -h "$kept" | cut -f1), sha-256 $(sha2
 
 $docker rm -f tp-model >/dev/null 2>&1 || true
 $docker run -d --name tp-model --network host -v "$place:/model:ro" "$LLAMA" -m "/model/$kept" --alias "$MODEL_NAME" \
-  --jinja -c 16384 -np 1 -t "$(nproc)" --host 127.0.0.1 --port 8091 >/dev/null 2>pull.log || { tail -3 pull.log >&2; exit 1; }
+  --jinja -c 16384 -np 1 -t "$(nproc)" --host 127.0.0.1 --port 8091 ${MODEL_ARGS:-} >/dev/null 2>pull.log || { tail -3 pull.log >&2; exit 1; }
 for _ in $(seq 300); do
   curl -sf -m 2 http://127.0.0.1:8091/health >/dev/null && { echo "it answers on port 8091"; exit 0; }
   sleep 1
