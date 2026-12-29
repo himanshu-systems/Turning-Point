@@ -36,7 +36,7 @@ pub struct World {
 }
 
 /// What of a [`World`] is neither in its queue nor on its disk: for the simulated backend's copies.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct Memory {
     pub parked: bool,
     pub lease: Option<String>,

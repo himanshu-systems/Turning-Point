@@ -194,7 +194,7 @@ impl Drop for Redis {
 }
 
 /// The same queue as plain data, for the SIMULATED backend: a copy of it stands in for a fork of Redis's memory.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct Plain {
     nonce: String,
     batch: Option<String>,
@@ -221,38 +221,45 @@ fn random_hex(bytes: usize) -> String {
     random.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-impl Queue for Plain {
+fn the(plain: &std::sync::Mutex<Plain>) -> std::sync::MutexGuard<'_, Plain> {
+    plain.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// Shared, so that whoever put it into a `World` can still keep what became of it.
+impl Queue for std::sync::Arc<std::sync::Mutex<Plain>> {
     fn nonce(&mut self) -> io::Result<String> {
-        Ok(self.nonce.clone())
+        Ok(the(self).nonce.clone())
     }
     fn batch(&mut self) -> io::Result<Option<String>> {
-        Ok(self.batch.clone())
+        Ok(the(self).batch.clone())
     }
     fn load(&mut self, batch: &str, deliveries: &[Delivery]) -> io::Result<()> {
-        self.batch = Some(batch.to_owned());
-        self.pending.extend_from_slice(deliveries);
+        let mut plain = the(self);
+        plain.batch = Some(batch.to_owned());
+        plain.pending.extend_from_slice(deliveries);
         Ok(())
     }
     fn pending(&mut self) -> io::Result<Vec<Delivery>> {
-        Ok(self.pending.clone())
+        Ok(the(self).pending.clone())
     }
     fn in_flight(&mut self) -> io::Result<u32> {
-        Ok(u32::try_from(self.in_flight.len()).unwrap_or(u32::MAX))
+        Ok(u32::try_from(the(self).in_flight.len()).unwrap_or(u32::MAX))
     }
     fn claim(&mut self) -> io::Result<Option<Delivery>> {
-        if self.pending.is_empty() {
+        let mut plain = the(self);
+        if plain.pending.is_empty() {
             return Ok(None);
         }
-        let delivery = self.pending.remove(0);
-        self.in_flight.push(delivery.clone());
+        let delivery = plain.pending.remove(0);
+        plain.in_flight.push(delivery.clone());
         Ok(Some(delivery))
     }
     fn settle(&mut self) -> io::Result<()> {
-        self.in_flight.clear();
+        the(self).in_flight.clear();
         Ok(())
     }
     fn restart(&mut self) -> io::Result<()> {
-        *self = Self::new();
+        *the(self) = Plain::new();
         Ok(())
     }
 }

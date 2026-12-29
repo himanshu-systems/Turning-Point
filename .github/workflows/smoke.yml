@@ -12,7 +12,11 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v5
+      # Not actions/checkout: this repository names its objects with SHA-256, and v5 makes a SHA-1 one to fetch into.
+      - name: The sources
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} = 64 ] && echo sha256 || echo sha1)" .
+          git fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA" && git checkout -q FETCH_HEAD
       - name: A cluster of one
         run: time lab/up.sh
       - name: One machine, one point, two forks
