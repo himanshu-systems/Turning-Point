@@ -1,0 +1,13 @@
+//! Turning Point: when a coding agent fails, finds out whether the machine or the thinking broke, rolls back only
+//! that, and hands back the newest workspace that passes checks the agent never saw.
+
+pub mod agent;
+pub mod lab;
+pub mod model;
+pub mod record;
+pub mod recover;
+pub mod scenarios;
+pub mod stats;
+pub mod substrate;
+pub mod talk;
+pub mod task;

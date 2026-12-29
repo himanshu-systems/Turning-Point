@@ -1,0 +1,274 @@
+//! Where machines come from: a real Virtax cluster, or a simulation of one that says so.
+//!
+//! Both answer the same calls. The simulation runs the guest's own code over a directory and plain data, so the
+//! controller, the checks and the refusals are exercised without KVM; what it cannot show is that real memory
+//! survives a real fork. Every record says which of the two it came from.
+
+mod sim;
+mod virtax;
+
+use std::path::Path;
+use std::time::Duration;
+
+use anyhow::{Context, Result, bail};
+use serde::{Deserialize, Serialize};
+use tp_contract::{Manifest, Reply, Request};
+
+pub use sim::Sim;
+pub use virtax::Cluster;
+
+/// How far to believe a record.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "UPPERCASE")]
+pub enum Mode {
+    /// Real machines on a real Virtax cluster.
+    Live,
+    /// Directories and plain data. No virtual machine was involved.
+    Simulated,
+}
+
+impl std::fmt::Display for Mode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(if *self == Self::Live { "LIVE" } else { "SIMULATED" })
+    }
+}
+
+/// What a thing is for. Kept as a label on the thing itself, so that a controller that lost its own notes can still
+/// tell whose machine it is looking at.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Tag {
+    pub run: String,
+    pub role: String,
+    /// Unique within the run and made on the host: what a repeated request is recognised by.
+    pub trial: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Machine {
+    pub id: String,
+    pub trial: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Point {
+    pub id: String,
+    pub of: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Captured {
+    pub point: Point,
+    /// Until the call answered, which is when the machine runs on.
+    pub taken_ms: u64,
+    /// Until all of the point was in the pool.
+    pub ready_ms: u64,
+}
+
+/// What a machine starts from.
+#[derive(Clone, Copy, Debug)]
+pub enum From<'a> {
+    /// The image: a new machine that never ran.
+    Image,
+    /// Everything of a point: memory, processes and disk.
+    Point(&'a Point),
+    /// Only the disk of a point, booted afresh. What a file-level restore can give, at its very best.
+    DiskOf(&'a Point),
+}
+
+/// Something to go wrong once, for tests of what happens then.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fault {
+    /// The next machine is made, and the answer that says so never arrives.
+    LoseAnswer,
+    /// The next machine is not made, and neither are those after it.
+    NoMachines,
+}
+
+pub enum Substrate {
+    Virtax(Cluster),
+    Sim(Sim),
+}
+
+impl Substrate {
+    pub async fn virtax() -> Result<Self> {
+        Ok(Self::Virtax(Cluster::connect().await?))
+    }
+
+    pub fn sim(directory: &Path) -> Result<Self> {
+        Ok(Self::Sim(Sim::open(directory)?))
+    }
+
+    pub fn mode(&self) -> Mode {
+        match self {
+            Self::Virtax(_) => Mode::Live,
+            Self::Sim(_) => Mode::Simulated,
+        }
+    }
+
+    /// The build of the cluster, or of the simulation.
+    pub async fn version(&self) -> Result<String> {
+        match self {
+            Self::Virtax(cluster) => cluster.version().await,
+            Self::Sim(_) => Ok(format!("simulation of tp {}", env!("CARGO_PKG_VERSION"))),
+        }
+    }
+
+    /// Starts a machine and waits until its supervisor answers. Asking again with the same tag finds the machine of
+    /// the first request instead of making a second one, whether or not that request's answer ever came back.
+    pub async fn start(&self, from: From<'_>, tag: &Tag) -> Result<(Machine, Manifest)> {
+        let mut found = self.find(tag).await?;
+        if found.is_empty() {
+            let made = match self {
+                Self::Virtax(cluster) => cluster.start(from, tag).await,
+                Self::Sim(sim) => sim.start(from, tag),
+            };
+            match made {
+                Ok(machine) => found.push(machine),
+                // It is not known whether there is one now. Look, rather than guess or make another.
+                Err(error) => {
+                    found = self.find(tag).await?;
+                    if found.is_empty() {
+                        return Err(error);
+                    }
+                }
+            }
+        }
+        if found.len() > 1 {
+            bail!("{} machines are tagged {} in run {}: not guessing which is ours", found.len(), tag.trial, tag.run);
+        }
+        let machine = found.remove(0);
+        let manifest = self.supervised(&machine).await?;
+        Ok((machine, manifest))
+    }
+
+    async fn supervised(&self, machine: &Machine) -> Result<Manifest> {
+        let until = tokio::time::Instant::now() + Duration::from_secs(45);
+        loop {
+            match self.probe(machine).await {
+                Ok(manifest) => return Ok(manifest),
+                Err(error) if tokio::time::Instant::now() > until => {
+                    return Err(error.context(format!("the supervisor in {} does not answer", machine.id)));
+                }
+                Err(_) => tokio::time::sleep(Duration::from_millis(100)).await,
+            }
+        }
+    }
+
+    pub async fn ask(&self, machine: &Machine, request: &Request) -> Result<Reply> {
+        match self {
+            Self::Virtax(cluster) => cluster.ask(machine, request).await,
+            Self::Sim(sim) => sim.ask(machine, request),
+        }
+    }
+
+    pub async fn probe(&self, machine: &Machine) -> Result<Manifest> {
+        match self.ask(machine, &Request::Probe).await? {
+            Reply::Manifest { manifest } => Ok(*manifest),
+            other => bail!("a probe was answered with {other:?}"),
+        }
+    }
+
+    /// For requests that can only be done or refused.
+    pub async fn tell(&self, machine: &Machine, request: &Request) -> Result<()> {
+        match self.ask(machine, request).await? {
+            Reply::Done => Ok(()),
+            Reply::Refused { why } => bail!("refused: {why}"),
+            other => bail!("answered with {other:?}"),
+        }
+    }
+
+    /// Takes a point of a running machine and waits, for a bounded time, until it is all in the pool.
+    pub async fn capture(&self, machine: &Machine, tag: &Tag) -> Result<Captured> {
+        match self {
+            Self::Virtax(cluster) => cluster.capture(machine, tag).await,
+            Self::Sim(sim) => sim.capture(machine, tag),
+        }
+    }
+
+    pub async fn remove(&self, machine: &Machine) -> Result<()> {
+        match self {
+            Self::Virtax(cluster) => cluster.remove(machine).await,
+            Self::Sim(sim) => sim.remove(machine),
+        }
+        .with_context(|| format!("removing machine {}", machine.id))
+    }
+
+    pub async fn remove_point(&self, point: &Point) -> Result<()> {
+        match self {
+            Self::Virtax(cluster) => cluster.remove_point(point).await,
+            Self::Sim(sim) => sim.remove_point(point),
+        }
+        .with_context(|| format!("removing point {}", point.id))
+    }
+
+    /// The machines that carry this tag, as the cluster itself has them.
+    pub async fn find(&self, tag: &Tag) -> Result<Vec<Machine>> {
+        Ok(self.inventory(&tag.run).await?.machines.into_iter().filter(|m| m.trial == tag.trial).collect())
+    }
+
+    /// Everything the cluster has of a run, whatever our own notes say.
+    pub async fn inventory(&self, run: &str) -> Result<Inventory> {
+        match self {
+            Self::Virtax(cluster) => cluster.inventory(run).await,
+            Self::Sim(sim) => sim.inventory(run),
+        }
+    }
+
+    pub fn fault(&self, fault: Fault) {
+        match self {
+            Self::Virtax(cluster) => cluster.fault(fault),
+            Self::Sim(sim) => sim.fault(fault),
+        }
+    }
+
+    pub fn mend(&self) {
+        match self {
+            Self::Virtax(cluster) => cluster.mend(),
+            Self::Sim(sim) => sim.mend(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Inventory {
+    pub machines: Vec<Machine>,
+    pub points: Vec<Point>,
+    /// Disks of the run that no machine has, such as one copied for a machine that was then not made.
+    pub loose_disks: Vec<String>,
+}
+
+impl Inventory {
+    pub fn is_empty(&self) -> bool {
+        self.machines.is_empty() && self.points.is_empty() && self.loose_disks.is_empty()
+    }
+}
+
+/// The faults waiting to happen.
+#[derive(Default)]
+struct Faults(std::sync::Mutex<Vec<Fault>>);
+
+impl Faults {
+    fn add(&self, fault: Fault) {
+        self.0.lock().expect("no panic holds it").push(fault);
+    }
+
+    fn clear(&self) {
+        self.0.lock().expect("no panic holds it").clear();
+    }
+
+    /// Whether this one is due; a fault that happens once is then used up.
+    fn due(&self, fault: Fault) -> bool {
+        let mut faults = self.0.lock().expect("no panic holds it");
+        match faults.iter().position(|one| *one == fault) {
+            Some(at) if fault == Fault::LoseAnswer => {
+                faults.remove(at);
+                true
+            }
+            found => found.is_some(),
+        }
+    }
+}
+
+fn millis(since: std::time::Instant) -> u64 {
+    u64::try_from(since.elapsed().as_millis()).unwrap_or(u64::MAX)
+}

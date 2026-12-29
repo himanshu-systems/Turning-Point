@@ -74,14 +74,15 @@ say "Guest image and guest service, in a registry on this computer"
 $docker rm -f tp-registry >/dev/null 2>&1 || true
 again $docker pull -q registry:2 >/dev/null
 $docker run -d --restart unless-stopped --name tp-registry -p 127.0.0.1:5000:5000 -p "$ip:5000:5000" registry:2 >/dev/null
+mkdir -p "$TP_LAB"
+build() { BUILDX_NO_DEFAULT_ATTESTATIONS=1 $docker build --progress=plain --target "$1" -t "localhost:5000/tp-$1:1" -f "$here/guest/Dockerfile" "$here" >"$TP_LAB/build-$1.log" 2>&1; }
 for image in guest service; do
-  BUILDX_NO_DEFAULT_ATTESTATIONS=1 again $docker build -q --target $image -t localhost:5000/tp-$image:1 -f "$here/guest/Dockerfile" "$here"
+  again build $image || { tail -40 "$TP_LAB/build-$image.log"; die "the $image image does not build"; }
 done
 again $docker push -q localhost:5000/tp-guest:1
 again $docker push -q localhost:5000/tp-service:1
 
 say "Virtax $VIRTAX_VERSION"
-mkdir -p "$TP_LAB"
 cd "$TP_LAB"
 for file in virtax-install-linux-x86_64; do
   [ -f "$file" ] || again curl -fsSLO "$RELEASES/releases/$VIRTAX_VERSION/$file"
