@@ -19,9 +19,8 @@ jobs:
     env:
       TP_COLOR: "1"
       MODEL_REPO: unsloth/Qwen3.5-4B-GGUF
-      MODEL_FILE: Qwen3.5-4B-Q4_K_M.gguf
+      MODEL_FILE: Q4_K_M
       MODEL_NAME: qwen3.5-4b-q4_k_m
-      LLAMA: latest
     steps:
       - name: The sources
         run: |
@@ -42,4 +41,4 @@ jobs:
           time target/release/tp run --model "local:$MODEL_NAME" --seed ${{ matrix.seed }} --all --tries 5 --finish --clean --turns 8 --seconds 1200 || true
       - name: The journal, packed into the log
         if: always()
-        run: lab/records.sh pack runs; grep -E 'eval time' ~/.turning-point/model/log | tail -4; free -m
+        run: lab/records.sh pack runs; docker logs tp-model 2>&1 | grep -E 'eval time' | tail -4; free -m
