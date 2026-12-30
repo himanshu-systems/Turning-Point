@@ -30,7 +30,7 @@ curl -fL -o voice/kokoro.onnx $base/kokoro-v1.0.onnx && curl -fL -o voice/voices
 mkdir -p out/lines
 voice/bin/python audio/speak.py voice/kokoro.onnx voice/voices.bin out/lines    # the voices
 voice/bin/python audio/mix.py out/lines out/mix.wav                            # the band, the sounds, and src/timeline.json
-npm run render -- --muted                                                      # the pictures, which follow the timeline
+npm run render -- --muted --color-space=bt709                                                      # the pictures, which follow the timeline
 ffmpeg -i out/film.mp4 -i out/mix.wav -c:v copy -af loudnorm=I=-16:TP=-1.5 -c:a aac -b:a 192k -shortest out/turning-point.mp4
 ```
 
