@@ -18,9 +18,9 @@ const scenes: [number, React.FC<{ t: number; from: number; to: number }>][] = [
   [L("h2").s - 0.25, S.Sealed], [L("i1").s - 0.35, S.Results], [L("j1").s - 0.35, S.Grave], [L("k1").s - 0.35, S.Break], [L("l1").s - 0.4, S.Press], [cue("card") - 0.05, S.End],
 ];
 
-const Words: React.FC<{ t: number }> = ({ t }) => {
+const Words: React.FC<{ t: number; from: number }> = ({ t, from }) => {
   const line = ALL.find((l) => t >= l.s - 0.03 && t < l.e + 0.25), part = line && [...line.parts].reverse().find((x) => t >= x.s - 0.03);
-  if (!line || !part) return null;
+  if (!line || !part || line.e < from) return null; // a cut clears the line before it
   const agent = line.who === "agent";
   return (
     <div style={{ position: "absolute", left: 0, right: 0, bottom: 44, textAlign: "center" }}>
@@ -37,7 +37,7 @@ export const Film: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.night }}>
       <Scene t={t} from={from} to={scenes[n + 1]?.[0] ?? TOTAL} />
-      <Words t={t} />
+      <Words t={t} from={from} />
     </AbsoluteFill>
   );
 };

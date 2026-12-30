@@ -82,7 +82,8 @@ const saves = ["nothing yet", "write_file", "build_and_test", "restart_intake", 
 const px = (n: number) => 198 + n * 254;
 export const Photos: Scene = ({ t, from, to }) => {
   const two = p(t, L("c2").s - 0.1, 0.6), six = p(t, L("c3").s - 0.1, 0.7), all = p(t, L("c4").s - 0.1, 0.6);
-  const zoom = go(go(1, 1.75, two), 1, all), cx = go(go(go(960, px(2), two), px(6) - 90, six), 960, all), cy = go(go(520, 420, two), 520, all);
+  const near = two * (1 - all), creep = 1 + 0.004 * (t - from) * (1 - near) * (1 - all) + 0.011 * (t - L("c2").s) * near + 0.005 * (t - L("c4").s) * all;
+  const zoom = go(go(1, 1.75, two), 1, all) * creep, cx = go(go(go(960, px(2), two), px(6) - 90, six), 960, all), cy = go(go(520, 420, two), 520, all);
   const def = p(t, L("c1").parts[2].s - 0.05, 0.35) * (1 - two), missing = p(t, L("c4").s + 0.35, 0.5);
   return (
     <Stage t={t} from={from} to={to} bg={C.page} drift={0}>
