@@ -22,7 +22,7 @@ Read this first. The rest of the page is the better news.
 | U5, 38 | "rescued / failed runs tried", KEEP and RESET per save of a real model | follows from the line above. **No rate of ours says how often this helps** |
 | U4, 28, 31 | a second person installs it from the README | nobody has yet. A new clone was built and run here, and every `live` job starts from an empty computer |
 | U5, 35 | save and fork times of the team's own server | the times in the README are those of a GitHub runner |
-| 31 | who did what, the video, the Discord channel | for the team |
+| 31 | who did what, the Discord channel, handing in | for the team |
 
 ## The five update pages
 
@@ -94,7 +94,7 @@ Read this first. The rest of the page is the better news.
 | 19 | the next candidate if one does not open | live | T02, last part |
 | 20 | the kinds of outcome, kept apart; counts with their intervals | live | page of a run; `tp tally` |
 | 20 | work kept, cost, time | live | "What was kept" and the counts on the page of a run. Tokens, not money |
-| 21 | five gates, each on its own copy | live | `gated` in a journal; `check.py` counts the machines |
+| 21 | five gates on fresh copies | live | three copies: the second and third gate share one, since the third only goes on where the second has looked. `gated` in a journal |
 | 21 | programs that cheat | live | T07 |
 | 22 | freeze the candidate first, hand over one that still waits, finish once | live | T09 |
 | 23 | write down the wish before the deed; take one lost machine back, never guess between two | live | T05 |
@@ -113,7 +113,7 @@ Read this first. The rest of the page is the better news.
 | 26 | T01 to T10 | live | `selftest.json` |
 | 27 | caps, and no half pair | sim | a pair begins only if both fit into the tokens left |
 | 28 | gates G0 to G2 | live / open | with a script as the model. With a real one: see the top |
-| 29 | the recording plan | open | the script is [video.md](video.md) |
+| 29 | the recording plan | other | a film made as code from the records, [video/](../video/README.md). [video.md](video.md) is the script for a live recording |
 | 30 | a judge picks, changes the seed, or takes a save away | live | `challenge`, `--seed`, `--without` |
 | 31 | pins, licenses, what was there before, cleanup | done | base images by digest, `Cargo.lock`, README, `tp gc` |
 | 35 | everything needed to check it without a key | done | `evidence/` |

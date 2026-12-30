@@ -152,7 +152,7 @@ pub fn run(entries: &[Entry]) -> Result<String> {
     // ---- gates ----
     let gated: Vec<_> = entries.iter().filter_map(|e| if let Event::Gated { candidate, gate, pass, saw, ms, .. } = &e.event { Some((candidate, gate, pass, saw, ms)) } else { None }).collect();
     if !gated.is_empty() {
-        out.push_str("<h2>Five gates before anything is handed back</h2><p>Each works in a copy of its own, so a check that uses the deliveries up uses up only its own. The agent saw none of them.</p><div class=\"panel\"><table><tr><th>Gate</th><th>Result</th><th>What was seen</th><th class=\"n\">Took</th></tr>");
+        out.push_str("<h2>Five gates before anything is handed back</h2><p>They work on three fresh copies, so a check that uses the deliveries up uses up only those of its copy. The agent saw none of them.</p><div class=\"panel\"><table><tr><th>Gate</th><th>Result</th><th>What was seen</th><th class=\"n\">Took</th></tr>");
         for (_, gate, pass, saw, ms) in &gated {
             let name = talk::gate(**gate);
             write!(out, "<tr><td>{}</td><td>{}</td><td>{}</td><td class=\"n\">{:.1} s</td></tr>", name, passed(**pass), esc(saw), talk::seconds(**ms))?;

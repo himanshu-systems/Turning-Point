@@ -20,10 +20,10 @@ After every action of the agent, the machine and the conversation are saved toge
 2. **Right code is carried to living memory.** If the agent lost the queue at step 3 and wrote the right code at step 6, no single
    save has both. The code of one goes into the living machine of the other. No model is asked.
 3. **Otherwise the newest living machine is woken in pairs**, with the old conversation and with a clean one, a fixed number of times.
-4. **Five gates**, each in a copy of its own, decide whether anything is handed back.
+4. **Five gates**, on three fresh copies, decide whether anything is handed back.
 5. **It says what broke:** the machine, the thinking, both, or neither. If the counts do not separate them, it says that instead.
 
-The failed run stays as it was. [How it works](docs/how-it-works.md) has the details, [what else is there](docs/rivals.md) compares it
+The failed run stays as it was. There is [a film of 2 minutes 46](video/README.md), made from the records of these runs. [How it works](docs/how-it-works.md) has the details, [what else is there](docs/rivals.md) compares it
 with other projects, and [the fieldbook, page by page](docs/fieldbook-check.md) holds this repository against the plan it was built from.
 
 ## What was measured

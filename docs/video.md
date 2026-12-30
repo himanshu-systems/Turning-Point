@@ -1,4 +1,7 @@
-# The video, 2 minutes 50
+# A live recording, 2 minutes 50
+
+There is a finished film, made as code: [`video/`](../video/README.md). This is the script for recording the program itself instead,
+or for showing it to a judge live.
 
 The limit is 3 minutes, and only the technology is judged. So: one terminal, one browser tab, no slides, no music.
 
@@ -16,7 +19,7 @@ The limit is 3 minutes, and only the technology is judged. So: one terminal, one
 |---|---|---|
 | 0:00 | `target/release/tp demo split --controls --finish`, stopped at the line of S3 | "An agent is repairing this service. Eight accepted deliveries exist only in its memory. Here, at save three, the agent restarts it. They are gone. Three steps later it writes the right code. Now what do you roll back to? No single save has both." |
 | 0:25 | "S6 rejected before any model call", then `GRAFT machine of S2, source of S6` | "Every save is a Virtax Point: memory, processes and disk of a running machine. Turning Point rejects the dead ones for nothing. Then it wakes the living machine of save two and gives it the code of save six. No model was asked." |
-| 0:45 | the five gates, slowly | "Five gates, each in its own copy. This one uses the deliveries up, and a third copy still has all eight." |
+| 0:45 | the five gates, slowly | "Five gates, on three fresh copies. This one uses the deliveries up, and a third copy still has all eight." |
 | 1:00 | the three `control` lines | "The same right code with only the files: fail. With a disk snapshot: fail, eight deliveries lost. With the whole Point: pass. That is why this needs Virtax." |
 | 1:15 | `report.html` of that run, the track diagram, then "What was kept" | "Blue is the machine, orange is the thinking. The machine broke here. The thinking did not. The agent left 4 of 12 deliveries, we hand back 12." |
 | 1:25 | `target/release/tp challenge --rounds 1`, the seal first | "But I could have staged that. So the program breaks something at random, and seals what it broke before it starts. This is the sha-256." |

@@ -521,7 +521,8 @@ impl Lab {
         Ok(pass)
     }
 
-    /// The five gates. Each works in a copy of its own, so that a check that uses the batch up uses up its own.
+    /// The five gates, on three fresh copies: the first reads the candidate itself, the second and third share a copy, the
+    /// fourth and the fifth have one each. So a check that uses the batch up uses up only its copy's.
     ///
     /// Answers the opened copy when all of them pass.
     pub async fn gates(&self, candidate: &Candidate) -> Result<Option<Machine>> {

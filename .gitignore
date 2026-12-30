@@ -4,3 +4,6 @@
 *.gguf
 .env
 __pycache__/
+/video/node_modules
+/video/out
+/video/voice

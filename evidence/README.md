@@ -16,8 +16,8 @@ runner with 2 CPUs and 7 GiB of memory.
 | `challenge.json` | the three sealed rounds |
 | `tally.html`, `tally.md`, `tally.json` | all runs counted together |
 
-The runs `split-1822b1`, `quiet-…` and `files-only-…` also have the controls: the same right code with only the files, only the disk,
-and the whole Point. In `split-e531b9` the best save was taken away first. `hopeless-d53ec2` was stopped with Ctrl-C.
+The runs `split-e531b9`, `quiet-…` and `files-only-…` also have the controls: the same right code with only the files, only the disk,
+and the whole Point. In `split-1822b1` the best save was taken away first. `hopeless-d53ec2` was stopped with Ctrl-C.
 
 ## `live-4-cpus/`: the same a day earlier, on a bigger computer
 
@@ -30,7 +30,7 @@ from its journals with the present program. The pictures in the README of the pr
 The pages and the tally are made from the journals and nothing else. Make them again and compare:
 
 ```sh
-cargo run --release -p tp -- report evidence/live/split-1822b1
+cargo run --release -p tp -- report evidence/live/split-e531b9
 cargo run --release -p tp -- --runs evidence/live tally
 git status evidence        # nothing has changed
 ```
