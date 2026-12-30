@@ -3,6 +3,7 @@
 
 pub mod agent;
 pub mod challenge;
+pub mod diff;
 pub mod finish;
 pub mod hands;
 pub mod lab;

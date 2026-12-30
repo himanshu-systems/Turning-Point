@@ -120,7 +120,12 @@ impl Sim {
             let mut cards = Vec::new();
             for entry in std::fs::read_dir(self.directory.join(kind))? {
                 let entry = entry?;
-                let card: Card = read(&entry.path().join("card.json"))?;
+                // Without a card it is another run's, which is just making it or taking it away.
+                let card: Card = match std::fs::read(entry.path().join("card.json")) {
+                    Ok(card) => serde_json::from_slice(&card)?,
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+                    Err(error) => return Err(error.into()),
+                };
                 if card.tag.run == run {
                     cards.push((entry.file_name().to_string_lossy().into_owned(), card));
                 }
@@ -194,5 +199,26 @@ mod tests {
         let built = sim.ask(&machine, &Request::Build);
         std::fs::remove_dir_all(&relative).unwrap();
         assert!(matches!(built.unwrap(), Reply::Built { built } if built.ok));
+    }
+
+    #[test]
+    fn runs_that_share_a_directory_do_not_trip_over_each_other() {
+        let directory = std::env::temp_dir().join(format!("tp-shared-{}", std::process::id()));
+        let tag = |run: &str| Tag { run: run.into(), role: "trial".into(), trial: "t".into() };
+        std::thread::scope(|scope| {
+            let busy = scope.spawn(|| {
+                let sim = Sim::open(&directory).unwrap();
+                for _ in 0..60 {
+                    let machine = sim.start(From::Image, &tag("busy")).unwrap();
+                    sim.remove(&machine).unwrap();
+                }
+            });
+            let sim = Sim::open(&directory).unwrap();
+            let mine = sim.start(From::Image, &tag("quiet")).unwrap();
+            while !busy.is_finished() {
+                assert_eq!(sim.inventory("quiet").unwrap().machines, std::slice::from_ref(&mine));
+            }
+        });
+        std::fs::remove_dir_all(directory).unwrap();
     }
 }

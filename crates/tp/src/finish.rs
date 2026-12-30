@@ -51,6 +51,14 @@ pub async fn claim(substrate: &Substrate, machine: &Machine, client: &str) -> Re
 /// Has the intake handle what waits, once, and compares every row with what the host wrote down at the start.
 pub async fn finish(substrate: &Substrate, journal: &Journal, truth: &Truth, machine: &Machine, client: &str) -> Result<bool> {
     claim(substrate, machine, client).await?;
+    // Time has passed since the gates. If the computer under it went down, the machine may be back from its disk alone.
+    let manifest = substrate.probe(machine).await?;
+    let Reply::Ledger { rows } = substrate.ask(machine, &Request::Ledger).await? else { bail!("no ledger") };
+    let lost = truth.problems(&manifest, &rows);
+    if !lost.is_empty() {
+        let lost: Vec<String> = lost.iter().map(ToString::to_string).collect();
+        bail!("{} is not as it was handed over: {}. Nothing was finished", machine.id, lost.join("; "));
+    }
     substrate.tell(machine, &Request::Unpark { lease: client.to_owned() }).await?;
     match substrate.ask(machine, &Request::Step { lease: client.to_owned(), n: 100 }).await? {
         Reply::Stepped { .. } => {}
@@ -98,8 +106,16 @@ pub async fn sweep(substrate: &Substrate, run: &str, keep: &[&str]) -> Result<In
     }
 }
 
+/// What the source that passed changes in the one the agent was given.
+pub fn change(tree: &tp_contract::Tree) -> String {
+    let given = |path: &str| (path == "src/main.rs").then_some(crate::task::STARTER);
+    tree.iter().filter(|(p, _)| p.as_str() != "README.md").map(|(path, new)| crate::diff::unified(path, given(path), new)).collect()
+}
+
 /// Writes the source that passed as files a person can take: the program, and what it changes.
 pub fn patch(directory: &Path, tree: &tp_contract::Tree) -> Result<()> {
+    std::fs::create_dir_all(directory.join("recovered"))?;
+    std::fs::write(directory.join("recovered/change.patch"), change(tree))?;
     for (path, content) in tree.iter().filter(|(p, _)| p.as_str() != "README.md") {
         let to = directory.join("recovered").join(path);
         std::fs::create_dir_all(to.parent().context("a file has a directory")?)?;

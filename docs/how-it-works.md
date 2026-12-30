@@ -28,7 +28,8 @@ After every action that can change the machine, both halves are saved together:
 A Point is used only after Virtax calls it `Ready`. Before that it lives on one worker.
 
 A copy started from a Point must prove itself: the same Redis process, the same ledger, the same eight receipts in the
-same order, the same source and binary. It must also show the marks of Virtax's own hooks: *before-capture*, which held the
+same order, the same source and binary. If it can not, it is thrown away and made once more. If that one can not either, the
+Point is set aside for good and an earlier save is used. It must also show the marks of Virtax's own hooks: *before-capture*, which held the
 intake still, and *after-start-from-point*, which **takes away the lease** the copy inherited. Until the host gives it a new
 one, a copy can read and can not work, so two copies never both believe that they are the original.
 
@@ -75,8 +76,8 @@ uses up only its own.
 5. **Independent open.** After the others are used up, a third copy opens with all deliveries still waiting. That one is
    handed over.
 
-`tp finish` then finishes the batch once. The deliveries carry one token; a second or a simultaneous call is answered with
-the first one's result.
+`tp finish` then finishes the batch once. The deliveries carry one token; a second or a simultaneous call is refused, and told
+what the first one got.
 
 The machine that failed is never touched. The agent's original run stays as it was, with all its saves.
 
@@ -99,7 +100,11 @@ looks by label before it asks again, checks after every create that exactly one 
 
 Everything goes to `runs/<run>/journal.jsonl` as it happens, and each line is on disk before the next step begins. The page
 `report.html` and the tally are made from the journals alone, so they can be made again and checked: `tp report <run>`,
-`tp tally`.
+`tp tally`. `evidence/check.py` checks a journal without any of our code: it is written in another language, works out the batch
+by itself, computes every digest and every count again, and derives the diagnosis from them.
+
+A run that is stopped with Ctrl-C ends as `CANCELLED`: its machines, disks and Points are found by their labels and removed, and
+the journal stays. An open copy that was handed over stays until `tp gc <run>`; it does not expire by itself.
 
 ## The code
 

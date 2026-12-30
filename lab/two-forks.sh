@@ -30,7 +30,7 @@ in_redis "$original" RPUSH queue 05 03 06 07 08 08 09 10 >/dev/null # in memory 
 
 point=$(vx machine capture "$original" --name "$name" --json | id)
 timeout 120 vx point wait "$point" >/dev/null
-frozen=$(vx point get "$point" --json | jq -er '.disks.boot // (.disks[]? | select(.name=="boot") | .disk)')
+frozen=$(vx point get "$point" --json | jq -er '.disks[] | select(.name=="boot") | .disk')
 copy() { # name, and what to start from besides the disk
   local label=$1 disk; shift
   disk=$(vx disk copy "$frozen" --name "$name-$label" --json | id)

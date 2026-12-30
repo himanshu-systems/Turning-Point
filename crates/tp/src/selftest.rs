@@ -363,11 +363,17 @@ impl Bench<'_> {
         ensure!(finish(&lab.substrate, &lab.journal, &lab.truth, &open, "client-3").await.is_err(), "it was finished twice");
         let rows = lab.look(&open).await?.rows.len();
         ensure!(rows == 12, "{rows} rows");
+        // The same machine, had its computer gone down before anybody finished it: it is back, without its memory.
+        let Some(candidate) = &found.candidate else { bail!("handed over without a candidate") };
+        let (rebooted, _) = lab.up(From::DiskOf(&candidate.point), &lab.tag("control", "rebooted"), &candidate.id).await?;
+        let Err(refused) = finish(&lab.substrate, &lab.journal, &lab.truth, &rebooted, "client-4").await else { bail!("a machine without its memory was finished") };
+        ensure!(lab.look(&rebooted).await?.rows.len() == 4, "it worked all the same");
         sweep(&lab.substrate, &lab.run, &[]).await?;
         Ok(vec![
             "two clients asked at the same moment: one got it".into(),
             "the other one, the failed run's own worker and the search's old lease were all refused".into(),
             "12 deliveries handled, each once; asked again: refused".into(),
+            format!("had it been rebooted before: {refused:#}"),
         ])
     }
 

@@ -138,6 +138,17 @@ pub fn run(entries: &[Entry]) -> Result<String> {
         out.push_str("</table></div>");
     }
 
+    // ---- what it changes ----
+    let right = || p.saves.iter().rev().find(|s| p.checks.get(s.manifest.tree_digest.as_str()).is_some_and(|c| c.built && c.passed == c.of)).map(|s| &s.tree);
+    if let Some(tree) = p.candidate.map(|c| &c.tree).filter(|_| p.handed.is_some()).or_else(|| p.diagnosis.and_then(|_| right())) {
+        write!(out, "<h2>What the right code changes</h2><p>{}Also in <code>recovered/change.patch</code>, for <code>patch -p1</code> in <code>guest/workspace</code>.</p><details><summary>The patch</summary><pre>", if p.handed.is_some() { "" } else { "Code only: the deliveries that are gone do not come back with it. " })?;
+        for line in crate::finish::change(tree).lines() {
+            let class = match line.as_bytes().first() { Some(b'+') => "ok", Some(b'-') => "no", _ => "" };
+            writeln!(out, "<span class=\"{class}\">{}</span>", esc(line))?;
+        }
+        out.push_str("</pre></details>");
+    }
+
     // ---- gates ----
     let gated: Vec<_> = entries.iter().filter_map(|e| if let Event::Gated { candidate, gate, pass, saw, ms, .. } = &e.event { Some((candidate, gate, pass, saw, ms)) } else { None }).collect();
     if !gated.is_empty() {

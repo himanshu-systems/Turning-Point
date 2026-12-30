@@ -3,3 +3,4 @@
 .turning-point/
 *.gguf
 .env
+__pycache__/

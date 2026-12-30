@@ -1,7 +1,7 @@
 # Two images from one build: `--target guest` is the machine an agent works in, `--target service` is the program that
 # Virtax's init runs in every such machine to tell it of captures and forks.
 
-FROM rust:1.100-slim-trixie AS build
+FROM rust:1.100-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS build
 RUN rustup target add x86_64-unknown-linux-musl
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
@@ -23,7 +23,7 @@ FROM scratch AS service
 COPY --from=build /tp-guest /tp-guest
 ENTRYPOINT ["/tp-guest", "service"]
 
-FROM ubuntu:24.04 AS guest
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS guest
 RUN apt-get update -qq \
     && apt-get install -y -qq --no-install-recommends redis-server >/dev/null \
     && rm -rf /var/lib/apt/lists/* \

@@ -23,7 +23,8 @@ After every action of the agent, the machine and the conversation are saved toge
 4. **Five gates**, each in a copy of its own, decide whether anything is handed back.
 5. **It says what broke:** the machine, the thinking, both, or neither. If the counts do not separate them, it says that instead.
 
-The failed run stays as it was. [How it works](docs/how-it-works.md) has the details.
+The failed run stays as it was. [How it works](docs/how-it-works.md) has the details, [what else is there](docs/rivals.md) compares it
+with other projects, and [the fieldbook, page by page](docs/fieldbook-check.md) holds this repository against the plan it was built from.
 
 ## What was measured
 
@@ -93,7 +94,8 @@ guest image and the guest service of this project. If the server is not fit, it 
 
 Fork this repository, keep the fork public, open *Actions*, choose **live** and press *Run workflow*. The runner of a public
 repository has KVM, a new enough kernel, 4 CPUs and enough disk. It becomes a cluster and runs everything below on real Virtax.
-That is how the evidence here was made. A private repository gets a smaller runner, with too little disk for Virtax.
+That is how the evidence here was made. A private repository gets a smaller runner, 2 CPUs and 7 GiB. The workflow makes room on it
+first; it works there too, and uses the minutes of the account.
 
 ### Without virtual machines at all
 
@@ -130,6 +132,20 @@ lab/model.sh && cargo run --release -p tp -- run --all --tries 5
 Any server with OpenAI's chat interface works too (`TP_MODEL_URL`, `TP_MODEL_KEY`), and so does Claude
 (`--model claude:<model>` with `ANTHROPIC_API_KEY`).
 
+**Take a save away.** `--without S2,S3` hides the best saves before the search. It has to find another way, or say that there is none.
+
+```sh
+cargo run --release -p tp -- demo split --without S2 --finish
+```
+
+**Do not trust our program.** The claim with nothing but Virtax's own command line, and the journals checked by a Python script that
+shares no code with us. It also falsifies them in 17 ways, to show that it notices.
+
+```sh
+lab/two-forks.sh
+python3 evidence/check.py && python3 evidence/check.py --tamper
+```
+
 ### The failures it can plant
 
 | `tp demo …` | What the agent does | Right answer |
@@ -144,6 +160,7 @@ Any server with OpenAI's chat interface works too (`TP_MODEL_URL`, `TP_MODEL_KEY
 | `too-late` | lost the queue before the first save | nothing can be handed back, and it says so |
 | `hopeless` | no try works | nothing is handed back, and it says so |
 | `quiet` | a wrong rule while the queue is empty | the thinking. **A disk snapshot does just as well here; you do not need this** |
+| `files-only` | a wrong rule before anything was handled | the thinking. **Git does just as well here; you do not need this** |
 
 ## What this does not show
 
@@ -166,7 +183,8 @@ the crates in `Cargo.toml`. The typeface of the report is Overpass (its license 
 Work that was there before and is close to this:
 
 - **Interleave** forks a machine and its conversation *together* and restarts an agent from each step. **Forkline** rejects a
-  branch whose service lost its memory. Neither tests the conversation apart from the living machine.
+  branch whose service lost its memory. Neither tests the conversation apart from the living machine. [More, with the commits
+  we read](docs/rivals.md).
 - The *Executable Prefix Values* paper studies which prefix of a run is worth going on from.
 - The projects lumuti118/virtax-probe and agadape/virtax-hackathon wrote down what goes wrong when Virtax is brought up on a
   small computer. That saved us hours.
