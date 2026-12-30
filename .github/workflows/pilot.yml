@@ -1,0 +1,55 @@
+# Does a model that is good enough fit beside a cluster on one runner? Seeds from 201 on, which the study does not use.
+name: pilot
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [.github/workflows/pilot.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { seed: 201, args: "" }
+          - { seed: 202, args: "--no-repack" }
+          - { seed: 203, args: "--no-repack" }
+    env:
+      TP_COLOR: "1"
+      MODEL_REPO: ggml-org/gpt-oss-20b-GGUF
+      MODEL_FILE: mxfp4
+      MODEL_NAME: gpt-oss-20b
+      MODEL_ARGS: ${{ matrix.args }}
+    steps:
+      - name: The sources
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} = 64 ] && echo sha256 || echo sha1)" .
+          # With the job's own token, which may only read: the repository can be private.
+          sign_in="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$sign_in" fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - name: The program, a cluster of one, and a model
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update >/dev/null && rustup default stable
+          cargo build --release --locked -p tp >build.log 2>&1 || { tail -40 build.log; exit 1; }
+          lab/up.sh
+          free -m
+          lab/model.sh
+          free -m
+      - name: The agent's own run, and the recovery
+        run: |
+          . ~/.turning-point/env
+          (while sleep 60; do free -m | awk -v t="$(date +%T)" '/^Mem/{print "memory " t " used " $3 " available " $7} /^Swap/{print "swap used " $3}'; done) &
+          time target/release/tp run --model "local:$MODEL_NAME" --seed ${{ matrix.seed }} --all --tries 2 --finish --clean --turns 8 --seconds 1500 || true
+      - name: The journal, packed into the log
+        if: always()
+        run: |
+          lab/records.sh pack runs
+          docker logs tp-model 2>&1 | grep -E 'eval time' | tail -6; free -m
+          sudo dmesg | grep -iE 'out of memory|oom' | tail -5

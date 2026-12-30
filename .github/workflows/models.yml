@@ -1,0 +1,54 @@
+# Which open model is good enough to repair the program now and then, and quick enough on a runner without a GPU?
+# The machines are simulated here: this chooses a model and says nothing about Virtax.
+name: models
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [.github/workflows/models.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gemma-4-e2b, repo: unsloth/gemma-4-E2B-it-GGUF, file: Q4_K_M }
+          - { name: gemma-4-e4b, repo: unsloth/gemma-4-E4B-it-GGUF, file: Q4_K_M }
+          - { name: gemma-4-12b, repo: unsloth/gemma-4-12B-it-GGUF, file: Q4_K_M }
+          - { name: lfm2-8b-a1b, repo: LiquidAI/LFM2-8B-A1B-GGUF, file: Q4_K_M }
+          - { name: qwen2.5-coder-7b, repo: Qwen/Qwen2.5-Coder-7B-Instruct-GGUF, file: "7b-instruct-q4_k_m.gguf" }
+          - { name: qwen3-coder-30b-q2, repo: unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF, file: "-Q2_K.gguf" }
+    env:
+      TP_COLOR: "1"
+      MODEL_NAME: ${{ matrix.name }}
+      MODEL_REPO: ${{ matrix.repo }}
+      MODEL_FILE: ${{ matrix.file }}
+    steps:
+      - name: The sources
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} = 64 ] && echo sha256 || echo sha1)" .
+          # With the job's own token, which may only read: the repository can be private.
+          sign_in="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$sign_in" fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - name: The program and the model
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update >/dev/null && rustup default stable
+          cargo build --release --locked -p tp >build.log 2>&1 & building=$!
+          lab/model.sh
+          wait $building || { tail -40 build.log; exit 1; }
+      - name: Three runs, each tried again three times with either conversation
+        run: |
+          for seed in 101 102 103; do
+            time target/release/tp run --model "local:$MODEL_NAME" --backend sim --seed $seed --tries 3 --clean --seconds 900 || true
+          done
+          target/release/tp tally
+      - name: How fast it was
+        if: always()
+        run: docker logs tp-model 2>&1 | grep -E 'eval time' | tail -8; free -m

@@ -1,0 +1,3 @@
+#!/bin/sh
+# rustc with its own linker and its own C library, so that a machine needs no C compiler.
+exec /opt/rust/bin/rustc --target x86_64-unknown-linux-musl -Clinker=rust-lld -Clinker-flavor=ld.lld -Clink-self-contained=yes "$@"

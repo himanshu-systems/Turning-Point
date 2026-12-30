@@ -1,0 +1,34 @@
+[package]
+name = "tp-guest"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "What runs inside a machine: the intake's supervisor, the host's helper, and Virtax's hooks"
+
+[lib]
+name = "tp_guest"
+
+[[bin]]
+name = "tp-guest"
+path = "src/main.rs"
+
+[dependencies]
+prost = "0.14"
+rustix = { version = "1", features = ["process", "fs"] }
+serde.workspace = true
+serde_json.workspace = true
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+tokio-stream = { version = "0.1", features = ["net"] }
+tonic = { version = "0.14", default-features = false, features = ["transport", "codegen", "router"] }
+tonic-prost = "0.14"
+tp-contract = { path = "../contract" }
+
+[build-dependencies]
+tonic-build = "0.14"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true
