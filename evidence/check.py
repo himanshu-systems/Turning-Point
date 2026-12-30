@@ -6,6 +6,7 @@ become of every delivery, computes every digest again, counts every try again, a
 
     python3 evidence/check.py                    # every run below evidence/
     python3 evidence/check.py runs               # your own
+    python3 evidence/check.py --times            # what Virtax took, as the README has it
     python3 evidence/check.py --tamper           # falsify good journals in 17 ways: each has to be noticed
 
 What it cannot do: prove that a journal was not made up from start to end. For that, run it yourself.
@@ -249,6 +250,30 @@ def directory(root):
     return fine and runs > 0
 
 
+def times(root):
+    """What Virtax took, in the runs of each directory that holds some. The self-test is left out: it breaks things."""
+    groups = {}
+    for path in sorted(root.rglob("journal.jsonl")):
+        parts = path.relative_to(root).parts
+        if "selftest" in parts or any(x.startswith(".") for x in parts):
+            continue
+        entries = read(path)
+        first = [e["save"]["kept_ms"] for e in entries if e["event"] == "saved"]
+        ups = [e for e in entries if e["event"] == "up"]
+        group = groups.setdefault(path.parent.parent, [set(), [], [], [], []])
+        group[0].add(path)
+        group[1] += first[1:]
+        group[2] += first[:1]
+        group[3] += [e["ms"] for e in ups if e["from"] not in ("image", "the image") and not e["from"].startswith("the disk")]
+        group[4] += [e["ms"] for e in ups if e["from"] in ("image", "the image")]
+    for where, (runs, *rows) in groups.items():
+        print(f"{where}: {len(runs)} runs")
+        for what, ms in zip(["a save after an action, until it is kept", "the first save of a machine", "a living copy, until it answers", "a machine from the image, until it answers"], rows):
+            ms.sort()
+            print(f"  {what:<43} {len(ms):>4} times  middle {ms[(len(ms) - 1) // 2] if ms else '-':>5} ms  slowest {ms[-1] if ms else '-':>5} ms")
+    return bool(groups)
+
+
 def tamper(root):
     """Falsifies good journals, each time in one place. A checker that lets one through proves nothing."""
     good = [read(p) for p in sorted(root.rglob("journal.jsonl")) if not any(x.startswith(".") for x in p.relative_to(root).parts)]
@@ -317,6 +342,6 @@ def tamper(root):
 
 
 if __name__ == "__main__":
-    rest = [a for a in sys.argv[1:] if a != "--tamper"]
+    rest = [a for a in sys.argv[1:] if not a.startswith("--")]
     root = pathlib.Path(rest[0]) if rest else pathlib.Path(__file__).parent
-    sys.exit(0 if (tamper if "--tamper" in sys.argv else directory)(root) else 1)
+    sys.exit(0 if (tamper if "--tamper" in sys.argv else times if "--times" in sys.argv else directory)(root) else 1)

@@ -49,7 +49,7 @@ mechanism works. They do not show how often agents fail like this.
 | the disk too | fails: the 8 deliveries in memory are gone |
 | the whole Point | passes: 12 deliveries, 5,500 units, 2 duplicates found |
 
-**What Virtax took for it**, over 14 runs:
+**What Virtax took for it**, over 14 runs (`python3 evidence/check.py --times` works it out again):
 
 | | Middle value | Slowest |
 |---|---|---|
