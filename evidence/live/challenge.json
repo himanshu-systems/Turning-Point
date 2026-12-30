@@ -1,32 +1,32 @@
 [
   {
-    "run": "sealed-15ded8",
-    "sealed": "728c6642e0b111c65f02df8d98398e7cc4597a6b14491bd29e37d135fd49a75d",
-    "opened": "split seed 0xb45636793915ded8 salt f20e3edb647d08f4",
-    "planted": "the agent loses the queue first and finds the right code later: no save has both",
-    "found": "MACHINE",
+    "run": "sealed-d39ea1",
+    "sealed": "dbe9b600d58d7f6e9227f619195327fc6c9ad7f9a2a8d0491ffbfb0285f66b6b",
+    "opened": "wrong-rows seed 0x1421e5323bd39ea1 salt 1c0f37c6e27f4e78",
+    "planted": "the agent handles deliveries with a wrong build: the ledger, which is only appended to, is wrong for good",
+    "found": "BOTH",
     "status": "OPEN_CHECKED",
-    "headline": "The machine broke, not the thinking. The code was right.",
+    "headline": "Both broke: the machine, and the thinking.",
     "right": true
   },
   {
-    "run": "sealed-08d240",
-    "sealed": "75746bdbcd31372ee1f76c86b1bd62298a8a7b29c8d751a3ed856c1ad0999a63",
-    "opened": "another-try seed 0xd22bcf8f3108d240 salt 6fda434a9038f704",
-    "planted": "the agent stops halfway, with nothing wrong in its head or its machine",
-    "found": "ANOTHER_TRY",
-    "status": "OPEN_CHECKED",
-    "headline": "It needed another try. Either conversation works.",
-    "right": true
-  },
-  {
-    "run": "sealed-42c9dd",
-    "sealed": "99f6cd64fb955cd017c577adbdfd4dd5e6e13ed5c3cf36cbb0d4cbeb4f1172bf",
-    "opened": "lost-queue seed 0xceaf1a4d1242c9dd salt 5d27fa7f5e926c08",
+    "run": "sealed-7f64a8",
+    "sealed": "bdd6fcda7c6e562c5eba9f6cd63921d444e89ebc4f99ead0b8680f6a922f3599",
+    "opened": "lost-queue seed 0x6040f6131c7f64a8 salt 0ff11549f7edfd34",
     "planted": "the agent repairs the code, then restarts the intake: eight accepted deliveries are gone from memory",
     "found": "MACHINE",
     "status": "OPEN_CHECKED",
     "headline": "The machine broke, not the thinking. The code was right.",
+    "right": true
+  },
+  {
+    "run": "sealed-0d7d88",
+    "sealed": "2bd3e5d649a361e8e28887bb0851833e9483aa99bbb458ef1b73332f98278711",
+    "opened": "wrong-theory seed 0x2bfe7bf08e0d7d88 salt 7b43ea95cd0325b2",
+    "planted": "the agent talks itself into a wrong rule and stays with it; the machine is fine",
+    "found": "THINKING",
+    "status": "OPEN_CHECKED",
+    "headline": "The thinking broke. Keep the machine, drop the conversation.",
     "right": true
   }
 ]

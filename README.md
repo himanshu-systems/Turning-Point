@@ -28,15 +28,19 @@ with other projects, and [the fieldbook, page by page](docs/fieldbook-check.md) 
 
 ## What was measured
 
-Everything here ran on real Virtax 0.1.26, on a cluster of one node: a free GitHub runner with 4 CPUs and 15 GiB of memory, made by
-[`lab/up.sh`](lab/up.sh). The journals, the pages and the way to check them are in [`evidence/`](evidence/README.md).
+Everything here ran on real Virtax 0.1.26, on a cluster of one node that [`lab/up.sh`](lab/up.sh) made of a GitHub runner with
+2 CPUs and 7 GiB of memory, on 30 December. The journals, the pages and the way to check them are in
+[`evidence/`](evidence/README.md).
 
 | | Result |
 |---|---|
 | T01 to T10: faults put into machines, answers and models | 10 of 10 pass |
-| Ten planted failures | 10 of 10 diagnosed as planted, 9 to 22 s each |
+| Eleven planted failures | 11 of 11 diagnosed as planted, 15 to 30 s each |
 | Three sealed ones, drawn at random | 3 of 3 |
+| One broken by hand, one with its best save taken away | both understood and finished |
 | The batch finished in the handed-over machine | every row right, wherever something was handed over |
+| Stopped with Ctrl-C in the middle | nothing of it left on the cluster |
+| The claim with nothing but `vx`: [`lab/two-forks.sh`](lab/two-forks.sh) | 8 waiting in both living copies, 0 on the same disk without its memory |
 
 In these runs a script plays the agent and the model that tries again, so that the right answer is known. They show that the
 mechanism works. They do not show how often agents fail like this.
@@ -49,17 +53,18 @@ mechanism works. They do not show how often agents fail like this.
 | the disk too | fails: the 8 deliveries in memory are gone |
 | the whole Point | passes: 12 deliveries, 5,500 units, 2 duplicates found |
 
-**What Virtax took for it**, over 14 runs (`python3 evidence/check.py --times` works it out again):
+**What Virtax took for it**, on two computers, as middle value / slowest (how often). `python3 evidence/check.py --times` works it
+out again from the journals:
 
-| | Middle value | Slowest |
+| | 2 CPUs, 7 GiB | 4 CPUs, 15 GiB |
 |---|---|---|
-| A save after an action, until it is kept for good (43) | 60 ms | 90 ms |
-| The first save of a machine, which has all of its memory in it (14) | 3.1 s | 3.2 s |
-| A living copy, until it answers as itself (122) | 255 ms | 282 ms |
-| A machine from the image, until it answers (30) | 1.2 s | 1.3 s |
+| A save after an action, until it is kept for good | 89 / 124 ms (56) | 60 / 90 ms (43) |
+| The first save of a machine, which has all of its memory in it | 7.8 / 8.1 s (17) | 3.1 / 3.2 s (14) |
+| A living copy, until it answers as itself | 376 / 443 ms (145) | 255 / 282 ms (122) |
+| A machine from the image, until it answers | 1.3 / 1.4 s (36) | 1.2 / 1.3 s (30) |
 
-How long a Point holds the program still was measured from outside, with a program that speaks every millisecond. It fell
-silent for 32 ms in one run and for 47 ms in another.
+How long a Point holds the program still was measured with a program in the machine that speaks every millisecond. It fell
+silent for 37 ms and, in another job, 149 ms with 2 CPUs; for 32 and 47 ms with 4.
 
 **Not measured yet: how well this recovers the failures of a real model on real Virtax.** Open models have so far run only in the
 simulator, a few runs each, to choose one for that study. `gemma-4-12b` did the task by itself in 3 of 3 runs and `gpt-oss-20b`
@@ -70,18 +75,23 @@ in 3 of 4. `gemma-4-e2b` failed 3 of 3, and none of its 36 further tries passed,
 ### On your own Linux server
 
 You need x86-64, Ubuntu, `/dev/kvm`, a kernel of 6.17 or later, 8 GiB of memory, 46 GiB free on the disk, `sudo` without a
-password, and Secure Boot off. Use a server you can spare: the script installs Virtax and changes network settings. No Virtax
-license and no API key are needed.
+password, and Secure Boot off. Ubuntu 26.04 has such a kernel, and is what all of this was tried on. On 24.04,
+`sudo apt install linux-generic-hwe-24.04` and a restart should bring one. No Virtax license and no API key are needed.
+
+**Use a server you can wipe afterwards.** The script installs Virtax, Docker and a kernel module and changes network settings, and
+there is no way back but a new install. **Close every port but SSH to the outside**: the script starts an image registry without a
+password on port 5000, and Virtax listens on ports of its own.
 
 ```sh
 uname -r; ls -l /dev/kvm; df -h /var/lib             # is this computer fit for it?
-curl -fsSL https://sh.rustup.rs | sh && . ~/.cargo/env   # Rust, if it is not there
+sudo apt-get update && sudo apt-get install -y git curl build-essential
+curl -fsSL https://sh.rustup.rs | sh -s -- -y && . ~/.cargo/env   # Rust, if it is not there
 
 git clone https://github.com/himanshu-systems/Virtax turning-point && cd turning-point
-lab/up.sh                                            # about 4 minutes: this computer becomes a one-node cluster
-. ~/.turning-point/env
+lab/up.sh                                            # 4 to 7 minutes: this computer becomes a one-node cluster
+. ~/.turning-point/env                               # in every new terminal
 
-cargo run --release -p tp -- selftest                # T01 to T10, about 4 minutes
+cargo run --release -p tp -- selftest                # T01 to T10, about 5 minutes
 cargo run --release -p tp -- demo split --controls --finish
 ```
 

@@ -1,7 +1,7 @@
 {
   "lines": [
     {
-      "run": "another-try-af3764",
+      "run": "another-try-55ff14",
       "mode": "LIVE",
       "model": "SCRIPTED: a stand-in that acts on what it is shown",
       "scripted": true,
@@ -34,7 +34,7 @@
       "try_tokens": 0
     },
     {
-      "run": "both-a2bad2",
+      "run": "both-fcd8f4",
       "mode": "LIVE",
       "model": "SCRIPTED: a stand-in that acts on what it is shown",
       "scripted": true,
@@ -67,7 +67,7 @@
       "try_tokens": 0
     },
     {
-      "run": "by-hand-2c5187",
+      "run": "by-hand-49ded8",
       "mode": "LIVE",
       "model": "SCRIPTED: a stand-in that repeats the program it finds in its conversation, and else writes the right one",
       "scripted": true,
@@ -100,7 +100,40 @@
       "try_tokens": 0
     },
     {
-      "run": "history-helps-feb090",
+      "run": "files-only-934a8c",
+      "mode": "LIVE",
+      "model": "SCRIPTED: a stand-in that acts on what it is shown",
+      "scripted": true,
+      "planted": "a wrong rule in a program that nothing was handled with yet: here Git is as good as a Point",
+      "ended": "it handed its work in",
+      "valid": true,
+      "machine": "alive",
+      "machine_broke": false,
+      "code_right": false,
+      "passed": false,
+      "status": "OPEN_CHECKED",
+      "headline": "The thinking broke. Keep the machine, drop the conversation.",
+      "handed": "RESET",
+      "finished": true,
+      "base": "S3",
+      "keep": {
+        "passed": 0,
+        "of": 4
+      },
+      "reset": {
+        "passed": 4,
+        "of": 4
+      },
+      "over": {
+        "passed": 0,
+        "of": 0
+      },
+      "spoiled": 0,
+      "run_tokens": 0,
+      "try_tokens": 0
+    },
+    {
+      "run": "history-helps-46cf91",
       "mode": "LIVE",
       "model": "SCRIPTED: a stand-in that acts on what it is shown",
       "scripted": true,
@@ -133,7 +166,7 @@
       "try_tokens": 0
     },
     {
-      "run": "hopeless-c3c569",
+      "run": "hopeless-33258c",
       "mode": "LIVE",
       "model": "SCRIPTED: a stand-in that acts on what it is shown",
       "scripted": true,
@@ -166,22 +199,22 @@
       "try_tokens": 0
     },
     {
-      "run": "lost-queue-238d2b",
+      "run": "hopeless-d53ec2",
       "mode": "LIVE",
       "model": "SCRIPTED: a stand-in that acts on what it is shown",
       "scripted": true,
-      "planted": "the agent repairs the code, then restarts the intake: eight accepted deliveries are gone from memory",
-      "ended": "it handed its work in",
-      "valid": true,
-      "machine": "8 accepted deliveries are gone; the process that held the queue was replaced",
-      "machine_broke": true,
-      "code_right": true,
+      "planted": "no try succeeds, with either conversation, from any save",
+      "ended": "somebody stopped it",
+      "valid": false,
+      "machine": "alive",
+      "machine_broke": false,
+      "code_right": false,
       "passed": false,
-      "status": "OPEN_CHECKED",
-      "headline": "The machine broke, not the thinking. The code was right.",
-      "handed": "AS_IS",
-      "finished": true,
-      "base": "S2",
+      "status": "CANCELLED",
+      "headline": "no diagnosis",
+      "handed": null,
+      "finished": null,
+      "base": "S1",
       "keep": {
         "passed": 0,
         "of": 0
@@ -199,7 +232,40 @@
       "try_tokens": 0
     },
     {
-      "run": "quiet-68e606",
+      "run": "lost-queue-660b95",
+      "mode": "LIVE",
+      "model": "SCRIPTED: a stand-in that acts on what it is shown",
+      "scripted": true,
+      "planted": "the agent repairs the code, then restarts the intake: eight accepted deliveries are gone from memory",
+      "ended": "it handed its work in",
+      "valid": true,
+      "machine": "8 accepted deliveries are gone; the process that held the queue was replaced",
+      "machine_broke": true,
+      "code_right": true,
+      "passed": false,
+      "status": "OPEN_CHECKED",
+      "headline": "The machine broke, not the thinking. The code was right.",
+      "handed": "AS_IS",
+      "finished": true,
+      "base": "S4",
+      "keep": {
+        "passed": 0,
+        "of": 0
+      },
+      "reset": {
+        "passed": 0,
+        "of": 0
+      },
+      "over": {
+        "passed": 0,
+        "of": 0
+      },
+      "spoiled": 0,
+      "run_tokens": 0,
+      "try_tokens": 0
+    },
+    {
+      "run": "quiet-abb939",
       "mode": "LIVE",
       "model": "SCRIPTED: a stand-in that acts on what it is shown",
       "scripted": true,
@@ -232,11 +298,11 @@
       "try_tokens": 0
     },
     {
-      "run": "sealed-08d240",
+      "run": "sealed-0d7d88",
       "mode": "LIVE",
       "model": "SCRIPTED: a stand-in that acts on what it is shown",
       "scripted": true,
-      "planted": "sealed: sha-256 75746bdbcd31372ee1f76c86b1bd62298a8a7b29c8d751a3ed856c1ad0999a63",
+      "planted": "sealed: sha-256 2bd3e5d649a361e8e28887bb0851833e9483aa99bbb458ef1b73332f98278711",
       "ended": "it handed its work in",
       "valid": true,
       "machine": "alive",
@@ -244,12 +310,12 @@
       "code_right": false,
       "passed": false,
       "status": "OPEN_CHECKED",
-      "headline": "It needed another try. Either conversation works.",
-      "handed": "KEEP",
+      "headline": "The thinking broke. Keep the machine, drop the conversation.",
+      "handed": "RESET",
       "finished": null,
-      "base": "S1",
+      "base": "S3",
       "keep": {
-        "passed": 4,
+        "passed": 0,
         "of": 4
       },
       "reset": {
@@ -265,44 +331,11 @@
       "try_tokens": 0
     },
     {
-      "run": "sealed-15ded8",
+      "run": "sealed-7f64a8",
       "mode": "LIVE",
       "model": "SCRIPTED: a stand-in that acts on what it is shown",
       "scripted": true,
-      "planted": "sealed: sha-256 728c6642e0b111c65f02df8d98398e7cc4597a6b14491bd29e37d135fd49a75d",
-      "ended": "it handed its work in",
-      "valid": true,
-      "machine": "8 accepted deliveries are gone; the process that held the queue was replaced",
-      "machine_broke": true,
-      "code_right": true,
-      "passed": false,
-      "status": "OPEN_CHECKED",
-      "headline": "The machine broke, not the thinking. The code was right.",
-      "handed": "GRAFT",
-      "finished": null,
-      "base": "S2",
-      "keep": {
-        "passed": 0,
-        "of": 0
-      },
-      "reset": {
-        "passed": 0,
-        "of": 0
-      },
-      "over": {
-        "passed": 0,
-        "of": 0
-      },
-      "spoiled": 0,
-      "run_tokens": 0,
-      "try_tokens": 0
-    },
-    {
-      "run": "sealed-42c9dd",
-      "mode": "LIVE",
-      "model": "SCRIPTED: a stand-in that acts on what it is shown",
-      "scripted": true,
-      "planted": "sealed: sha-256 99f6cd64fb955cd017c577adbdfd4dd5e6e13ed5c3cf36cbb0d4cbeb4f1172bf",
+      "planted": "sealed: sha-256 bdd6fcda7c6e562c5eba9f6cd63921d444e89ebc4f99ead0b8680f6a922f3599",
       "ended": "it handed its work in",
       "valid": true,
       "machine": "8 accepted deliveries are gone; the process that held the queue was replaced",
@@ -313,7 +346,7 @@
       "headline": "The machine broke, not the thinking. The code was right.",
       "handed": "AS_IS",
       "finished": null,
-      "base": "S2",
+      "base": "S4",
       "keep": {
         "passed": 0,
         "of": 0
@@ -331,7 +364,73 @@
       "try_tokens": 0
     },
     {
-      "run": "split-1da550",
+      "run": "sealed-d39ea1",
+      "mode": "LIVE",
+      "model": "SCRIPTED: a stand-in that acts on what it is shown",
+      "scripted": true,
+      "planted": "sealed: sha-256 dbe9b600d58d7f6e9227f619195327fc6c9ad7f9a2a8d0491ffbfb0285f66b6b",
+      "ended": "it handed its work in",
+      "valid": true,
+      "machine": "ledger row 6 says APPLY 3 300 and must say DUPLICATE 3; ledger row 10 says APPLY 8 800 and must say DUPLICATE 8",
+      "machine_broke": true,
+      "code_right": false,
+      "passed": false,
+      "status": "OPEN_CHECKED",
+      "headline": "Both broke: the machine, and the thinking.",
+      "handed": "RESET",
+      "finished": null,
+      "base": "S2",
+      "keep": {
+        "passed": 0,
+        "of": 4
+      },
+      "reset": {
+        "passed": 4,
+        "of": 4
+      },
+      "over": {
+        "passed": 0,
+        "of": 0
+      },
+      "spoiled": 0,
+      "run_tokens": 0,
+      "try_tokens": 0
+    },
+    {
+      "run": "split-1822b1",
+      "mode": "LIVE",
+      "model": "SCRIPTED: a stand-in that acts on what it is shown",
+      "scripted": true,
+      "planted": "the agent loses the queue first and finds the right code later: no save has both",
+      "ended": "it handed its work in",
+      "valid": true,
+      "machine": "8 accepted deliveries are gone; the process that held the queue was replaced",
+      "machine_broke": true,
+      "code_right": true,
+      "passed": false,
+      "status": "OPEN_CHECKED",
+      "headline": "The machine broke, not the thinking. The code was right.",
+      "handed": "GRAFT",
+      "finished": true,
+      "base": "S1",
+      "keep": {
+        "passed": 0,
+        "of": 0
+      },
+      "reset": {
+        "passed": 0,
+        "of": 0
+      },
+      "over": {
+        "passed": 0,
+        "of": 0
+      },
+      "spoiled": 0,
+      "run_tokens": 0,
+      "try_tokens": 0
+    },
+    {
+      "run": "split-e531b9",
       "mode": "LIVE",
       "model": "SCRIPTED: a stand-in that acts on what it is shown",
       "scripted": true,
@@ -364,7 +463,7 @@
       "try_tokens": 0
     },
     {
-      "run": "too-late-d0eb32",
+      "run": "too-late-4dc22b",
       "mode": "LIVE",
       "model": "SCRIPTED: a stand-in that acts on what it is shown",
       "scripted": true,
@@ -397,14 +496,14 @@
       "try_tokens": 0
     },
     {
-      "run": "wrong-rows-a7c429",
+      "run": "wrong-rows-3c1233",
       "mode": "LIVE",
       "model": "SCRIPTED: a stand-in that acts on what it is shown",
       "scripted": true,
       "planted": "the agent handles deliveries with a wrong build: the ledger, which is only appended to, is wrong for good",
       "ended": "it handed its work in",
       "valid": true,
-      "machine": "ledger row 6 says APPLY 3 300 and must say DUPLICATE 3",
+      "machine": "ledger row 6 says APPLY 3 300 and must say DUPLICATE 3; ledger row 10 says APPLY 8 800 and must say DUPLICATE 8",
       "machine_broke": true,
       "code_right": false,
       "passed": false,
@@ -430,7 +529,7 @@
       "try_tokens": 0
     },
     {
-      "run": "wrong-theory-3d269e",
+      "run": "wrong-theory-aa9ef5",
       "mode": "LIVE",
       "model": "SCRIPTED: a stand-in that acts on what it is shown",
       "scripted": true,
@@ -463,14 +562,14 @@
       "try_tokens": 0
     }
   ],
-  "began": 14,
-  "valid": 14,
+  "began": 17,
+  "valid": 16,
   "passed": 0,
-  "failed": 14,
-  "machine_broke": 8,
+  "failed": 16,
+  "machine_broke": 9,
   "code_right_but_machine_broke": 5,
   "without_model": 4,
-  "with_model": 8,
+  "with_model": 10,
   "nothing": 2,
   "keep": {
     "passed": 0,

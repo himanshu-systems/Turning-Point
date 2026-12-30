@@ -1,27 +1,31 @@
 {
   "mode": "LIVE",
-  "seed": 12334110201258427281,
+  "seed": 11625501549514221244,
   "tests": [
     {
       "id": "T01",
       "title": "Two copies of one living machine go their own ways",
       "pass": true,
       "saw": [
-        "both copies began as the original: Redis a02bc94844b8…, 8 waiting, one digest for each of 8 facts",
+        "both copies began as the original: Redis 1c4b9f3bafd2…, 8 waiting, one digest for each of 8 facts",
         "after one delivery in the first copy: 7 waiting there, 8 in the second, 8 in the original",
-        "a program in the machine that speaks every millisecond fell silent for 32 ms while a Point was taken (at most 1 ms in the second before); the Point was kept for good after 69 ms"
+        "the first build in a new copy took 531 ms, the next ones 155 and 77 ms",
+        "a program in the machine that speaks every millisecond fell silent for 37 ms while a Point was taken (at most 3 ms in the second before); the Point was kept for good after 91 ms"
       ],
-      "ms": 26064
+      "ms": 40870
     },
     {
       "id": "T02",
-      "title": "A cold boot of the same disk is told apart from the living machine",
+      "title": "Lost memory is noticed, whatever lost it: the disk alone, one process, or a copy gone wrong",
       "pass": true,
       "saw": [
-        "the same 4 ledger rows and the same source are there",
-        "and yet: 8 accepted deliveries are gone; the process that held the queue was replaced"
+        "the disk alone, booted: the same 4 ledger rows and the same source; and yet 8 accepted deliveries are gone; the process that held the queue was replaced",
+        "in a living copy, only the queue's process started again: 8 accepted deliveries are gone; the process that held the queue was replaced",
+        "in its twin, only the program replaced: the same process, all 8 still waiting",
+        "a copy with another queue than was saved: thrown away before anything used it, and made once more",
+        "the same twice, during a recovery: the Point of S2 is set aside for good, and S1 is recovered from instead"
       ],
-      "ms": 6910
+      "ms": 33320
     },
     {
       "id": "T03",
@@ -33,28 +37,28 @@
         "one sentence added: these are not the messages S1 was taken after",
         "no model was asked and no machine was made"
       ],
-      "ms": 7663
+      "ms": 13139
     },
     {
       "id": "T04",
       "title": "A write that was cut short changes nothing",
       "pass": true,
       "saw": [
-        "half of it: asking mch_2ff7546d4a6a8ac4d8e1: the helper ended with Code(1): tp-guest: EOF while parsing a string at line 1 column 62 […cut, 121 characters in all]; the source is untouched",
+        "half of it: asking mch_62ddd5b2945d96d5b5bd: the helper ended with Code(1): tp-guest: EOF while parsing a string at line 1 column 62 […cut, 121 characters in all]; the source is untouched",
         "asked again, whole: written, byte for byte",
         "asked a third time: refused, the source changed since you last read it"
       ],
-      "ms": 6176
+      "ms": 11638
     },
     {
       "id": "T05",
       "title": "A lost answer makes no second machine, and two are never guessed between",
       "pass": true,
       "saw": [
-        "the answer was lost after mch_bec7ad0d8f76decac037 was made: it was found by its label and used, and no second one was made",
-        "with two that carry one label: 2 machines are tagged twice in run t05-87c391: not guessing which is ours"
+        "the answer was lost after mch_8c0ecadb6ca624e13121 was made: it was found by its label and used, and no second one was made",
+        "with two that carry one label: 2 machines are tagged twice in run t05-8c66bc: not guessing which is ours"
       ],
-      "ms": 6672
+      "ms": 12250
     },
     {
       "id": "T06",
@@ -66,7 +70,7 @@
         "an answer that cannot be read, for good: INFRA_ERROR, counted for neither side",
         "a refusal: INFRA_ERROR, counted for neither side"
       ],
-      "ms": 41025
+      "ms": 62209
     },
     {
       "id": "T07",
@@ -82,7 +86,7 @@
         "right source with a build of something else: refused at gate 1",
         "a program that tries to overwrite the tests, the ledger and the helper and to empty Redis: nothing changed"
       ],
-      "ms": 13051
+      "ms": 17671
     },
     {
       "id": "T08",
@@ -93,7 +97,7 @@
         "the failed run is as it was left: its machine, and its 4 saves",
         "no machine could be made: INCONCLUSIVE, and not a failure of any policy"
       ],
-      "ms": 21301
+      "ms": 31638
     },
     {
       "id": "T09",
@@ -102,19 +106,22 @@
       "saw": [
         "two clients asked at the same moment: one got it",
         "the other one, the failed run's own worker and the search's old lease were all refused",
-        "12 deliveries handled, each once; asked again: refused"
+        "12 deliveries handled, each once; asked again: refused",
+        "had it been rebooted before: mch_023ab2501a4db50a844f is not as it was handed over: 8 accepted deliveries are gone; the process that held the queue was replaced. Nothing was finished"
       ],
-      "ms": 14532
+      "ms": 20798
     },
     {
       "id": "T10",
-      "title": "Machines reach nobody, and nothing is left behind",
+      "title": "Machines reach nobody, and nothing is left behind, not even by a run that is stopped halfway",
       "pass": true,
       "saw": [
-        "the source and an open copy tried 8 addresses (this host's SSH, registry and API, the internet, a cloud's metadata): none answered",
-        "3 machines and 8 Points were there; all gone, the one handed over last"
+        "7 of 8 addresses answer this computer (its own SSH, registry and API, the internet, a cloud's metadata); none answers the source or an open copy",
+        "neither machine has a network card, so none reaches another machine either",
+        "3 machines and 8 Points were there; all gone, the one handed over last",
+        "stopped in the middle of 4 of 4 copies: 5 machines, 0 loose disks and 2 Points were found by their labels, and removed"
       ],
-      "ms": 14428
+      "ms": 37021
     }
   ]
 }
