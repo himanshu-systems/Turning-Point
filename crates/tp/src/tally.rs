@@ -403,7 +403,7 @@ impl Line {
 }
 
 /// Two-sided: how likely a split at least this uneven is between equals.
-fn sign_test(one: u32, other: u32) -> f64 {
+pub(crate) fn sign_test(one: u32, other: u32) -> f64 {
     let n = one + other;
     let mut chance = 0.5_f64.powi(i32::try_from(n).unwrap_or(i32::MAX));
     let mut below = 0.0;

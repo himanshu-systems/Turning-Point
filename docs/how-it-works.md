@@ -47,7 +47,9 @@ The steps are in order of price.
 4. **Keep and reset.** Otherwise a model tries again from the newest living save. The same Point is started twice, at the
    same time where the model allows it. One copy goes on with the old conversation, the other starts clean. Both get the same
    measured facts in the same words, the same tools, limits and seed. The number of tries is fixed before the first.
-5. **One save further back**, only if nothing passed.
+5. **Continue to an older save** if no candidate cleared all five gates. A preliminary pass alone cannot end the search.
+   Normal mode examines up to two living saves. Study mode (`--all`) continues through the selected depth after handoff.
+   A distinct S0 fresh retry has a separate allowance and cannot replace the recovered workspace.
 
 | Machine the agent left | Its code | Old conversation / clean one | Said |
 |---|---|---|---|
@@ -61,8 +63,12 @@ The steps are in order of price.
 | whole | wrong | nothing passes, but it does from an earlier save | probably the machine, in a way no check names |
 | any | wrong | anything else | **not separable**, with the direction it leans |
 
-"Better" means that Fisher's exact test puts the chance of such a gap between equals below 5%. With four tries each, only 0 of 4
-against 4 of 4 gets there. A gap that looks good and does not reach it is called not separable.
+For model runs, compare complete valid pairs at the newest eligible checkpoint with a two-sided exact
+McNemar test. Count both passing, KEEP only, RESET only and neither passing. Six discordant pairs in one
+direction give p = 0.03125. Five give p = 0.0625, insufficient at the 5% threshold. The comparison is
+exploratory. Shared seeds cannot guarantee deterministic inference. Scripted fixtures retain Fisher’s exact
+test for compatibility with archived journals. Their counts describe test behaviour only. The earlier-save
+comparison uses Fisher’s test and excludes separately labelled fresh retries.
 
 ## What must hold before anything is handed back
 

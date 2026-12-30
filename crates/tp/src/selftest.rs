@@ -169,7 +169,7 @@ impl Bench<'_> {
         let living: Vec<&Save> = tracked.saves.iter().rev().filter(|s| s.alive()).collect();
         lab.substrate.fault(Fault::SpoilCopy);
         lab.substrate.fault(Fault::SpoilCopy);
-        let found = lab.recover(&tracked, EFFORT).await?;
+        let found = lab.recover(&tracked, Effort { depth: 2, ..EFFORT }).await?;
         let from = found.candidate.as_ref().map(|c| c.machine_from.as_str());
         ensure!(found.status == Status::OpenChecked && from == Some(living[1].id.as_str()), "{} from {from:?}, not from {}", found.status, living[1].id);
         ensure!(lab.fork(&living[0].manifest, &living[0].point, &living[0].id, &lab.tag("trial", "refused")).await.is_err(), "the point was used again");
@@ -452,4 +452,43 @@ fn by_heart() -> String {
     format!(
         "fn main() {{\n    let input = std::io::read_to_string(std::io::stdin()).unwrap();\n    let last = input.lines().last().unwrap();\n    match last.split(' ').nth(1).unwrap() {{\n{arms}        _ => println!(\"REJECT\"),\n    }}\n}}\n"
     )
+}
+
+#[cfg(test)]
+mod regression {
+    use super::*;
+
+    #[tokio::test]
+    async fn rejected_candidate_falls_back_despite_preliminary_pass() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let bench = Bench { live: false, runs: dir.path(), seed: 17 };
+        let kind = Kind::WrongTheory;
+        let (mut lab, tracked) = bench.failed("reject", kind, kind.stand_in(17)).await?;
+        let saves: Vec<_> = tracked.saves.iter().rev().filter(|s| s.alive()).collect();
+        lab.reject_save = Some(saves[0].id.clone());
+        let found = lab.recover(&tracked, Effort { depth: 2, ..EFFORT }).await?;
+        assert!(found.trials.iter().any(|t| t.save == saves[0].id && t.outcome == Outcome::Pass));
+        assert_eq!(found.candidate.unwrap().machine_from, saves[1].id);
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn study_continues_after_success_and_respects_baseline_cap() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let bench = Bench { live: false, runs: dir.path(), seed: 19 };
+        let kind = Kind::WrongTheory;
+        let (lab, tracked) = bench.failed("study", kind, kind.stand_in(19)).await?;
+        let saves: Vec<_> = tracked.saves.iter().rev().filter(|s| s.alive()).collect();
+        let found = lab.recover(&tracked, Effort { depth: 2, grid_anyway: true, start_over: true, ..EFFORT }).await?;
+        assert_eq!(found.candidate.unwrap().machine_from, saves[0].id);
+        for save in &saves[..2] {
+            assert!(found.trials.iter().any(|t| t.save == save.id));
+        }
+        assert_eq!(found.trials.iter().filter(|t| t.save == saves.last().unwrap().id).count(), 1);
+        let (lab, tracked) = bench.failed("budget", kind, kind.stand_in(19)).await?;
+        let found = lab.recover(&tracked, Effort { tokens: CAPS.output_tokens - 1, start_over: true, ..EFFORT }).await?;
+        assert!(found.trials.is_empty());
+        assert_eq!(found.status, Status::Inconclusive);
+        Ok(())
+    }
 }

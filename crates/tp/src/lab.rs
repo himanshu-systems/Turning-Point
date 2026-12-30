@@ -30,6 +30,8 @@ pub struct Lab {
     checked: Mutex<HashMap<(String, String), CodeCheck>>,
     /// Points of which two copies were not what was saved, and what differed.
     unsound: Mutex<HashMap<String, String>>,
+    #[cfg(test)]
+    pub(crate) reject_save: Option<String>,
 }
 
 /// How a copy differs from what was saved.
@@ -117,6 +119,8 @@ impl Lab {
             bench: Mutex::new(None),
             checked: Mutex::new(HashMap::new()),
             unsound: Mutex::new(HashMap::new()),
+            #[cfg(test)]
+            reject_save: None,
         })
     }
 
@@ -532,6 +536,8 @@ impl Lab {
         let sound = strange.is_empty()
             && candidate.manifest.protected_digest == self.truth.protected_digest
             && candidate.manifest.built_from.as_deref() == Some(candidate.manifest.tree_digest.as_str());
+        #[cfg(test)]
+        let sound = sound && self.reject_save.as_ref() != Some(&candidate.machine_from);
         let changed: Vec<&str> = candidate.tree.iter().filter(|(p, c)| p.as_str() != "README.md" && c.as_str() != task::STARTER).map(|(p, _)| p.as_str()).collect();
         let saw = if sound { format!("only {} changed; tests and helper untouched; the running build is of this source", changed.join(", ")) } else { format!("not as allowed: {strange:?}, protected {}, built from {:?}", candidate.manifest.protected_digest, candidate.manifest.built_from) };
         if !self.gated(id, Gate::Integrity, sound, saw, start)? {

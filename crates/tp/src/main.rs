@@ -79,9 +79,15 @@ struct Common {
     #[arg(long)]
     seed: Option<u64>,
     /// Tries of each policy from one save
-    #[arg(long, default_value_t = 4)]
+    #[arg(long, default_value_t = 5, value_parser = clap::value_parser!(u32).range(1..=1000))]
     tries: u32,
-    /// Try again with a model even where right code is there already, and from the first save too
+    /// Output-token ceiling for recovery and separately for the fresh retry comparison
+    #[arg(long, default_value_t = 400_000)]
+    search_budget: u64,
+    /// Maximum living saves to examine (default 2, or all in study mode)
+    #[arg(long, value_parser = clap::value_parser!(u32).range(1..))]
+    depth: Option<u32>,
+    /// Study every selected living save on failure, plus a fresh retry
     #[arg(long)]
     all: bool,
     /// Take these saves away before the search, such as S3,S4, and see what is found without them
@@ -350,13 +356,20 @@ async fn work(lab: &Lab, job: &Job, common: &Common) -> Result<Found> {
         finish::sweep(&lab.substrate, run, &[]).await?;
         bail!("the failure could not be planted: {} was answered with {:?}", refused.name, refused.text);
     }
-    let effort = Effort { tries: common.tries, grid_anyway: common.all, depth: 2, tokens: 400_000, start_over: common.all, without: common.without.clone() };
+    let effort = Effort {
+        tries: common.tries,
+        grid_anyway: common.all,
+        depth: common.depth.map_or(if common.all { usize::MAX } else { 2 }, |n| n as usize),
+        tokens: common.search_budget,
+        start_over: common.all,
+        without: common.without.clone(),
+    };
     let found = lab.recover(&tracked, effort).await?;
     if let Some(tree) = &found.patch {
         finish::patch(&lab.journal.directory, tree)?;
     }
     if common.controls
-        && let (Some(tree), Some(save)) = (&found.patch, tracked.saves.iter().rev().find(|s| s.alive()))
+        && let (Some(tree), Some(save)) = (&found.patch, tracked.saves.iter().rev().find(|s| s.alive() && !common.without.contains(&s.id)))
     {
         println!("{}", bold("the same right code, with less than a Point:"));
         for policy in [Policy::Files, Policy::Disk, Policy::Whole] {
