@@ -61,8 +61,9 @@ pub async fn finish(substrate: &Substrate, journal: &Journal, truth: &Truth, mac
     let Reply::Tree { tree } = substrate.ask(machine, &Request::Tree).await? else { bail!("no tree") };
     let units = rows.iter().map(|r| if let tp_contract::Decision::Apply { units, .. } = r.outcome { units } else { 0 }).sum();
     let count = u32::try_from(rows.len())?;
+    let ledger = rows.clone();
     let (pass, saw) = judge(truth, &Seen { manifest, rows, tree });
-    journal.write(Event::Finished { machine: machine.clone(), pass, rows: count, units, saw })?;
+    journal.write(Event::Finished { machine: machine.clone(), pass, rows: count, units, saw, ledger })?;
     journal.write(Event::State { to: Status::Completed, why: "the batch is finished, in the copy that was opened".into() })?;
     Ok(pass)
 }

@@ -9,12 +9,14 @@ use std::fmt::Write;
 
 use anyhow::Result;
 use base64::Engine;
+use tp_contract::Row;
 
 use crate::agent::Message;
 use crate::finish::Past;
 use crate::record::{Candidate, Cell, CodeCheck, Diagnosis, Entry, Event, Outcome, Policy, Save, Status, Trial};
 use crate::substrate::Mode;
 use crate::talk;
+use crate::task::Problem;
 use crate::tally::Work;
 
 #[derive(Default)]
@@ -27,6 +29,7 @@ struct Page<'a> {
     cells: &'a [Cell],
     status: Option<(Status, &'a str)>,
     finished: Option<(bool, &'a str)>,
+    ledger: &'a [Row],
     handed: Option<u32>,
 }
 
@@ -73,11 +76,14 @@ pub fn run(entries: &[Entry]) -> Result<String> {
                 page_.cells = cells;
             }
             Event::State { to, why } if *to != Status::Completed => page_.status = Some((*to, why)),
-            Event::Finished { pass, saw, .. } => page_.finished = Some((*pass, saw)),
+            Event::Finished { pass, saw, ledger, .. } => {
+                page_.finished = Some((*pass, saw));
+                page_.ledger = ledger;
+            }
             _ => {}
         }
     }
-    let Some(Event::Begun { run, mode, substrate, planted, model, scripted, seed, caps, tp, .. }) = begun else { anyhow::bail!("no beginning") };
+    let Some(Event::Begun { run, mode, substrate, planted, model, scripted, seed, caps, tp, image, task, .. }) = begun else { anyhow::bail!("no beginning") };
     let mut out = String::new();
     let p = &page_;
 
@@ -112,13 +118,43 @@ pub fn run(entries: &[Entry]) -> Result<String> {
         out.push_str("</ul>");
     }
 
+    // ---- what was kept ----
+    if let (Some(last), Some(candidate), Some(_)) = (p.saves.last(), p.candidate, p.handed) {
+        let came = past.truth.deliveries.len();
+        let gone = |problems: &[Problem]| problems.iter().map(|p| match p { Problem::LostInput { receipts } => receipts.len(), Problem::WrongRow { .. } => 1, _ => 0 }).sum::<usize>();
+        let wrong = |problems: &[Problem]| problems.iter().filter(|p| matches!(p, Problem::WrongRow { .. })).count();
+        let cases = |tree: &str| p.checks.get(tree).map_or("not asked".to_owned(), |c| if c.built { format!("{} of {}", c.passed, c.of) } else { "does not compile".into() });
+        let same = |nonce: &str| if nonce == past.truth.service_nonce { "yes" } else { "no" };
+        out.push_str("<h2>What was kept</h2><div class=\"panel\"><table><tr><th></th><th>The machine the agent left</th><th>The machine handed back</th></tr>");
+        for (what, left, back) in [
+            ("Deliveries accounted for", format!("{} of {came}", came - gone(&last.problems)), format!("{came} of {came}")),
+            ("Right rows in the ledger", (last.manifest.ledger_rows as usize - wrong(&last.problems)).to_string(), candidate.manifest.ledger_rows.to_string()),
+            ("Still waiting in memory", last.manifest.pending.len().to_string(), candidate.manifest.pending.len().to_string()),
+            ("The queue's process is the one from the start", same(&last.manifest.service_nonce).into(), same(&candidate.manifest.service_nonce).into()),
+            ("Unseen cases its code passes", cases(&last.manifest.tree_digest), cases(&candidate.manifest.tree_digest)),
+        ] {
+            write!(out, "<tr><td>{what}</td><td>{left}</td><td>{back}</td></tr>")?;
+        }
+        out.push_str("</table></div>");
+    }
+
     // ---- gates ----
-    let gated: Vec<_> = entries.iter().filter_map(|e| if let Event::Gated { candidate, gate, pass, saw, ms } = &e.event { Some((candidate, gate, pass, saw, ms)) } else { None }).collect();
+    let gated: Vec<_> = entries.iter().filter_map(|e| if let Event::Gated { candidate, gate, pass, saw, ms, .. } = &e.event { Some((candidate, gate, pass, saw, ms)) } else { None }).collect();
     if !gated.is_empty() {
         out.push_str("<h2>Five gates before anything is handed back</h2><p>Each works in a copy of its own, so a check that uses the deliveries up uses up only its own. The agent saw none of them.</p><div class=\"panel\"><table><tr><th>Gate</th><th>Result</th><th>What was seen</th><th class=\"n\">Took</th></tr>");
         for (_, gate, pass, saw, ms) in &gated {
             let name = talk::gate(**gate);
             write!(out, "<tr><td>{}</td><td>{}</td><td>{}</td><td class=\"n\">{:.1} s</td></tr>", name, passed(**pass), esc(saw), talk::seconds(**ms))?;
+        }
+        out.push_str("</table></div>");
+    }
+
+    // ---- the end of the batch ----
+    if !p.ledger.is_empty() {
+        out.push_str("<h2>The finished batch</h2><p>Every row of the ledger, as it was read from the machine that was handed back.</p><div class=\"panel\"><table><tr><th class=\"n\">Row</th><th>Receipt</th><th>Item, as written</th><th class=\"n\">Units</th><th>Decision</th><th>As expected</th></tr>");
+        for (at, row) in p.ledger.iter().enumerate() {
+            let right = past.truth.expected.get(at) == Some(row);
+            write!(out, "<tr><td class=\"n\">{}</td><td>{}</td><td>{}</td><td class=\"n\">{}</td><td>{}</td><td>{}</td></tr>", row.seq, esc(&row.delivery.receipt), esc(&row.delivery.item), esc(&row.delivery.units), esc(&row.outcome.to_string()), if right { "<span class=\"ok\">✓</span>" } else { "<span class=\"no\">✗</span>" })?;
         }
         out.push_str("</table></div>");
     }
@@ -206,10 +242,11 @@ pub fn run(entries: &[Entry]) -> Result<String> {
         out.push_str("<li>Whoever tried again followed a script that acts on whether the old conversation is there. Its counts test this program, not a model.</li>");
     }
     out.push_str("<li>The diagnosis is about this one run, this one kind of task and this model.</li></ul>");
+    let same = [("Image of its machines", image), ("Digest of the task", task)].iter().filter_map(|(what, is)| is.as_ref().map(|is| format!("<dt>{what}</dt><dd>{}</dd>", esc(is)))).collect::<String>();
     let journal: Vec<String> = entries.iter().map(|e| serde_json::to_string(e).unwrap_or_default()).collect();
     write!(
         out,
-        "<h2>Evidence</h2><dl><dt>Run</dt><dd>{}</dd><dt>Ran on</dt><dd>{}</dd><dt>Model that tried again</dt><dd>{}</dd><dt>Seed</dt><dd>{seed}</dd><dt>Caps for one try</dt><dd>{} turns, {} tokens out, {} s</dd><dt>Journal</dt><dd>{} entries, sha-256 {}</dd><dt>Program</dt><dd>tp {}</dd></dl>",
+        "<h2>Evidence</h2><dl><dt>Run</dt><dd>{}</dd><dt>Ran on</dt><dd>{}</dd><dt>Model that tried again</dt><dd>{}</dd><dt>Seed</dt><dd>{seed}</dd><dt>Caps for one try</dt><dd>{} turns, {} tokens out, {} s</dd><dt>Journal</dt><dd>{} entries, sha-256 {}</dd><dt>Program</dt><dd>tp {}</dd>{same}</dl>",
         esc(run),
         esc(substrate),
         esc(model),
@@ -220,7 +257,6 @@ pub fn run(entries: &[Entry]) -> Result<String> {
         tp_contract::sha256((journal.join("\n") + "\n").as_bytes()),
         esc(tp),
     )?;
-    let _ = past;
     Ok(page(&format!("{run}: {headline}"), &out))
 }
 

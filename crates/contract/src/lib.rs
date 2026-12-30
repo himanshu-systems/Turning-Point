@@ -255,7 +255,8 @@ pub enum Reply {
     Tested { results: Vec<Tested> },
     Answers { answers: Vec<Decision> },
     Stepped { rows: Vec<Row>, pending: u32 },
-    Reached { reached: Vec<String> },
+    /// Which addresses answered, and the network cards that this machine has.
+    Reached { reached: Vec<String>, cards: Vec<String> },
     /// The helper refuses, and nothing changed.
     Refused { why: String },
 }

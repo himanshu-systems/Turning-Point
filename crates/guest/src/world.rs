@@ -147,7 +147,7 @@ impl World {
                 Ok(Reply::Done)
             }
             Request::Reach { addresses, timeout_ms } => {
-                Ok(Reply::Reached { reached: reach(addresses, Duration::from_millis(timeout_ms)) })
+                Ok(Reply::Reached { reached: reach(addresses, Duration::from_millis(timeout_ms)), cards: cards()? })
             }
             Request::Hook { moment } => {
                 match moment {
@@ -484,7 +484,20 @@ fn writable(path: &str, content: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn reach(addresses: Vec<String>, timeout: Duration) -> Vec<String> {
+/// Every network card with a device behind it. What the kernel makes by itself, such as `lo`, leads nowhere.
+fn cards() -> io::Result<Vec<String>> {
+    let mut cards = Vec::new();
+    for card in std::fs::read_dir("/sys/class/net")? {
+        let card = card?;
+        if card.path().join("device").exists() {
+            cards.push(card.file_name().to_string_lossy().into_owned());
+        }
+    }
+    cards.sort();
+    Ok(cards)
+}
+
+pub fn reach(addresses: Vec<String>, timeout: Duration) -> Vec<String> {
     let trying: Vec<_> = addresses
         .into_iter()
         .map(|address| {

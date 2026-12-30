@@ -94,6 +94,8 @@ pub enum Fault {
     NoMachines,
     /// Only the first half of the next request arrives.
     CutRequest,
+    /// The next copy of a point is not what was saved: its queue process was started again on the way.
+    SpoilCopy,
 }
 
 pub enum Substrate {
@@ -114,6 +116,14 @@ impl Substrate {
         match self {
             Self::Virtax(_) => Mode::Live,
             Self::Sim(_) => Mode::Simulated,
+        }
+    }
+
+    /// What machines are made from. A simulation has no image.
+    pub fn image(&self) -> Option<String> {
+        match self {
+            Self::Virtax(cluster) => Some(cluster.image()),
+            Self::Sim(_) => None,
         }
     }
 
@@ -271,6 +281,11 @@ impl Substrate {
             Self::Virtax(cluster) => &cluster.faults,
             Self::Sim(sim) => &sim.faults,
         }
+    }
+
+    /// Whether the copy that was just made is to be spoiled, for the test of what happens then.
+    pub fn spoils(&self) -> bool {
+        self.faults().due(Fault::SpoilCopy)
     }
 
     pub fn fault(&self, fault: Fault) {

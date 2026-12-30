@@ -89,6 +89,7 @@ for image in guest service; do
 done
 again $docker push -q localhost:5000/tp-guest:1
 again $docker push -q localhost:5000/tp-service:1
+guest_digest=$($docker inspect --format '{{index .RepoDigests 0}}' localhost:5000/tp-guest:1 | sed 's/.*@//')
 
 say "Virtax $VIRTAX_VERSION"
 cd "$TP_LAB"
@@ -150,6 +151,7 @@ cat >env.new <<ENV
 export VIRTAX_API=$ip
 export VIRTAX_API_KEY="\$(cat "$TP_LAB/.virtax-state/api-key")"
 export TP_GUEST_IMAGE=$ip:5000/tp-guest:1
+export TP_GUEST_IMAGE_DIGEST=$guest_digest # written into every journal
 export PATH="$HOME/.local/bin:\$PATH"
 ENV
 . ./env.new

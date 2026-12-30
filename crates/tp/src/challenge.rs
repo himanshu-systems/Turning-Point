@@ -50,9 +50,10 @@ mod tests {
 
     #[test]
     fn a_seal_says_nothing_until_it_is_opened_and_then_cannot_be_changed() {
-        let seals = Seal::draw(13);
-        let kinds: std::collections::HashSet<&str> = seals[..10].iter().map(|s| s.kind.name()).collect();
-        assert_eq!((seals.len(), kinds.len()), (13, 10), "every kind comes once before one comes twice");
+        let all = ALL.len();
+        let seals = Seal::draw(all + 3);
+        let kinds: std::collections::HashSet<&str> = seals[..all].iter().map(|s| s.kind.name()).collect();
+        assert_eq!((seals.len(), kinds.len()), (all + 3, all), "every kind comes once before one comes twice");
         for pair in seals.windows(2) {
             let other = Seal { kind: pair[1].kind, ..pair[0] };
             assert_eq!(pair[0].digest().len(), 64);

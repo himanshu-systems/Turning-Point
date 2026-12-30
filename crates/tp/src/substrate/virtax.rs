@@ -44,6 +44,11 @@ impl Cluster {
         Ok(Self { client, image, faults: Faults::default() })
     }
 
+    /// The guest image, with the digest that the registry gave it when `lab/up.sh` pushed it.
+    pub fn image(&self) -> String {
+        std::env::var("TP_GUEST_IMAGE_DIGEST").map_or_else(|_| self.image.clone(), |digest| format!("{} {digest}", self.image))
+    }
+
     pub async fn version(&self) -> Result<String> {
         let version = within(20, "asking for the version", self.client.version()).await?;
         Ok(format!("virtax {} (rules {})", version.build, version.rules))

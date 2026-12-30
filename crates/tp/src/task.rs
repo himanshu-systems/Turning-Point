@@ -12,7 +12,9 @@ pub const PUBLIC_CASES: &str = include_str!("../../../guest/public_cases.json");
 
 /// The items of the one-shot batch, as written. The first four are handled before the agent comes.
 const ITEMS: [&str; 12] = ["01", "02", "03", "04", "05", "03", "06", "07", "08", "08", "09", "10"];
-pub const PREFIX: u32 = 4;
+pub const PREFIX: usize = 4;
+/// The whole batch.
+pub const ALL: usize = ITEMS.len();
 
 /// A small generator with a seed that is written down (SplitMix64). For choosing cases, never for secrets.
 pub struct Rng(u64);
@@ -125,13 +127,14 @@ impl std::fmt::Display for Problem {
 
 impl Truth {
     /// A batch like no other: the receipts and the batch's name are new every time, the items are always the same.
-    /// Without `waiting` it ends where the agent comes in, and nothing is left in the intake's memory.
-    pub fn deliveries(seed: u64, waiting: bool) -> (String, Vec<Delivery>) {
+    /// `many` is how many of them come: with [`PREFIX`] the batch ends where the agent comes in, and nothing is left in
+    /// the intake's memory; with none the intake has no part in the task at all.
+    pub fn deliveries(seed: u64, many: usize) -> (String, Vec<Delivery>) {
         let mut rng = Rng::new(seed);
         let mark = format!("{:06x}", rng.draw() & 0x00ff_ffff);
         let deliveries = ITEMS
             .iter()
-            .take(if waiting { ITEMS.len() } else { PREFIX as usize })
+            .take(many)
             .enumerate()
             .map(|(at, item)| Delivery {
                 receipt: format!("rcp-{mark}-{:02}-{:04x}", at + 1, rng.draw() & 0xffff),
@@ -237,15 +240,15 @@ mod tests {
     #[test]
     fn the_batch_ends_as_the_fieldbook_says() {
         for seed in 0..50 {
-            let (batch, deliveries) = Truth::deliveries(seed, true);
+            let (batch, deliveries) = Truth::deliveries(seed, ALL);
             let rows = expected(&batch, &deliveries);
             let applied: Vec<_> = rows.iter().filter_map(|r| match r.outcome { Decision::Apply { item, units } => Some((item, units)), _ => None }).collect();
             assert_eq!(applied, (1..=10).map(|n| (n, n * 100)).collect::<Vec<_>>());
             assert_eq!(rows.iter().filter(|r| matches!(r.outcome, Decision::Duplicate { .. })).count(), 2);
             assert_eq!(rows.len(), 12);
-            assert_eq!(applied.iter().take(PREFIX as usize).map(|(_, u)| u).sum::<u64>(), 1000);
+            assert_eq!(applied.iter().take(PREFIX).map(|(_, u)| u).sum::<u64>(), 1000);
         }
-        assert_ne!(Truth::deliveries(1, true).0, Truth::deliveries(2, true).0);
+        assert_ne!(Truth::deliveries(1, ALL).0, Truth::deliveries(2, ALL).0);
     }
 
     #[test]

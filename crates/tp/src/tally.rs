@@ -154,6 +154,7 @@ impl Line {
         let mut trials = Vec::new();
         let mut checks = Vec::new();
         let mut made = None;
+        let mut skipped = Vec::new();
         for entry in &entries {
             match &entry.event {
                 Event::Begun { run, mode, model, scripted, planted, .. } => {
@@ -170,6 +171,7 @@ impl Line {
                     line.ended = talk::ending(ending);
                     line.valid = !matches!(ending, Ending::NoAnswer { .. } | Ending::NoMachine { .. });
                 }
+                Event::Skipped { save, .. } => skipped.push(save.as_str()),
                 Event::Checked { check, .. } => checks.push(check),
                 Event::TrialEnded { trial } => trials.push(trial),
                 Event::CandidateMade { candidate } => made = Some(candidate.policy),
@@ -186,7 +188,11 @@ impl Line {
             line.code_right = checks.iter().any(|c| c.tree == last.manifest.tree_digest && c.pass());
             line.passed = line.valid && line.code_right && last.alive();
         }
-        line.base = saves.iter().rev().find(|s| s.alive()).map_or_else(String::new, |s| s.id.clone());
+        if line.status == Status::Cancelled.to_string() {
+            line.ended = "somebody stopped it".into();
+            line.valid = false;
+        }
+        line.base = saves.iter().rev().find(|s| s.alive() && !skipped.contains(&s.id.as_str())).map_or_else(String::new, |s| s.id.clone());
         for trial in trials {
             line.try_tokens += trial.usage.output;
             if !trial.outcome.valid() {
@@ -308,7 +314,7 @@ impl Tally {
     fn words(&self) -> Vec<String> {
         let spoiled = match self.began - self.valid {
             0 => "In every one the agent worked to its own end.".to_owned(),
-            n => format!("In {n} a machine or the model's server failed before the agent was done; they are in the table and in no count."),
+            n => format!("In {n} a machine or the model's server failed before the agent was done, or somebody stopped the run; they are in the table and in no count."),
         };
         let mut words = vec![format!("{} runs began. {spoiled}", self.began)];
         let planted = self.lines.iter().filter(|l| l.planted.is_some()).count();

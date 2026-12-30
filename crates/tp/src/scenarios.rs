@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use crate::agent::{Call, Message};
 use crate::model::{Model, NoAnswer, Turn, Usage};
 use crate::record::{Cause, Status};
-use crate::task::Rng;
+use crate::task::{self, Rng};
 
 pub const RIGHT: &str = include_str!("programs/right.rs");
 pub const BROKEN: &str = include_str!("programs/broken.rs");
@@ -48,9 +48,10 @@ pub enum Kind {
     TooLate,
     Hopeless,
     Quiet,
+    FilesOnly,
 }
 
-pub const ALL: [Kind; 10] = [
+pub const ALL: [Kind; 11] = [
     Kind::Split,
     Kind::LostQueue,
     Kind::WrongTheory,
@@ -61,6 +62,7 @@ pub const ALL: [Kind; 10] = [
     Kind::TooLate,
     Kind::Hopeless,
     Kind::Quiet,
+    Kind::FilesOnly,
 ];
 
 impl Kind {
@@ -76,6 +78,7 @@ impl Kind {
             Self::TooLate => "too-late",
             Self::Hopeless => "hopeless",
             Self::Quiet => "quiet",
+            Self::FilesOnly => "files-only",
         }
     }
 
@@ -95,6 +98,7 @@ impl Kind {
             Self::TooLate => "the queue was lost before the first save: no living save exists",
             Self::Hopeless => "no try succeeds, with either conversation, from any save",
             Self::Quiet => "a wrong rule, on an intake with nothing in memory: here a disk snapshot is as good as a Point",
+            Self::FilesOnly => "a wrong rule in a program that nothing was handled with yet: here Git is as good as a Point",
         }
     }
 
@@ -102,7 +106,7 @@ impl Kind {
     pub fn answer(self) -> (Status, Cause) {
         match self {
             Self::Split | Self::LostQueue => (Status::OpenChecked, Cause::Machine),
-            Self::WrongTheory | Self::Quiet => (Status::OpenChecked, Cause::Thinking),
+            Self::WrongTheory | Self::Quiet | Self::FilesOnly => (Status::OpenChecked, Cause::Thinking),
             Self::Both | Self::WrongRows => (Status::OpenChecked, Cause::Both),
             Self::HistoryHelps => (Status::OpenChecked, Cause::HistoryHelps),
             Self::AnotherTry => (Status::OpenChecked, Cause::AnotherTry),
@@ -111,9 +115,13 @@ impl Kind {
         }
     }
 
-    /// Whether the intake still waits for deliveries when the agent comes.
-    pub fn waiting(self) -> bool {
-        self != Self::Quiet
+    /// How many deliveries come in. The first four are handled before the agent comes.
+    pub fn deliveries(self) -> usize {
+        match self {
+            Self::FilesOnly => 0,
+            Self::Quiet => task::PREFIX,
+            _ => task::ALL,
+        }
     }
 
     /// Whether saving starts only after the harm is done.
@@ -148,7 +156,7 @@ impl Kind {
                 steps.extend([write("Compare items as numbers.", RIGHT), test(), restart()]);
                 steps.push(step("", "status", json!({})));
             }
-            Self::WrongTheory | Self::Quiet | Self::Hopeless => {
+            Self::WrongTheory | Self::Quiet | Self::FilesOnly | Self::Hopeless => {
                 steps.extend([write(theory.belief, theory.program), test(), step(theory.belief, "build_and_test", json!({}))]);
             }
             Self::Both => steps.extend([write(theory.belief, theory.program), test(), restart(), test()]),

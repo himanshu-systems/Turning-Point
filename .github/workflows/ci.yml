@@ -35,7 +35,7 @@ jobs:
         run: target/release/tp selftest --backend sim
       - name: Every planted failure, simulated
         run: |
-          for scenario in split lost-queue wrong-theory both wrong-rows history-helps another-try too-late hopeless quiet; do
+          for scenario in split lost-queue wrong-theory both wrong-rows history-helps another-try too-late hopeless quiet files-only; do
             echo "::group::$scenario"; target/release/tp demo $scenario --backend sim --finish; echo "::endgroup::"
           done
       - name: Sealed ones, and one by hand
@@ -43,3 +43,5 @@ jobs:
           target/release/tp challenge --rounds 3 --backend sim
           printf 'right\ntest\nrestart\nsubmit\n' | target/release/tp break --model script --backend sim --finish
           target/release/tp tally
+      - name: The evidence and these runs, checked by a program that shares no code with ours
+        run: for of in evidence runs; do python3 -I evidence/check.py $of && python3 -I evidence/check.py --tamper $of; done

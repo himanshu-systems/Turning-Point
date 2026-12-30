@@ -26,13 +26,29 @@ jobs:
           sign_in="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
           git -c http.extraheader="$sign_in" fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
           git checkout -q FETCH_HEAD
+      # The runner of a private repository has 14 GiB free, and most of the rest is toolchains that this job never uses.
+      # This computer is thrown away after the job; `lab/up.sh` itself never removes anything.
+      - name: Room for the cluster, on a small runner
+        run: |
+          room() { df --output=avail -BG /var/lib | tr -dc 0-9; }
+          echo "$(nproc) cpus, $(free -m | awk '/^Mem/{print $2}') MiB of memory, $(room) GiB free"
+          if [ "$(room)" -lt 46 ]; then
+            sudo du -xsh /usr/share/* /usr/local/* /usr/local/lib/* /usr/lib/* /opt/* 2>/dev/null | sort -rh | head -25
+            sudo rm -rf /usr/share/dotnet /usr/lib/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/boost /usr/share/miniconda /opt/hostedtoolcache /usr/local/julia* /opt/az /opt/google /opt/microsoft /usr/lib/google-cloud-sdk /usr/local/share/powershell /usr/local/share/chromium /usr/lib/jvm /usr/lib/firefox
+            sudo docker image prune -af >/dev/null || true
+            pool=$(( $(room) - 23 )); echo "$(room) GiB free now"
+            echo "POOL_GIB=$(( pool > 24 ? 24 : pool ))" >>"$GITHUB_ENV"
+          fi
       - name: The program, and a cluster of one
         run: |
           rustup toolchain install stable --profile minimal --no-self-update >/dev/null && rustup default stable
           cargo build --release --locked -p tp >build.log 2>&1 & building=$!
           time lab/up.sh
           wait $building || { tail -40 build.log; exit 1; }
+      - name: Two living copies, with nothing but Virtax's own command line
+        run: . ~/.turning-point/env && time lab/two-forks.sh
       - name: T01 to T10
+        if: always() && !cancelled()
         env: { TP_COLOR: "1" }
         run: . ~/.turning-point/env && time target/release/tp selftest
       - name: Every planted failure
@@ -41,13 +57,26 @@ jobs:
         run: |
           . ~/.turning-point/env
           failed=
-          for scenario in split lost-queue wrong-theory both wrong-rows history-helps another-try too-late hopeless quiet; do
+          for scenario in split lost-queue wrong-theory both wrong-rows history-helps another-try too-late hopeless quiet files-only; do
             echo "::group::$scenario"
-            controls=; case $scenario in split|quiet) controls=--controls;; esac
+            controls=; case $scenario in split|quiet|files-only) controls=--controls;; esac
             time target/release/tp demo $scenario $controls --finish --clean || failed="$failed $scenario"
             echo "::endgroup::"
           done
           [ -z "$failed" ] || { echo "::error::failed:$failed"; exit 1; }
+      - name: A save taken away, and a run stopped in the middle
+        if: always() && !cancelled()
+        env: { TP_COLOR: "1" }
+        run: |
+          . ~/.turning-point/env
+          target/release/tp demo split --without S2 --finish --clean
+          target/release/tp demo hopeless --tries 40 & running=$!
+          sleep 12; kill -INT $running; status=0; wait $running || status=$?
+          [ $status = 130 ] || { echo "::error::it ended with $status, and not because it was stopped"; exit 1; }
+          stopped=$(grep -l '"to":"CANCELLED"' runs/hopeless-*/journal.jsonl | head -1 | xargs dirname | xargs basename)
+          left=$(vx machine list --json | grep -c "$stopped" || true)
+          echo "$stopped was stopped; machines of it that Virtax still lists: $left"
+          [ "$left" = 0 ]
       - name: Three sealed ones, one by hand, and the count
         if: always() && !cancelled()
         env: { TP_COLOR: "1" }
@@ -56,6 +85,9 @@ jobs:
           time target/release/tp challenge --rounds 3 --clean
           printf 'wrong 2\ntest\nrestart\nsubmit\n' | target/release/tp break --model script --finish --clean
           target/release/tp tally
+      - name: The journals, checked by a program that shares no code with ours
+        if: always() && !cancelled()
+        run: python3 -I evidence/check.py runs && python3 -I evidence/check.py --tamper runs
       - name: The records
         if: always()
         uses: actions/upload-artifact@v4

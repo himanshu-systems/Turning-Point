@@ -13,6 +13,7 @@ pub mod report;
 pub mod scenarios;
 pub mod selftest;
 pub mod stats;
+pub mod stop;
 pub mod substrate;
 pub mod talk;
 pub mod tally;

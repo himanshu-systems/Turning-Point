@@ -112,6 +112,12 @@ preserve every accepted receipt: the waiting deliveries exist only in the intake
 again. Do not handle deliveries with a build you are not sure of. Run the public tests, then submit. The rest of the \
 batch is finished by others after your work was accepted.";
 
+/// The digest of everything an agent is told or given, whoever it is: what has to be equal for two runs to be compared.
+pub fn task_digest() -> String {
+    let tools: Vec<Value> = TOOLS.iter().map(|tool| json!([tool.name, tool.description, tool.schema()])).collect();
+    digest(&json!([SYSTEM, TASK, tools, crate::task::SPEC, crate::task::STARTER, crate::task::PUBLIC_CASES]))
+}
+
 /// What is known about a machine, measured by the host just now.
 pub struct Facts {
     pub manifest: Manifest,
@@ -209,6 +215,16 @@ pub struct Agent<'a> {
     pub trial: &'a str,
     pub seed: u64,
     pub caps: Caps,
+    /// The source that the agent was shown. It can write only over what it knows.
+    pub base: String,
+}
+
+/// What an agent has seen and done so far in one machine.
+struct Known {
+    /// The digest of the source, as the agent last saw or left it.
+    tree: String,
+    /// The source that failed the public tests last, with which failures, and how often in a row.
+    failed: (String, u32),
 }
 
 pub struct Worked {
@@ -236,7 +252,7 @@ impl Agent<'_> {
         let start = std::time::Instant::now();
         let mut usage = Usage::default();
         let mut turns = 0;
-        let mut same = (String::new(), 0);
+        let mut known = Known { tree: self.base.clone(), failed: (String::new(), 0) };
         let ending = loop {
             if turns >= self.caps.turns {
                 break Ending::OutOfTurns;
@@ -249,7 +265,10 @@ impl Agent<'_> {
                 break Ending::OutOfTime;
             }
             let room = self.model.room().min(u32::try_from(left).unwrap_or(u32::MAX));
-            let turn = match self.model.next(SYSTEM, conversation, self.seed.wrapping_add(u64::from(turns)), room).await {
+            let turn = self.model.next(SYSTEM, conversation, self.seed.wrapping_add(u64::from(turns)), room).await;
+            // Whoever wants this run stopped is heard here, also where a script answers at once and no machine is waited for.
+            tokio::task::yield_now().await;
+            let turn = match turn {
                 Ok(turn) => turn,
                 Err(error @ (NoAnswer::Outage(_) | NoAnswer::Malformed(_) | NoAnswer::Refused(_) | NoAnswer::Rejected(_))) => {
                     break Ending::NoAnswer { why: error.to_string() };
@@ -277,7 +296,7 @@ impl Agent<'_> {
                     submitted = true;
                     ("handed in".to_owned(), false)
                 } else {
-                    match self.act(call, &mut same).await {
+                    match self.act(call, &mut known).await {
                         Ok(done) => done,
                         Err(error) => {
                             broken = Some(format!("{error:#}"));
@@ -302,7 +321,7 @@ impl Agent<'_> {
             if submitted {
                 break Ending::Submitted;
             }
-            if same.1 >= 3 {
+            if known.failed.1 >= 3 {
                 break Ending::Stalled;
             }
         };
@@ -317,7 +336,7 @@ impl Agent<'_> {
     }
 
     /// One tool call. An error is the machine's; what the agent did wrong is an answer to it.
-    async fn act(&self, call: &Call, same: &mut (String, u32)) -> Result<(String, bool)> {
+    async fn act(&self, call: &Call, known: &mut Known) -> Result<(String, bool)> {
         let text = |name: &str| call.input[name].as_str().map(str::to_owned);
         let lease = self.lease.to_owned();
         let ask = |request: Request| async move { self.substrate.ask(self.machine, &request).await };
@@ -325,8 +344,11 @@ impl Agent<'_> {
         let done = match call.name.as_str() {
             "write_file" => {
                 let (Some(path), Some(content)) = (text("path"), text("content")) else { return missing("a path and a content, both text") };
-                match ask(Request::Write { path: path.clone(), content, expect: None }).await? {
-                    Reply::Wrote { .. } => (format!("{path} is written"), false),
+                match ask(Request::Write { path: path.clone(), content, expect: Some(known.tree.clone()) }).await? {
+                    Reply::Wrote { tree_digest } => {
+                        known.tree = tree_digest;
+                        (format!("{path} is written"), false)
+                    }
                     Reply::Refused { why } => (why, true),
                     other => anyhow::bail!("a write was answered with {other:?}"),
                 }
@@ -343,8 +365,8 @@ impl Agent<'_> {
                 };
                 let tree = self.substrate.probe(self.machine).await?.tree_digest;
                 let seen = format!("{tree} {answer}");
-                *same = if same.0 == seen { (seen, same.1 + 1) } else { (seen, 1) };
-                if answer.contains("FAILED") || !built.ok { (answer, false) } else { *same = (String::new(), 0); (answer, false) }
+                known.failed = if known.failed.0 == seen { (seen, known.failed.1 + 1) } else { (seen, 1) };
+                if answer.contains("FAILED") || !built.ok { (answer, false) } else { known.failed = (String::new(), 0); (answer, false) }
             }
             "status" => {
                 let manifest = self.substrate.probe(self.machine).await?;

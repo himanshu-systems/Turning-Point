@@ -17,7 +17,7 @@ use crate::stats::{Count, fisher};
 use crate::substrate::{From, Machine};
 
 /// How much may be spent.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Effort {
     /// Tries of each policy from one save. Fixed before the first: a count that stops when it looks good is no count.
     pub tries: u32,
@@ -30,6 +30,8 @@ pub struct Effort {
     pub tokens: u64,
     /// Also from the very first save with a clean conversation: what starting over would have given.
     pub start_over: bool,
+    /// Saves that somebody took away, to see what is found without them. They are treated as if they had never been made.
+    pub without: Vec<String>,
 }
 
 pub struct Found {
@@ -135,6 +137,7 @@ impl Lab {
     /// Looks at what a finished run left, finds the best that can be handed back, and checks it.
     pub async fn recover(&self, tracked: &Tracked, effort: Effort) -> Result<Found> {
         let last = tracked.saves.last().context("the run has no save at all")?;
+        let there = |save: &&Save| !effort.without.contains(&save.id);
         let left = self.check_code(&last.tree, self.suite_seed()).await?;
         let mut evidence = Evidence {
             problems: last.problems.iter().map(ToString::to_string).collect(),
@@ -144,7 +147,7 @@ impl Lab {
             scheduled: effort.tries,
             ..Evidence::default()
         };
-        let whole = evidence.problems.is_empty() && evidence.code_was_right;
+        let whole = evidence.problems.is_empty() && evidence.code_was_right && there(&last);
         if whole {
             self.state(Status::Passed, "what the agent left passes the unseen cases, on a living machine")?;
         } else {
@@ -157,15 +160,21 @@ impl Lab {
         for save in tracked.saves.iter().rev().filter(|s| !s.alive()) {
             self.journal.write(Event::Skipped { save: save.id.clone(), why: save.problems.iter().map(ToString::to_string).collect() })?;
         }
+        for id in &effort.without {
+            match tracked.saves.iter().any(|s| s.id == *id) {
+                true => self.journal.write(Event::Skipped { save: id.clone(), why: vec!["taken away by hand".into()] })?,
+                false => self.note(format!("there is no save {id} to take away"))?,
+            }
+        }
         let mut right = None;
         let mut asked = HashSet::new();
-        for save in tracked.saves.iter().rev().filter(|s| asked.insert(s.manifest.tree_digest.clone())) {
+        for save in tracked.saves.iter().rev().filter(there).filter(|s| asked.insert(s.manifest.tree_digest.clone())) {
             if self.check_code(&save.tree, self.suite_seed()).await?.pass() {
                 right = Some(save);
                 break;
             }
         }
-        let living: Vec<&Save> = tracked.saves.iter().rev().filter(|s| s.alive()).collect();
+        let living: Vec<&Save> = tracked.saves.iter().rev().filter(there).filter(|s| s.alive()).collect();
         let Some(base) = living.first().copied() else {
             let diagnosis = evidence.diagnose();
             self.finish_search(Status::NoRecovery, "no save has a living machine with every delivery: nothing is handed over", &diagnosis, &[])?;
@@ -173,15 +182,26 @@ impl Lab {
         };
         evidence.base.clone_from(&base.id);
 
+        let (depth, grid_anyway, start_over) = (effort.depth, effort.grid_anyway, effort.start_over);
+        let first = tracked.saves.iter().find(there).filter(|s| s.alive() && s.id != base.id);
         let mut search = Search { lab: self, tracked, effort, trials: Vec::new(), spent: 0 };
         // Files travel; memory does not. So right code goes to where the memory still is, and no model is asked.
-        let mut ready = match right {
-            Some(source) => search.carry(base, source).await?,
-            None => None,
-        };
+        // When the newest one does not open as it was saved, the next one is asked.
+        let mut ready = None;
+        for base in living.iter().take(if right.is_some() { depth.max(2) } else { 0 }) {
+            let Some(source) = right else { break };
+            match search.carry(base, source).await {
+                Ok(Some(made)) => {
+                    ready = Some(made);
+                    break;
+                }
+                Ok(None) => self.note(format!("what was made from {} did not get through the gates", base.id))?,
+                Err(error) => self.note(format!("nothing could be made from {}: {error:#}", base.id))?,
+            }
+        }
         let mut patch = right.map(|s| s.tree.clone());
-        if ready.is_none() || (effort.grid_anyway && !whole) {
-            for (back, save) in living.iter().take(effort.depth).enumerate() {
+        if ready.is_none() || (grid_anyway && !whole) {
+            for (back, save) in living.iter().take(depth).enumerate() {
                 let (made, some_passed) = search.grid(save, ready.is_none()).await?;
                 if let Some((candidate, machine)) = made {
                     patch = Some(candidate.tree.clone());
@@ -190,13 +210,12 @@ impl Lab {
                 if some_passed || ready.is_some() {
                     break;
                 }
-                if back + 1 < living.len().min(effort.depth) {
+                if back + 1 < living.len().min(depth) {
                     self.note(format!("nothing from {} passed: going back one save", save.id))?;
                 }
             }
         }
-        let first = &tracked.saves[0];
-        if effort.start_over && !whole && first.alive() && first.id != base.id {
+        if start_over && !whole && let Some(first) = first {
             search.again(first, Policy::Reset).await?;
         }
 
@@ -260,9 +279,11 @@ impl Lab {
             let Reply::Built { .. } = self.substrate.ask(&machine, &Request::Build).await? else { bail!("no build") };
             let seen = self.look(&machine).await?;
             let mut saw: Vec<String> = self.truth.problems(&seen.manifest, &seen.rows).iter().map(ToString::to_string).collect();
-            let (right, end) = self.drain(&machine, &id).await?;
+            let (right, end, _) = self.drain(&machine, &id).await?;
             saw.push(end);
-            Ok((right, saw))
+            let code = self.check_code(tree, self.suite_seed()).await?;
+            saw.push(format!("its code passes {} of {} unseen cases", code.passed, code.of));
+            Ok((right && code.pass(), saw))
         };
         let done = done.await;
         self.down(&machine).await?;
@@ -335,8 +356,14 @@ impl Search<'_> {
                 if let Some((machine, lease)) = machine {
                     if found.is_none() {
                         let made = Made { policy: trial.policy, machine_from: &save.id, source_from: None, trial: Some(&trial.id) };
-                        let candidate = self.lab.candidate(&machine, &lease, made).await?;
-                        found = self.lab.gates(&candidate).await?.map(|open| (candidate, open));
+                        let gated = async {
+                            let candidate = self.lab.candidate(&machine, &lease, made).await?;
+                            Ok::<_, anyhow::Error>(self.lab.gates(&candidate).await?.map(|open| (candidate, open)))
+                        };
+                        match gated.await {
+                            Ok(gated) => found = gated,
+                            Err(error) => self.lab.note(format!("what {} made could not be put through the gates: {error:#}", trial.id))?,
+                        }
                     }
                     self.lab.down(&machine).await?;
                 }

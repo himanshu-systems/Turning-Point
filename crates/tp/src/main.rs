@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use tp::agent::{Caps, Message};
 use tp::challenge::{Round, Seal};
@@ -16,7 +16,8 @@ use tp::recover::{Effort, Found};
 use tp::scenarios::Kind;
 use tp::selftest::Bench;
 use tp::substrate::{Mode, Substrate};
-use tp::task::Rng;
+use tp::task::{self, Rng};
+use tp::stop;
 use tp::talk::{bad, bold, dim, good};
 use tp::tally;
 
@@ -83,6 +84,9 @@ struct Common {
     /// Try again with a model even where right code is there already, and from the first save too
     #[arg(long)]
     all: bool,
+    /// Take these saves away before the search, such as S3,S4, and see what is found without them
+    #[arg(long, value_delimiter = ',')]
+    without: Vec<String>,
     /// Also show what the same right code gives with only its files, only its disk, and the whole Point
     #[arg(long)]
     controls: bool,
@@ -102,7 +106,7 @@ struct Common {
 
 #[derive(Args)]
 struct Demo {
-    /// split, lost-queue, wrong-theory, both, wrong-rows, history-helps, another-try, too-late, hopeless or quiet
+    /// split, lost-queue, wrong-theory, both, wrong-rows, history-helps, another-try, too-late, hopeless, quiet or files-only
     scenario: String,
     /// Who tries again: a script that says it is one, local[:<model>] or claude:<model>
     #[arg(long, default_value = "script")]
@@ -127,7 +131,7 @@ async fn main() -> ExitCode {
         Ok(false) => ExitCode::from(1),
         Err(error) => {
             eprintln!("{} {error:#}", bad("tp:"));
-            ExitCode::from(2)
+            ExitCode::from(if stop::asked() { 130 } else { 2 })
         }
     }
 }
@@ -147,14 +151,14 @@ async fn run(cli: Cli) -> Result<bool> {
         }
         Command::Run(run) => {
             let seed = run.common.seed.unwrap_or_else(Rng::fresh_seed);
-            let job = Job { name: "natural", planted: None, agent: Model::named(&run.model)?, waiting: true, late: false, planted_by_script: false };
+            let job = Job { name: "natural", planted: None, agent: Model::named(&run.model)?, deliveries: task::ALL, late: false, planted_by_script: false };
             let found = one(&runs, job, Model::named(&run.model)?, seed, &run.common).await?;
             Ok(found.candidate.is_some())
         }
         Command::Break(run) => {
             let seed = run.common.seed.unwrap_or_else(Rng::fresh_seed);
             let model = if run.model == "script" { hands::stand_in() } else { Model::named(&run.model)? };
-            let job = Job { name: "by-hand", planted: Some("whatever the person at the keyboard did".into()), agent: hands::yours(), waiting: true, late: false, planted_by_script: false };
+            let job = Job { name: "by-hand", planted: Some("whatever the person at the keyboard did".into()), agent: hands::yours(), deliveries: task::ALL, late: false, planted_by_script: false };
             let found = one(&runs, job, model, seed, &run.common).await?;
             println!("\n{} {}", bold("what broke:"), found.diagnosis.headline);
             Ok(true)
@@ -231,14 +235,14 @@ struct Job {
     name: &'static str,
     planted: Option<String>,
     agent: Model,
-    waiting: bool,
+    deliveries: usize,
     late: bool,
     planted_by_script: bool,
 }
 
 impl Job {
     fn planted(kind: Kind, seed: u64) -> Self {
-        Self { name: kind.name(), planted: Some(kind.words().to_owned()), agent: kind.run(seed), waiting: kind.waiting(), late: kind.late(), planted_by_script: true }
+        Self { name: kind.name(), planted: Some(kind.words().to_owned()), agent: kind.run(seed), deliveries: kind.deliveries(), late: kind.late(), planted_by_script: true }
     }
 }
 
@@ -255,6 +259,9 @@ async fn challenge(runs: &Path, rounds: usize, common: &Common) -> Result<bool> 
         let run = format!("sealed-{:06x}", seal.seed & 0x00ff_ffff);
         let found = one(runs, job, seal.kind.stand_in(seal.seed), seal.seed, common).await;
         let (status, cause) = seal.kind.answer();
+        if stop::asked() {
+            bail!("stopped by hand, in round {} of {rounds}", at + 1);
+        }
         let mut round = Round { run, sealed: seal.digest(), opened: seal.opened(), planted: seal.kind.words().into(), found: None, status: None, headline: String::new(), right: false };
         match found {
             Ok(found) => {
@@ -291,12 +298,20 @@ async fn one(runs: &Path, job: Job, model: Model, seed: u64, common: &Common) ->
     let plan = Plan {
         run: run.clone(),
         scenario: scenario.to_owned(),
-        planted: job.planted,
+        planted: job.planted.clone(),
         seed,
         caps: Caps { turns: common.turns, output_tokens: common.tokens, seconds: common.seconds },
-        waiting: job.waiting,
+        deliveries: job.deliveries,
     };
-    let lab = match Lab::open(substrate(mode, runs).await?, model, &directory, plan, false).await {
+    stop::listen();
+    let open = async {
+        tokio::select! {
+            biased;
+            () = stop::wanted() => Err(anyhow!("stopped by hand")),
+            open = Lab::open(substrate(mode, runs).await?, model, &directory, plan, false) => open,
+        }
+    };
+    let lab = match open.await {
         Ok(lab) => lab,
         Err(error) => {
             // No journal names its machine as begun, but its label does.
@@ -306,19 +321,39 @@ async fn one(runs: &Path, job: Job, model: Model, seed: u64, common: &Common) ->
             return Err(error);
         }
     };
+    let done = tokio::select! {
+        biased;
+        () = stop::wanted() => None,
+        done = work(&lab, &job, common) => Some(done),
+    };
+    let Some(found) = done else {
+        println!("\n{}", bold("stopped by hand"));
+        lab.state(Status::Cancelled, "stopped by hand")?;
+        finish::sweep(&lab.substrate, &run, &[]).await?;
+        write_report(&directory)?;
+        bail!("stopped by hand. Nothing of {run} is left on the cluster; its journal stays");
+    };
+    let found = found?;
+    write_report(&directory)?;
+    Ok(found)
+}
+
+/// The agent's run, the recovery, and what was asked for after it.
+async fn work(lab: &Lab, job: &Job, common: &Common) -> Result<Found> {
+    let run = &lab.run;
     let tracked = lab.track(&job.agent, job.late).await?;
     // A plant that did not take hold would make a right diagnosis look wrong, or a wrong one right.
     if job.planted_by_script
         && let Some(refused) = tracked.conversation.iter().find_map(|m| if let Message::Tools { results } = m { results.iter().find(|r| r.error) } else { None })
     {
         lab.close_bench().await?;
-        finish::sweep(&lab.substrate, &run, &[]).await?;
+        finish::sweep(&lab.substrate, run, &[]).await?;
         bail!("the failure could not be planted: {} was answered with {:?}", refused.name, refused.text);
     }
-    let effort = Effort { tries: common.tries, grid_anyway: common.all, depth: 2, tokens: 400_000, start_over: common.all };
+    let effort = Effort { tries: common.tries, grid_anyway: common.all, depth: 2, tokens: 400_000, start_over: common.all, without: common.without.clone() };
     let found = lab.recover(&tracked, effort).await?;
     if let Some(tree) = &found.patch {
-        finish::patch(&directory, tree)?;
+        finish::patch(&lab.journal.directory, tree)?;
     }
     if common.controls
         && let (Some(tree), Some(save)) = (&found.patch, tracked.saves.iter().rev().find(|s| s.alive()))
@@ -333,10 +368,9 @@ async fn one(runs: &Path, job: Job, model: Model, seed: u64, common: &Common) ->
     }
     lab.close_bench().await?;
     if common.clean {
-        finish::sweep(&lab.substrate, &run, &[]).await?;
+        finish::sweep(&lab.substrate, run, &[]).await?;
     } else if found.status == Status::OpenChecked && !common.finish {
         println!("\n{} tp finish {run}   {}", bold("next:"), dim(&format!("and later: tp gc {run}")));
     }
-    write_report(&directory)?;
     Ok(found)
 }

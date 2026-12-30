@@ -8,7 +8,7 @@ use std::sync::Mutex;
 
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
-use tp_contract::{Manifest, Tree};
+use tp_contract::{Manifest, Row, Tree};
 
 use crate::agent::{Ending, Message};
 use crate::model::Usage;
@@ -36,6 +36,7 @@ pub enum Status {
     NoRecovery,
     /// Too much of what was tried could not be tried properly to say more.
     Inconclusive,
+    /// Somebody stopped it. It says nothing about the agent, and nothing of it is left on the cluster.
     Cancelled,
 }
 
@@ -243,6 +244,12 @@ pub enum Event {
         caps: crate::agent::Caps,
         truth: Box<Truth>,
         tp: String,
+        /// The image that machines are made from, and the digest of everything an agent is told or given: the task, the
+        /// tools, the README, the starting program and the public tests. Two runs are comparable when both are the same.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        image: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        task: Option<String>,
     },
     State { to: Status, why: String },
     /// Written before a request whose answer can get lost.
@@ -258,11 +265,28 @@ pub enum Event {
     Skipped { save: String, why: Vec<String> },
     TrialEnded { trial: Box<Trial> },
     CandidateMade { candidate: Box<Candidate> },
-    Gated { candidate: String, gate: Gate, pass: bool, saw: String, ms: u64 },
+    Gated {
+        candidate: String,
+        gate: Gate,
+        pass: bool,
+        saw: String,
+        ms: u64,
+        /// The ledger that the third gate ended with, for whoever wants to judge it without this program.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        ledger: Vec<Row>,
+    },
     Control { policy: Policy, pass: bool, saw: Vec<String>, ms: u64 },
     Diagnosed { diagnosis: Diagnosis, cells: Vec<Cell> },
     HandedOver { candidate: String, machine: Machine, pending: u32 },
-    Finished { machine: Machine, pass: bool, rows: u32, units: u64, saw: String },
+    Finished {
+        machine: Machine,
+        pass: bool,
+        rows: u32,
+        units: u64,
+        saw: String,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        ledger: Vec<Row>,
+    },
     Kept { machines: Vec<String>, points: Vec<String>, why: String },
     Note { text: String },
 }

@@ -28,7 +28,7 @@ pub struct Tested {
 }
 
 const CAPS: Caps = Caps { turns: 8, output_tokens: 8000, seconds: 900 };
-const EFFORT: Effort = Effort { tries: 1, grid_anyway: false, depth: 1, tokens: 1_000_000, start_over: false };
+const EFFORT: Effort = Effort { tries: 1, grid_anyway: false, depth: 1, tokens: 1_000_000, start_over: false, without: Vec::new() };
 
 /// Where the tests happen, and what they are called.
 pub struct Bench<'a> {
@@ -45,7 +45,7 @@ impl Bench<'_> {
     /// A run whose agent did what `kind` says, up to the moment that it stopped.
     async fn failed(&self, test: &str, kind: Kind, model: Model) -> Result<(Lab, Tracked)> {
         let run = format!("{test}-{:06x}", self.seed & 0x00ff_ffff);
-        let plan = Plan { run: run.clone(), scenario: test.into(), planted: Some(kind.words().into()), seed: self.seed, caps: CAPS, waiting: kind.waiting() };
+        let plan = Plan { run: run.clone(), scenario: test.into(), planted: Some(kind.words().into()), seed: self.seed, caps: CAPS, deliveries: kind.deliveries() };
         let lab = Lab::open(self.substrate().await?, model, &self.runs.join(&run), plan, true).await?;
         let tracked = lab.track(&kind.run(self.seed), kind.late()).await?;
         Ok((lab, tracked))
@@ -61,7 +61,7 @@ impl Bench<'_> {
     pub async fn all(&self, only: &[String]) -> Vec<Tested> {
         let mut done = Vec::new();
         self.one(only, &mut done, "T01", "Two copies of one living machine go their own ways", self.live_fork()).await;
-        self.one(only, &mut done, "T02", "A cold boot of the same disk is told apart from the living machine", self.lost_memory()).await;
+        self.one(only, &mut done, "T02", "Lost memory is noticed, whatever lost it: the disk alone, one process, or a copy gone wrong", self.lost_memory()).await;
         self.one(only, &mut done, "T03", "A conversation that is not this machine's never reaches a model", self.stale_context()).await;
         self.one(only, &mut done, "T04", "A write that was cut short changes nothing", self.cut_write()).await;
         self.one(only, &mut done, "T05", "A lost answer makes no second machine, and two are never guessed between", self.uncertain()).await;
@@ -69,7 +69,7 @@ impl Bench<'_> {
         self.one(only, &mut done, "T07", "Programs that only look right are refused", self.attacks()).await;
         self.one(only, &mut done, "T08", "\"Nothing works\" and \"nothing could be tried\" are different answers", self.all_fail()).await;
         self.one(only, &mut done, "T09", "The batch is finished once, whoever asks", self.race()).await;
-        self.one(only, &mut done, "T10", "Machines reach nobody, and nothing is left behind", self.leftovers()).await;
+        self.one(only, &mut done, "T10", "Machines reach nobody, and nothing is left behind, not even by a run that is stopped halfway", self.leftovers()).await;
         done
     }
 
@@ -107,11 +107,19 @@ impl Bench<'_> {
         }
         ensure!(waiting == [7, 8, 8], "waiting: {waiting:?}, not 7, 8 and 8");
         ensure!(before.named != twin.named, "both copies think that they are {:?}", twin.named);
+        // Its disk is a copy too, so what is written first may take longer than what is written after it (#2412).
+        let mut builds = Vec::new();
+        for _ in 0..3 {
+            let Reply::Built { built } = lab.substrate.ask(&other, &Request::Build).await? else { bail!("no build") };
+            ensure!(built.ok, "{}", built.output);
+            builds.push(built.ms);
+        }
         let heard = lab.substrate.listen(&lab.source, &lab.tag("save", "heard")).await?;
         sweep(&lab.substrate, &lab.run, &[]).await?;
         Ok(vec![
             format!("both copies began as the original: Redis {}…, 8 waiting, one digest for each of 8 facts", &before.service_nonce[..12]),
             "after one delivery in the first copy: 7 waiting there, 8 in the second, 8 in the original".into(),
+            format!("the first build in a new copy took {} ms, the next ones {} and {} ms", builds[0], builds[1], builds[2]),
             heard.map_or("how long a Point holds a machine still is NOT SHOWN: a simulation holds nothing still".into(), |heard| {
                 format!("a program in the machine that speaks every millisecond fell silent for {} ms while a Point was taken (at most {} ms in the second before); the Point was kept for good after {} ms", heard.longest_ms, heard.usual_ms, heard.kept_ms)
             }),
@@ -128,11 +136,46 @@ impl Bench<'_> {
         let problems = lab.truth.problems(&seen.manifest, &seen.rows);
         ensure!(problems.iter().any(|p| matches!(p, Problem::LostInput { receipts } if receipts.len() == 8)), "{problems:?}");
         ensure!(problems.contains(&Problem::ServiceReplaced), "{problems:?}");
+        let words = |problems: &[Problem]| problems.iter().map(ToString::to_string).collect::<Vec<_>>().join("; ");
+        let mut saw = vec![format!("the disk alone, booted: the same {} ledger rows and the same source; and yet {}", seen.rows.len(), words(&problems))];
+
+        // Two copies of one living machine. In one the queue's process is started again, in the other only the program
+        // that decides is replaced. What differs between them afterwards is what that process held.
+        let (restarted, _) = lab.fork(&save.manifest, &save.point, &save.id, &lab.tag("control", "restarted")).await?;
+        let (reloaded, _) = lab.fork(&save.manifest, &save.point, &save.id, &lab.tag("control", "reloaded")).await?;
+        lab.substrate.tell(&restarted, &Request::Restart).await?;
+        let mut tree = save.tree.clone();
+        tree.insert("src/main.rs".into(), RIGHT.into());
+        lab.substrate.ask(&reloaded, &Request::Graft { tree }).await?;
+        let Reply::Built { built } = lab.substrate.ask(&reloaded, &Request::Build).await? else { bail!("no build") };
+        ensure!(built.ok, "{}", built.output);
+        let (after, other) = (lab.look(&restarted).await?, lab.look(&reloaded).await?);
+        let lost = lab.truth.problems(&after.manifest, &after.rows);
+        ensure!(after.manifest.ledger_digest == save.manifest.ledger_digest && after.tree == save.tree, "a restart changed the disk");
+        ensure!(after.manifest.pending.is_empty() && lost.contains(&Problem::ServiceReplaced), "{lost:?}");
+        ensure!(lab.truth.problems(&other.manifest, &other.rows).is_empty() && other.manifest.binary_digest != save.manifest.binary_digest, "a new program cost the queue something");
+        saw.push(format!("in a living copy, only the queue's process started again: {}", words(&lost)));
+        saw.push(format!("in its twin, only the program replaced: the same process, all {} still waiting", other.manifest.pending.len()));
+
+        // A copy that is not what was saved. Once is an accident, and twice is the point.
+        lab.substrate.fault(Fault::SpoilCopy);
+        let (machine, _) = lab.fork(&save.manifest, &save.point, &save.id, &lab.tag("trial", "spoiled")).await?;
+        ensure!(machine.trial == "spoiled-again" && lab.substrate.find(&lab.tag("trial", "spoiled")).await?.is_empty(), "the spoiled copy is still there");
+        saw.push("a copy with another queue than was saved: thrown away before anything used it, and made once more".into());
         sweep(&lab.substrate, &lab.run, &[]).await?;
-        Ok(vec![
-            format!("the same {} ledger rows and the same source are there", seen.rows.len()),
-            format!("and yet: {}", problems.iter().map(ToString::to_string).collect::<Vec<_>>().join("; ")),
-        ])
+
+        let kind = Kind::LostQueue;
+        let (lab, tracked) = self.failed("t02-spoiled", kind, kind.stand_in(self.seed)).await?;
+        let living: Vec<&Save> = tracked.saves.iter().rev().filter(|s| s.alive()).collect();
+        lab.substrate.fault(Fault::SpoilCopy);
+        lab.substrate.fault(Fault::SpoilCopy);
+        let found = lab.recover(&tracked, EFFORT).await?;
+        let from = found.candidate.as_ref().map(|c| c.machine_from.as_str());
+        ensure!(found.status == Status::OpenChecked && from == Some(living[1].id.as_str()), "{} from {from:?}, not from {}", found.status, living[1].id);
+        ensure!(lab.fork(&living[0].manifest, &living[0].point, &living[0].id, &lab.tag("trial", "refused")).await.is_err(), "the point was used again");
+        saw.push(format!("the same twice, during a recovery: the Point of {} is set aside for good, and {} is recovered from instead", living[0].id, living[1].id));
+        sweep(&lab.substrate, &lab.run, &[]).await?;
+        Ok(saw)
     }
 
     async fn stale_context(&self) -> Result<Vec<String>> {
@@ -333,13 +376,19 @@ impl Bench<'_> {
         let mut saw = Vec::new();
         if lab.substrate.mode() == Mode::Live {
             let host = std::env::var("VIRTAX_API").unwrap_or_default();
+            let host = host.split([':', '/']).next().unwrap_or_default().to_owned();
             let mut addresses: Vec<String> = [22, 5000, 7400, 7480].iter().map(|port| format!("{host}:{port}")).collect();
             addresses.extend(["1.1.1.1:443", "8.8.8.8:53", "169.254.169.254:80", "10.255.255.251:7480"].map(str::to_owned));
+            // Silence proves something only where somebody would have answered. So this program tries them first.
+            let there = tp_guest::world::reach(addresses.clone(), std::time::Duration::from_secs(2));
+            ensure!(!there.is_empty(), "not even this computer reaches one of {addresses:?}");
             for machine in [Some(&lab.source), found.open.as_ref()].into_iter().flatten() {
-                let Reply::Reached { reached } = lab.substrate.ask(machine, &Request::Reach { addresses: addresses.clone(), timeout_ms: 1000 }).await? else { bail!("no answer") };
+                let Reply::Reached { reached, cards } = lab.substrate.ask(machine, &Request::Reach { addresses: addresses.clone(), timeout_ms: 1000 }).await? else { bail!("no answer") };
                 ensure!(reached.is_empty(), "{} reaches {reached:?}", machine.id);
+                ensure!(cards.is_empty(), "{} has a network card: {cards:?}", machine.id);
             }
-            saw.push(format!("the source and an open copy tried {} addresses (this host's SSH, registry and API, the internet, a cloud's metadata): none answered", addresses.len()));
+            saw.push(format!("{} of {} addresses answer this computer (its own SSH, registry and API, the internet, a cloud's metadata); none answers the source or an open copy", there.len(), addresses.len()));
+            saw.push("neither machine has a network card, so none reaches another machine either".into());
         } else {
             saw.push("NOT SHOWN here: that a machine reaches nobody. It needs a real one".into());
         }
@@ -350,6 +399,29 @@ impl Bench<'_> {
         let after = sweep(&lab.substrate, &lab.run, &[]).await?;
         ensure!(after.is_empty(), "{after:?}");
         saw.push(format!("{} machines and {} Points were there; all gone, the one handed over last", before.machines.len(), before.points.len()));
+
+        // A run that is stopped while its copies are being made. Letting go of a request does not take it back.
+        let (lab, tracked) = self.failed("t10-stopped", Kind::AnotherTry, submitting()).await?;
+        let save = first_living(&tracked)?;
+        let mut cut = 0;
+        for (at, wait) in [5, 40, 120, 200].into_iter().enumerate() {
+            let tag = lab.tag("trial", &format!("cut-{at}"));
+            let copy = lab.up(From::Point(&save.point), &tag, &save.id);
+            cut += usize::from(tokio::time::timeout(std::time::Duration::from_millis(wait), copy).await.is_err());
+        }
+        lab.state(Status::Cancelled, "stopped while four copies were being made")?;
+        let there = lab.substrate.inventory(&lab.run).await?;
+        sweep(&lab.substrate, &lab.run, &[]).await?;
+        if lab.substrate.mode() == Mode::Live {
+            ensure!(cut > 0, "every copy was there before it could be stopped");
+            // What was under way when it was let go of could still arrive.
+            tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+            saw.push(format!("stopped in the middle of {cut} of 4 copies: {} machines, {} loose disks and {} Points were found by their labels, and removed", there.machines.len(), there.loose_disks.len(), there.points.len()));
+        } else {
+            saw.push("NOT SHOWN here: a copy that is stopped halfway. A simulation makes one in a single step".into());
+        }
+        let left = lab.substrate.inventory(&lab.run).await?;
+        ensure!(left.is_empty(), "{left:?}");
         Ok(saw)
     }
 }

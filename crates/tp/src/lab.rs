@@ -12,7 +12,7 @@ use tp_contract::{Decision, Manifest, Reply, Request, Row, Tree, digest, tree_di
 use crate::agent::{Agent, Caps, Ending, Facts, Message, Unwatched, Watcher, brief, paired, whole};
 use crate::model::{Model, Usage};
 use crate::record::{Candidate, CodeCheck, Event, Gate, Journal, Outcome, Policy, Save, Status, Trial};
-use crate::substrate::{From, Machine, Substrate, Tag};
+use crate::substrate::{From, Machine, Point, Substrate, Tag};
 use crate::task::{self, PREFIX, Problem, Truth, Unseen};
 
 pub struct Lab {
@@ -28,7 +28,12 @@ pub struct Lab {
     /// A machine of its own, never touched by an agent's session, in which every source tree is judged once.
     bench: Mutex<Option<Machine>>,
     checked: Mutex<HashMap<(String, String), CodeCheck>>,
+    /// Points of which two copies were not what was saved, and what differed.
+    unsound: Mutex<HashMap<String, String>>,
 }
+
+/// How a copy differs from what was saved.
+struct Unlike(String);
 
 /// What a run is about, beside its machines.
 pub struct Plan {
@@ -37,8 +42,9 @@ pub struct Plan {
     pub planted: Option<String>,
     pub seed: u64,
     pub caps: Caps,
-    /// Whether deliveries wait in the intake's memory when the agent comes.
-    pub waiting: bool,
+    /// How many deliveries come in. The first four are handled before the agent comes, and the others wait in the
+    /// intake's memory.
+    pub deliveries: usize,
 }
 
 pub const SOURCE_LEASE: &str = "source";
@@ -61,7 +67,7 @@ impl Lab {
         let (source, _) = substrate.start(From::Image, &tag).await?;
         journal.write(Event::Up { machine: source.clone(), role: "source".into(), from: "image".into(), ms: ms(start) })?;
 
-        let (batch, deliveries) = Truth::deliveries(plan.seed, plan.waiting);
+        let (batch, deliveries) = Truth::deliveries(plan.seed, plan.deliveries);
         let lease = SOURCE_LEASE.to_owned();
         substrate.tell(&source, &Request::Adopt { lease: lease.clone(), replaces: None }).await?;
         substrate.tell(&source, &Request::Load { batch: batch.clone(), deliveries: deliveries.clone() }).await?;
@@ -70,8 +76,9 @@ impl Lab {
             bail!("the starting program does not compile: {}", built.output);
         }
         substrate.tell(&source, &Request::Unpark { lease: lease.clone() }).await?;
-        match substrate.ask(&source, &Request::Step { lease, n: PREFIX }).await? {
-            Reply::Stepped { rows, .. } if rows.len() == PREFIX as usize => {}
+        let before = PREFIX.min(deliveries.len());
+        match substrate.ask(&source, &Request::Step { lease, n: u32::try_from(before)? }).await? {
+            Reply::Stepped { rows, .. } if rows.len() == before => {}
             other => bail!("the first deliveries were not handled: {other:?}"),
         }
         let manifest = substrate.probe(&source).await?;
@@ -94,6 +101,8 @@ impl Lab {
             caps: plan.caps,
             truth: Box::new(truth.clone()),
             tp: env!("CARGO_PKG_VERSION").into(),
+            image: substrate.image(),
+            task: Some(crate::agent::task_digest()),
         })?;
         Ok(Self {
             substrate,
@@ -107,6 +116,7 @@ impl Lab {
             trials: AtomicU32::new(1),
             bench: Mutex::new(None),
             checked: Mutex::new(HashMap::new()),
+            unsound: Mutex::new(HashMap::new()),
         })
     }
 
@@ -133,17 +143,42 @@ impl Lab {
         Ok((machine, manifest))
     }
 
-    /// A living copy, proven to be one: every fact that has to survive did, the parent's lease did not, and Virtax's
-    /// hooks left their marks in its memory.
-    pub async fn fork(&self, of: &Manifest, point: &crate::substrate::Point, about: &str, tag: &Tag) -> Result<(Machine, String)> {
+    /// A living copy, proven to be one. One that is not what was saved is thrown away and made once more, to tell a
+    /// bad copy from a bad point; when that one is wrong too, the point is not used again.
+    pub async fn fork(&self, of: &Manifest, point: &Point, about: &str, tag: &Tag) -> Result<(Machine, String)> {
+        if let Some(why) = self.unsound.lock().await.get(&point.id) {
+            bail!("{about} is not used: {why}");
+        }
+        let Unlike(first) = match self.copy(of, point, about, tag).await? {
+            Ok(copy) => return Ok(copy),
+            Err(unlike) => unlike,
+        };
+        self.note(format!("a copy of {about} is thrown away and made once more: {first}"))?;
+        let again = Tag { trial: format!("{}-again", tag.trial), ..tag.clone() };
+        let Unlike(second) = match self.copy(of, point, about, &again).await? {
+            Ok(copy) => return Ok(copy),
+            Err(unlike) => unlike,
+        };
+        let why = format!("two copies of it are not what was saved: {second}");
+        self.journal.write(Event::Quarantined { point: point.clone(), why: why.clone() })?;
+        self.unsound.lock().await.insert(point.id.clone(), why.clone());
+        bail!("{about}: {why}");
+    }
+
+    /// One copy: every fact that has to survive did, the parent's lease did not, and Virtax's hooks left their marks
+    /// in its memory. What differs is told apart from a machine that does not answer, which says nothing of the point.
+    async fn copy(&self, of: &Manifest, point: &Point, about: &str, tag: &Tag) -> Result<Result<(Machine, String), Unlike>> {
         let (machine, _) = self.up(From::Point(point), tag, about).await?;
         let checked = async {
             // The hook takes the parent's lease away. It is waited for, because one that came late would take ours.
             let hooked = |manifest: &Manifest| manifest.hooks.after_start_from_point > of.hooks.after_start_from_point;
+            if self.substrate.spoils() {
+                self.substrate.tell(&machine, &Request::Restart).await?;
+            }
             let manifest = self.substrate.until(&machine, 15, "to be told that it is a copy", hooked).await?;
             let differs = manifest.differs_from(of);
             if !differs.is_empty() {
-                bail!("the copy is not what was saved: {}", differs.join("; "));
+                return Ok(Err(Unlike(differs.join("; "))));
             }
             if manifest.hooks.before_capture != of.hooks.before_capture + 1 {
                 bail!("the before-capture hook left no mark: the intake was not held for this point");
@@ -153,13 +188,13 @@ impl Lab {
                 bail!("the copy still has its parent's lease, {lease}");
             }
             self.substrate.tell(&machine, &Request::Adopt { lease: lease.clone(), replaces: None }).await?;
-            Ok(lease)
+            Ok(Ok(lease))
         };
         match checked.await {
-            Ok(lease) => Ok((machine, lease)),
-            Err(error) => {
+            Ok(Ok(lease)) => Ok(Ok((machine, lease))),
+            other => {
                 self.down(&machine).await?;
-                Err(error)
+                other.map(|unlike| unlike.map(|lease| (machine, lease)))
             }
         }
     }
@@ -219,6 +254,7 @@ impl Lab {
     pub async fn track(&self, model: &Model, late: bool) -> Result<Tracked> {
         self.state(Status::Tracking, "the agent starts")?;
         let facts = Facts::of(&self.substrate, &self.source).await?;
+        let base = facts.manifest.tree_digest.clone();
         let mut conversation = vec![Message::User { text: brief(&facts, self.caps, false) }];
         self.journal.write(Event::Said { trial: "run".into(), message: conversation[0].clone(), usage: Usage::default(), ms: 0 })?;
         let mut saver = Saver { lab: self, saves: Vec::new() };
@@ -234,6 +270,7 @@ impl Lab {
             trial: "run",
             seed: self.seed,
             caps: self.caps,
+            base,
         };
         let worked = if late {
             agent.work(&mut conversation, &mut Late(&mut saver, false)).await?
@@ -300,15 +337,16 @@ impl Lab {
     }
 
     /// Finishes the batch in a machine that nobody needs afterwards, and compares every row.
-    pub async fn drain(&self, machine: &Machine, lease: &str) -> Result<(bool, String)> {
+    pub async fn drain(&self, machine: &Machine, lease: &str) -> Result<(bool, String, Vec<Row>)> {
         self.substrate.tell(machine, &Request::Unpark { lease: lease.to_owned() }).await?;
         match self.substrate.ask(machine, &Request::Step { lease: lease.to_owned(), n: 100 }).await? {
             Reply::Stepped { .. } => {}
-            Reply::Refused { why } => return Ok((false, why)),
+            Reply::Refused { why } => return Ok((false, why, Vec::new())),
             other => bail!("a step was answered with {other:?}"),
         }
         let seen = self.look(machine).await?;
-        Ok(judge(&self.truth, &seen))
+        let (right, saw) = judge(&self.truth, &seen);
+        Ok((right, saw, seen.rows))
     }
 
     pub fn suite_seed(&self) -> u64 {
@@ -379,7 +417,7 @@ impl Lab {
         if passed {
             let drained = self.drain(&machine, &lease).await;
             self.down(&machine).await?;
-            let (right, saw) = drained?;
+            let (right, saw, _) = drained?;
             if !right {
                 trial.outcome = Outcome::TaskFail;
                 trial.why.push(saw);
@@ -408,6 +446,7 @@ impl Lab {
             trial: &trial.id,
             seed: trial.seed,
             caps: self.caps,
+            base: facts.manifest.tree_digest.clone(),
         };
         let worked = agent.work(&mut conversation, &mut Unwatched).await?;
         trial.usage = worked.usage;
@@ -474,7 +513,11 @@ impl Lab {
     }
 
     fn gated(&self, candidate: &str, gate: Gate, pass: bool, saw: String, start: Instant) -> Result<bool> {
-        self.journal.write(Event::Gated { candidate: candidate.to_owned(), gate, pass, saw, ms: ms(start) })?;
+        self.gated_with(candidate, gate, pass, saw, start, Vec::new())
+    }
+
+    fn gated_with(&self, candidate: &str, gate: Gate, pass: bool, saw: String, start: Instant, ledger: Vec<Row>) -> Result<bool> {
+        self.journal.write(Event::Gated { candidate: candidate.to_owned(), gate, pass, saw, ms: ms(start), ledger })?;
         Ok(pass)
     }
 
@@ -507,8 +550,8 @@ impl Lab {
         let mut pass = self.gated(id, Gate::Continuity, problems.is_empty(), saw, start)?;
         if pass {
             let start = Instant::now();
-            let (right, saw) = self.drain(&g1, &lease).await?;
-            pass = self.gated(id, Gate::Incident, right, saw, start)?;
+            let (right, saw, rows) = self.drain(&g1, &lease).await?;
+            pass = self.gated_with(id, Gate::Incident, right, saw, start, rows)?;
         }
         self.down(&g1).await?;
         if !pass {

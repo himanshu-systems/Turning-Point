@@ -2,11 +2,14 @@
 //! known to nobody but the journal of what the machine was asked to do.
 
 use std::io::{BufRead, Write};
+use std::sync::Mutex;
+use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
+use std::time::Duration;
 
 use serde_json::json;
 
 use crate::agent::{Call, Message};
-use crate::model::{Model, Turn};
+use crate::model::{Model, NoAnswer, Turn};
 use crate::scenarios::{RIGHT, THEORIES};
 use crate::talk::{bold, dim};
 
@@ -20,9 +23,18 @@ const HELP: &str = "\
   restart             restart the intake (its queue is only in memory)
   submit              stop here, and let Turning Point find out what broke";
 
+/// The lines of standard input. They are read elsewhere, so that Ctrl-C is heard while nobody types.
+fn lines() -> Receiver<String> {
+    let (say, heard) = channel();
+    std::thread::spawn(move || std::io::stdin().lock().lines().map_while(Result::ok).try_for_each(|line| say.send(line)));
+    heard
+}
+
 /// Reads what to do next from standard input. When that ends, so does the work.
 pub fn yours() -> Model {
-    Model::scripted("a person at the keyboard", |messages, _| {
+    let typed = Mutex::new(lines());
+    Model::scripted("a person at the keyboard", move |messages, _| {
+        let typed = typed.lock().expect("no panic holds it");
         if messages.len() == 1 {
             println!("\n{}\n{HELP}", bold("You are the agent. The program is wrong and eight deliveries wait in memory."));
         } else if let Some(Message::Tools { results }) = messages.last() {
@@ -32,11 +44,17 @@ pub fn yours() -> Model {
         loop {
             print!("{} ", bold("you>"));
             let _ = std::io::stdout().flush();
-            let mut line = String::new();
-            if std::io::stdin().lock().read_line(&mut line).unwrap_or(0) == 0 {
-                line = "submit".into();
-                println!("submit");
-            }
+            let line = loop {
+                match typed.recv_timeout(Duration::from_millis(100)) {
+                    Ok(line) => break line,
+                    Err(RecvTimeoutError::Timeout) if crate::stop::asked() => return Err(NoAnswer::Refused("stopped by hand".into())),
+                    Err(RecvTimeoutError::Timeout) => {}
+                    Err(RecvTimeoutError::Disconnected) => {
+                        println!("submit");
+                        break "submit".into();
+                    }
+                }
+            };
             match understood(&line) {
                 Ok((name, input)) => return Ok(Turn { calls: vec![Call { id: format!("h{at}"), name: name.into(), input }], ..Turn::default() }),
                 Err(why) => println!("{}\n{HELP}", dim(&why)),
