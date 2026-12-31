@@ -1,0 +1,60 @@
+# What a Point and two living copies take of the computer: ten rounds of lab/two-forks.sh on a computer that does nothing
+# else. No model runs here. The numbers are printed, so that evidence/resources can be compared with this log.
+name: resources
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [.github/workflows/resources.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: "resources-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  resources:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      # Not actions/checkout: this repository names its objects with SHA-256, and v5 makes a SHA-1 one to fetch into.
+      - name: The sources
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} = 64 ] && echo sha256 || echo sha1)" .
+          # With the job's own token, which may only read: the repository can be private.
+          sign_in="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$sign_in" fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      # The runner of a private repository has 14 GiB free, and most of the rest is toolchains that this job never uses.
+      # This computer is thrown away after the job; `lab/up.sh` itself never removes anything.
+      - name: Room for the cluster, on a small runner
+        run: |
+          room() { df --output=avail -BG /var/lib | tr -dc 0-9; }
+          echo "$(nproc) cpus, $(free -m | awk '/^Mem/{print $2}') MiB of memory, $(room) GiB free"
+          if [ "$(room)" -lt 46 ]; then
+            sudo du -xsh /usr/share/* /usr/local/* /usr/local/lib/* /usr/lib/* /opt/* 2>/dev/null | sort -rh | head -25
+            sudo rm -rf /usr/share/dotnet /usr/lib/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/boost /usr/share/miniconda /opt/hostedtoolcache /usr/local/julia* /opt/az /opt/google /opt/microsoft /usr/lib/google-cloud-sdk /usr/local/share/powershell /usr/local/share/chromium /usr/lib/jvm /usr/lib/firefox
+            sudo docker image prune -af >/dev/null || true
+            pool=$(( $(room) - 23 )); echo "$(room) GiB free now"
+            echo "POOL_GIB=$(( pool > 24 ? 24 : pool ))" >>"$GITHUB_ENV"
+          fi
+      - name: A cluster of one
+        run: lab/up.sh
+      - name: This computer
+        run: |
+          . ~/.turning-point/env
+          lscpu | grep -E '^(Model name|CPU\(s\)|Hypervisor)'; uname -r; free -k; df -k /var/lib; vx version || true
+      - name: Ten rounds
+        run: |
+          . ~/.turning-point/env
+          mkdir -p runs/resource-benchmarks
+          for i in {1..10}; do
+            TP_SAMPLES="runs/resource-benchmarks/run-${i}.csv" lab/two-forks.sh || break
+            sleep 10
+          done
+          [ -f runs/resource-benchmarks/run-10.csv ]
+      - name: The numbers
+        if: always()
+        run: cd runs/resource-benchmarks && for f in run-*.csv; do sed "s/^/CSV|$f|/" "$f"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: resources, path: runs/resource-benchmarks, if-no-files-found: ignore }

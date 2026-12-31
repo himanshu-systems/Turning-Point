@@ -1,0 +1,95 @@
+{
+  "lines": [
+    {
+      "run": "natural-00012e",
+      "mode": "LIVE",
+      "model": "qwen3.5-4b (requested), temperature 0.7",
+      "scripted": false,
+      "planted": null,
+      "ended": "its turns are used up",
+      "valid": true,
+      "machine": "alive",
+      "machine_broke": false,
+      "code_right": false,
+      "passed": false,
+      "status": "OPEN_CHECKED",
+      "headline": "Not separable: these counts do not say. It leans to a clue in the conversation.",
+      "handed": "KEEP",
+      "finished": true,
+      "base": "S7",
+      "keep": {
+        "passed": 1,
+        "of": 6
+      },
+      "reset": {
+        "passed": 0,
+        "of": 6
+      },
+      "over": {
+        "passed": 0,
+        "of": 6
+      },
+      "spoiled": 0,
+      "run_tokens": 2246,
+      "try_tokens": 30690
+    },
+    {
+      "run": "natural-000131",
+      "mode": "LIVE",
+      "model": "qwen3.5-4b (requested), temperature 0.7",
+      "scripted": false,
+      "planted": null,
+      "ended": "it handed its work in",
+      "valid": true,
+      "machine": "alive",
+      "machine_broke": false,
+      "code_right": false,
+      "passed": false,
+      "status": "OPEN_CHECKED",
+      "headline": "Not separable: these counts do not say. It leans to the thinking.",
+      "handed": "RESET",
+      "finished": true,
+      "base": "S2",
+      "keep": {
+        "passed": 0,
+        "of": 6
+      },
+      "reset": {
+        "passed": 1,
+        "of": 6
+      },
+      "over": {
+        "passed": 0,
+        "of": 6
+      },
+      "spoiled": 0,
+      "run_tokens": 687,
+      "try_tokens": 27636
+    }
+  ],
+  "began": 2,
+  "valid": 2,
+  "passed": 0,
+  "failed": 2,
+  "machine_broke": 0,
+  "code_right_but_machine_broke": 0,
+  "without_model": 0,
+  "with_model": 2,
+  "nothing": 0,
+  "keep": {
+    "passed": 1,
+    "of": 12
+  },
+  "reset": {
+    "passed": 1,
+    "of": 12
+  },
+  "over": {
+    "passed": 0,
+    "of": 12
+  },
+  "reset_better": 1,
+  "keep_better": 1,
+  "level": 0,
+  "sign_test": 1.0
+}

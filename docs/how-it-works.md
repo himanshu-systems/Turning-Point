@@ -72,8 +72,9 @@ comparison uses Fisher’s test and excludes separately labelled fresh retries.
 
 ## What must hold before anything is handed back
 
-The candidate is frozen as a Point first. Then each gate works in a copy of its own, so a check that uses the deliveries up
-uses up only its own.
+The candidate is frozen as a Point first. The gates then work on three fresh copies of it, so a check that uses the
+deliveries up uses up only those of its copy: the first gate reads the candidate, the second and third share a copy, the fourth and
+the fifth have one each.
 
 1. **Integrity.** Only source files changed; the tests and the helper are untouched; the running build is of this source.
 2. **Continuity.** The same queue process, every ledger row, every waiting delivery in its order.

@@ -1,6 +1,6 @@
 # Evidence
 
-The archived journals were generated on real Virtax before the latest recovery and study changes. Run `./verify.sh` from the repository root to check them. The new live study has no published results yet.
+All journals here were made on real Virtax. Run `./verify.sh` from the repository root to check them. `live-main/`, `natural/` and `natural-pilot/` are from the present code; the other two directories with runs are older.
 
 ## `live/`: planted failures, sealed ones, and the self-test
 
@@ -16,8 +16,37 @@ runner with 2 CPUs and 7 GiB of memory.
 | `challenge.json` | the three sealed rounds |
 | `tally.html`, `tally.md`, `tally.json` | all runs counted together |
 
-The runs `split-1822b1`, `quiet-…` and `files-only-…` also have the controls: the same right code with only the files, only the disk,
-and the whole Point. In `split-e531b9` the best save was taken away first. `hopeless-d53ec2` was stopped with Ctrl-C.
+The runs `split-e531b9`, `quiet-…` and `files-only-…` also have the controls: the same right code with only the files, only the disk,
+and the whole Point. In `split-1822b1` the best save was taken away first. `hopeless-d53ec2` was stopped with Ctrl-C.
+
+## `live-main/`: the same with the present code
+
+[Run 52817420279](https://github.com/himanshu-systems/Virtax/actions/runs/52817420279), of commit `c8fa18d`, on 30 December 2026, on a
+runner with 2 CPUs and 7 GiB: 33 journals, 2116 checks. The journals were taken out of that job's log. The pages and the tally were made
+from them with the present program. This is the run that the film shows.
+
+## `natural/`: the study of ten runs of a real model, 2 of 10 so far
+
+**Not finished.** The seeds 301 to 310 and all limits were fixed before the first run ([`plan.json`](natural/plan.json)). These are the two that
+finished first, 302 and 305; [`study.md`](natural/study.md) lists the others as missing until they are done. Every one is added here, rescued or not.
+
+| File | What it is |
+|---|---|
+| `plan.json`, `attempts.jsonl` | what was planned, and how each attempt ended |
+| `study.md` | the results, counted from the journals |
+| `natural-…/journal.jsonl`, `report.html` | every event of a run, and its page |
+| `natural-…/recovered/` | the repaired source and its patch, if there was a rescue |
+
+[Run 52971358779](https://github.com/himanshu-systems/Virtax/actions/runs/52971358779), of commit `cbf5fc2`, on 31 December 2026:
+`Qwen3.5-4B` (Q4_K_M), each seed on its own runner with 2 CPUs and 7.7 GiB. Both failed by themselves and both were rescued.
+[One of them, step by step](../docs/real-recovery-case-study.md).
+
+## `natural-pilot/`: three runs of a real model, nothing planted
+
+[Run 52903824178](https://github.com/himanshu-systems/Virtax/actions/runs/52903824178), of commit `756edc0`, on 31 December 2026: three runs of
+`Qwen3.5-4B` (Q4_K_M), each on its own runner with 2 CPUs and 7 GiB, with the seeds 201 to 203. All three failed and none was
+rescued. `natural-0000ca` and `natural-0000cb` were stopped at 75 minutes, so their journals end in the middle of the work. All runs that
+were started are here. [What they show](../docs/real-recovery.md#what-three-runs-showed).
 
 ## `live-4-cpus/`: the same a day earlier, on a bigger computer
 
@@ -25,12 +54,16 @@ and the whole Point. In `split-e531b9` the best save was taken away first. `hope
 runner with 4 CPUs and 15 GiB. It has ten scenarios, and its journals do not hold the finished ledger yet. Its pages were made again
 from its journals with the present program. The pictures in the README of the project are from it.
 
+## `resources/`: what a Point and two living copies take
+
+Memory and disk of the whole computer, before and after each step, in ten rounds: [the table and its limits](resources/summary.md).
+
 ## Check it
 
 The pages and the tally are made from the journals and nothing else. Make them again and compare:
 
 ```sh
-cargo run --release -p tp -- report evidence/live/split-1822b1
+cargo run --release -p tp -- report evidence/live/split-e531b9
 cargo run --release -p tp -- --runs evidence/live tally
 git status evidence        # nothing has changed
 ```

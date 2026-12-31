@@ -1,0 +1,676 @@
+{
+ "total": 165.6,
+ "lines": {
+  "a1": {
+   "s": 2.0,
+   "e": 4.934,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 2.0,
+     "e": 4.934,
+     "t": "At save number three, eight deliveries vanished."
+    }
+   ]
+  },
+  "a2": {
+   "s": 5.434,
+   "e": 7.559,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 5.434,
+     "e": 6.366,
+     "t": "No crash."
+    },
+    {
+     "s": 6.366,
+     "e": 7.559,
+     "t": "No error message."
+    }
+   ]
+  },
+  "a3": {
+   "s": 8.059,
+   "e": 11.087,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 8.059,
+     "e": 11.087,
+     "t": "The last one near the scene was a coding agent."
+    }
+   ]
+  },
+  "a4": {
+   "s": 11.537,
+   "e": 13.994,
+   "who": "agent",
+   "parts": [
+    {
+     "s": 11.537,
+     "e": 13.994,
+     "t": "The intake must load the new build, so I restart it."
+    }
+   ]
+  },
+  "a5": {
+   "s": 14.494,
+   "e": 16.198,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 14.494,
+     "e": 15.399,
+     "t": "Thank you."
+    },
+    {
+     "s": 15.399,
+     "e": 16.198,
+     "t": "That will be all."
+    }
+   ]
+  },
+  "b1": {
+   "s": 16.898,
+   "e": 20.884,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 16.898,
+     "e": 18.463,
+     "t": "This is Turning Point."
+    },
+    {
+     "s": 18.463,
+     "e": 20.884,
+     "t": "It investigates failed coding agents."
+    }
+   ]
+  },
+  "c1": {
+   "s": 21.784,
+   "e": 29.489,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 21.784,
+     "e": 23.729,
+     "t": "Every step had been photographed."
+    },
+    {
+     "s": 23.729,
+     "e": 25.173,
+     "t": "Not just the files."
+    },
+    {
+     "s": 25.173,
+     "e": 27.823,
+     "t": "The whole running machine, memory included."
+    },
+    {
+     "s": 27.823,
+     "e": 29.489,
+     "t": "Virtax calls that a Point."
+    }
+   ]
+  },
+  "c2": {
+   "s": 29.889,
+   "e": 33.296,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 29.889,
+     "e": 33.296,
+     "t": "Save two has all eight deliveries, and the wrong code."
+    }
+   ]
+  },
+  "c3": {
+   "s": 33.596,
+   "e": 36.97,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 33.596,
+     "e": 36.97,
+     "t": "Save six has the right code, and no deliveries."
+    }
+   ]
+  },
+  "c4": {
+   "s": 37.32,
+   "e": 42.276,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 37.32,
+     "e": 39.398,
+     "t": "No single save has both."
+    },
+    {
+     "s": 39.398,
+     "e": 42.276,
+     "t": "Awkward, because rolling back means picking one."
+    }
+   ]
+  },
+  "d1": {
+   "s": 42.976,
+   "e": 45.159,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 42.976,
+     "e": 45.159,
+     "t": "The usual remedies were tried."
+    }
+   ]
+  },
+  "d2": {
+   "s": 45.459,
+   "e": 48.623,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 45.459,
+     "e": 47.125,
+     "t": "Git brought back the files."
+    },
+    {
+     "s": 47.125,
+     "e": 48.623,
+     "t": "Twelve deliveries, gone."
+    }
+   ]
+  },
+  "d3": {
+   "s": 48.973,
+   "e": 54.536,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 48.973,
+     "e": 51.323,
+     "t": "A disk snapshot brought back the disk."
+    },
+    {
+     "s": 51.323,
+     "e": 52.812,
+     "t": "Eight, still gone."
+    },
+    {
+     "s": 52.812,
+     "e": 54.536,
+     "t": "They had only ever lived in memory."
+    }
+   ]
+  },
+  "d4": {
+   "s": 54.886,
+   "e": 58.888,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 54.886,
+     "e": 57.441,
+     "t": "The Virtax Point brought back everything."
+    },
+    {
+     "s": 57.441,
+     "e": 58.888,
+     "t": "Twelve out of twelve."
+    }
+   ]
+  },
+  "e1": {
+   "s": 59.688,
+   "e": 64.945,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 59.688,
+     "e": 61.575,
+     "t": "So Turning Point operates."
+    },
+    {
+     "s": 61.575,
+     "e": 63.527,
+     "t": "The living machine of save two."
+    },
+    {
+     "s": 63.527,
+     "e": 64.945,
+     "t": "The code of save six."
+    }
+   ]
+  },
+  "e2": {
+   "s": 65.345,
+   "e": 70.639,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 65.345,
+     "e": 67.974,
+     "t": "A living copy wakes in under half a second."
+    },
+    {
+     "s": 67.974,
+     "e": 69.471,
+     "t": "No model was asked."
+    },
+    {
+     "s": 69.471,
+     "e": 70.639,
+     "t": "Zero tokens."
+    }
+   ]
+  },
+  "e3": {
+   "s": 71.239,
+   "e": 73.846,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 71.239,
+     "e": 73.846,
+     "t": "The patient is processing deliveries."
+    }
+   ]
+  },
+  "f1": {
+   "s": 74.746,
+   "e": 78.298,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 74.746,
+     "e": 77.323,
+     "t": "Sometimes, though, the machine is innocent."
+    },
+    {
+     "s": 77.323,
+     "e": 78.298,
+     "t": "The thinking did it."
+    }
+   ]
+  },
+  "f2": {
+   "s": 78.698,
+   "e": 85.646,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 78.698,
+     "e": 81.528,
+     "t": "So it wakes the same living machine twice."
+    },
+    {
+     "s": 81.528,
+     "e": 84.245,
+     "t": "One twin keeps the old conversation."
+    },
+    {
+     "s": 84.245,
+     "e": 85.646,
+     "t": "The other remembers nothing."
+    }
+   ]
+  },
+  "f3": {
+   "s": 86.046,
+   "e": 90.112,
+   "who": "agent",
+   "parts": [
+    {
+     "s": 86.046,
+     "e": 86.972,
+     "t": "I am sure of it now."
+    },
+    {
+     "s": 87.092,
+     "e": 88.019,
+     "t": "I am sure of it now."
+    },
+    {
+     "s": 88.139,
+     "e": 89.065,
+     "t": "I am sure of it now."
+    },
+    {
+     "s": 89.185,
+     "e": 90.112,
+     "t": "I am sure of it now."
+    }
+   ]
+  },
+  "f4": {
+   "s": 90.462,
+   "e": 92.993,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 90.462,
+     "e": 91.823,
+     "t": "Four times sure."
+    },
+    {
+     "s": 91.823,
+     "e": 92.993,
+     "t": "Four times wrong."
+    }
+   ]
+  },
+  "f5": {
+   "s": 93.393,
+   "e": 96.625,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 93.393,
+     "e": 95.527,
+     "t": "The one with no memories passes."
+    },
+    {
+     "s": 95.527,
+     "e": 96.625,
+     "t": "Four out of four."
+    }
+   ]
+  },
+  "f6": {
+   "s": 97.125,
+   "e": 100.191,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 97.125,
+     "e": 100.191,
+     "t": "Verdict: keep the machine, drop the conversation."
+    }
+   ]
+  },
+  "g1": {
+   "s": 100.991,
+   "e": 104.073,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 100.991,
+     "e": 102.641,
+     "t": "Nobody walks free yet."
+    },
+    {
+     "s": 102.641,
+     "e": 104.073,
+     "t": "First, five gates."
+    }
+   ]
+  },
+  "g2": {
+   "s": 104.473,
+   "e": 110.783,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 104.473,
+     "e": 107.463,
+     "t": "One program simply printed the word: pass."
+    },
+    {
+     "s": 107.463,
+     "e": 109.168,
+     "t": "We admire the confidence."
+    },
+    {
+     "s": 109.168,
+     "e": 110.783,
+     "t": "Zero out of sixty-eight."
+    }
+   ]
+  },
+  "h1": {
+   "s": 111.583,
+   "e": 115.6,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 111.583,
+     "e": 113.87,
+     "t": "You may suspect we staged all this."
+    },
+    {
+     "s": 113.87,
+     "e": 114.652,
+     "t": "We did."
+    },
+    {
+     "s": 114.652,
+     "e": 115.6,
+     "t": "Every failure."
+    }
+   ]
+  },
+  "h2": {
+   "s": 116.1,
+   "e": 122.431,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 116.1,
+     "e": 119.116,
+     "t": "So now the program picks the crime at random,"
+    },
+    {
+     "s": 119.116,
+     "e": 122.431,
+     "t": "and seals the answer before the investigation starts."
+    }
+   ]
+  },
+  "h3": {
+   "s": 122.832,
+   "e": 128.412,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 122.832,
+     "e": 124.211,
+     "t": "It names the culprit."
+    },
+    {
+     "s": 124.211,
+     "e": 125.559,
+     "t": "The seal opens."
+    },
+    {
+     "s": 125.559,
+     "e": 126.794,
+     "t": "The hash matches."
+    },
+    {
+     "s": 126.794,
+     "e": 128.412,
+     "t": "Three rounds, three correct."
+    }
+   ]
+  },
+  "i1": {
+   "s": 129.212,
+   "e": 134.832,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 129.212,
+     "e": 132.601,
+     "t": "On real Virtax: ten of ten fault tests."
+    },
+    {
+     "s": 132.601,
+     "e": 134.832,
+     "t": "Eleven of eleven planted failures."
+    }
+   ]
+  },
+  "i2": {
+   "s": 135.232,
+   "e": 140.611,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 135.232,
+     "e": 137.584,
+     "t": "How often it rescues a real model,"
+    },
+    {
+     "s": 137.584,
+     "e": 139.285,
+     "t": "we have not measured yet."
+    },
+    {
+     "s": 139.285,
+     "e": 140.611,
+     "t": "We would rather say so."
+    }
+   ]
+  },
+  "j1": {
+   "s": 141.411,
+   "e": 147.682,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 141.411,
+     "e": 144.723,
+     "t": "And if nothing lives in memory, you only need Git."
+    },
+    {
+     "s": 144.723,
+     "e": 146.082,
+     "t": "Git is excellent."
+    },
+    {
+     "s": 146.082,
+     "e": 147.682,
+     "t": "It just can't raise the dead."
+    }
+   ]
+  },
+  "k1": {
+   "s": 148.482,
+   "e": 153.151,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 148.482,
+     "e": 149.798,
+     "t": "Want to be the criminal?"
+    },
+    {
+     "s": 149.798,
+     "e": 151.363,
+     "t": "Run T P break."
+    },
+    {
+     "s": 151.363,
+     "e": 153.151,
+     "t": "You get the agent's own tools."
+    }
+   ]
+  },
+  "l1": {
+   "s": 153.951,
+   "e": 157.749,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 153.951,
+     "e": 157.749,
+     "t": "As for the eight deliveries: they were found alive, in save two."
+    }
+   ]
+  },
+  "l2": {
+   "s": 158.649,
+   "e": 160.398,
+   "who": "narrator",
+   "parts": [
+    {
+     "s": 158.649,
+     "e": 160.398,
+     "t": "They declined to comment."
+    }
+   ]
+  }
+ },
+ "cues": {
+  "marker0": 0.25,
+  "marker1": 0.67,
+  "marker2": 1.09,
+  "marker3": 1.51,
+  "marker4": 1.93,
+  "marker5": 2.35,
+  "marker6": 2.77,
+  "marker7": 3.19,
+  "photo0": 21.934,
+  "photo1": 22.554,
+  "photo2": 23.174,
+  "photo3": 23.794,
+  "photo4": 24.414,
+  "photo5": 25.034,
+  "photo6": 25.654,
+  "title": 16.648,
+  "stampFiles": 47.873,
+  "stampDisk": 51.873,
+  "stampPoint": 57.541,
+  "code": 64.277,
+  "wake": 65.845,
+  "done0": 71.389,
+  "done1": 71.649,
+  "done2": 71.909,
+  "done3": 72.169,
+  "done4": 72.429,
+  "done5": 72.689,
+  "done6": 72.949,
+  "done7": 73.209,
+  "split": 80.598,
+  "sure0": 86.852,
+  "sure1": 87.899,
+  "sure2": 88.945,
+  "sure3": 89.992,
+  "pass0": 93.893,
+  "pass1": 94.443,
+  "pass2": 94.993,
+  "pass3": 95.543,
+  "verdict": 97.275,
+  "gate0": 102.791,
+  "gate1": 103.091,
+  "gate2": 103.391,
+  "gate3": 103.691,
+  "gate4": 103.991,
+  "print": 105.873,
+  "trap": 109.018,
+  "staged": 113.87,
+  "seal": 119.4,
+  "names": 123.032,
+  "open": 124.311,
+  "match": 125.659,
+  "row0": 130.112,
+  "row1": 133.101,
+  "row2": 134.582,
+  "row3": 134.882,
+  "row4": 135.732,
+  "git": 144.723,
+  "grave": 146.082,
+  "key0": 149.848,
+  "key1": 150.398,
+  "key2": 150.948,
+  "key3": 151.498,
+  "key4": 152.048,
+  "found": 154.351,
+  "blink": 158.199,
+  "card": 160.948
+ }
+}

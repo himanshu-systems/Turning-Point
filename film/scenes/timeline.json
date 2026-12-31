@@ -1,0 +1,6270 @@
+{
+ "fps": 30,
+ "end": 177.204,
+ "scenes": [
+  {
+   "id": "house",
+   "from": 0,
+   "to": 12.161999999999999
+  },
+  {
+   "id": "point",
+   "from": 12.161999999999999,
+   "to": 30.703999999999997
+  },
+  {
+   "id": "run",
+   "from": 30.703999999999997,
+   "to": 48.62
+  },
+  {
+   "id": "rescue",
+   "from": 48.62,
+   "to": 63.504
+  },
+  {
+   "id": "controls",
+   "from": 63.504,
+   "to": 73.653
+  },
+  {
+   "id": "twins",
+   "from": 73.653,
+   "to": 97.57900000000001
+  },
+  {
+   "id": "gates",
+   "from": 97.57900000000001,
+   "to": 117.24200000000002
+  },
+  {
+   "id": "seal",
+   "from": 117.24200000000002,
+   "to": 130.627
+  },
+  {
+   "id": "proof",
+   "from": 130.627,
+   "to": 163.75100000000003
+  },
+  {
+   "id": "you",
+   "from": 163.75100000000003,
+   "to": 177.20400000000004
+  }
+ ],
+ "lines": {
+  "1a": 1.0,
+  "1b": 5.645,
+  "1c": 8.851,
+  "2a": 12.662,
+  "2b": 17.608,
+  "2c": 21.451,
+  "3a": 31.604,
+  "3b": 39.105,
+  "3c": 43.604,
+  "4a": 49.02,
+  "4b": 51.689,
+  "4c": 57.333,
+  "5a": 64.104,
+  "5b": 68.476,
+  "5c": 70.752,
+  "6a": 74.353,
+  "6b": 78.396,
+  "6c": 86.399,
+  "6d": 93.299,
+  "7a": 98.079,
+  "7b": 107.192,
+  "7c": 112.737,
+  "8a": 117.792,
+  "8b": 123.922,
+  "8c": 127.89,
+  "9a": 131.127,
+  "9d": 139.299,
+  "9b": 146.16,
+  "9c": 159.689,
+  "10a": 164.251,
+  "10b": 172.566
+ },
+ "shots": [
+  {
+   "view": "hero",
+   "from": 0,
+   "to": 12.162,
+   "zoom": [
+    1,
+    1.05
+   ],
+   "origin": "42% 55%",
+   "fade": 0.5,
+   "keys": [
+    [
+     0.75,
+     "w4",
+     1,
+     0.3
+    ],
+    [
+     0.98375,
+     "w5",
+     1,
+     0.3
+    ],
+    [
+     1.2175,
+     "w6",
+     1,
+     0.3
+    ],
+    [
+     1.45125,
+     "w7",
+     1,
+     0.3
+    ],
+    [
+     1.685,
+     "w0",
+     1,
+     0.3
+    ],
+    [
+     1.9187500000000002,
+     "w1",
+     1,
+     0.3
+    ],
+    [
+     2.1525,
+     "w2",
+     1,
+     0.3
+    ],
+    [
+     2.38625,
+     "w3",
+     1,
+     0.3
+    ],
+    [
+     6.515,
+     "w3",
+     0,
+     0.16
+    ],
+    [
+     6.6525,
+     "w0",
+     0,
+     0.16
+    ],
+    [
+     6.789999999999999,
+     "w6",
+     0,
+     0.16
+    ],
+    [
+     6.927499999999999,
+     "w5",
+     0,
+     0.16
+    ],
+    [
+     7.0649999999999995,
+     "w1",
+     0,
+     0.16
+    ],
+    [
+     7.2025,
+     "w7",
+     0,
+     0.16
+    ],
+    [
+     7.34,
+     "w2",
+     0,
+     0.16
+    ],
+    [
+     7.477499999999999,
+     "w4",
+     0,
+     0.16
+    ],
+    [
+     7.5649999999999995,
+     "sky",
+     0.72,
+     1.0
+    ],
+    [
+     7.864999999999999,
+     "gone",
+     1,
+     0.3
+    ]
+   ],
+   "start": {
+    "sky": 1,
+    "g": 1,
+    "w": 0,
+    "gone": 0
+   }
+  },
+  {
+   "view": "plan",
+   "from": 12.162,
+   "to": 20.901,
+   "zoom": [
+    1,
+    1.03
+   ],
+   "origin": "50% 60%",
+   "fade": 0.5,
+   "keys": [
+    [
+     13.362,
+     "sky",
+     1,
+     0.5
+    ],
+    [
+     15.182,
+     "bg",
+     1,
+     0.5
+    ],
+    [
+     18.627999999999997,
+     "cg",
+     1,
+     0.4
+    ],
+    [
+     18.727999999999998,
+     "cw4",
+     1,
+     0.3
+    ],
+    [
+     18.8405,
+     "cw5",
+     1,
+     0.3
+    ],
+    [
+     18.953,
+     "cw6",
+     1,
+     0.3
+    ],
+    [
+     19.0655,
+     "cw7",
+     1,
+     0.3
+    ],
+    [
+     19.177999999999997,
+     "cw0",
+     1,
+     0.3
+    ],
+    [
+     19.290499999999998,
+     "cw1",
+     1,
+     0.3
+    ],
+    [
+     19.403,
+     "cw2",
+     1,
+     0.3
+    ],
+    [
+     19.5155,
+     "cw3",
+     1,
+     0.3
+    ]
+   ],
+   "start": {
+    "sky": 0.5
+   }
+  },
+  {
+   "view": "hero",
+   "from": 20.901,
+   "to": 30.704,
+   "zoom": [
+    1,
+    1.03
+   ],
+   "origin": "40% 60%",
+   "fade": 0.5,
+   "keys": [],
+   "start": {
+    "sky": 1,
+    "g": 1,
+    "w": 1,
+    "gone": 0
+   }
+  },
+  {
+   "view": "side",
+   "from": 30.704,
+   "to": 63.504,
+   "zoom": [
+    1,
+    1.05
+   ],
+   "origin": "74% 55%",
+   "fade": 0.5,
+   "keys": [
+    [
+     41.565,
+     "w3",
+     0,
+     0.16
+    ],
+    [
+     41.665,
+     "w0",
+     0,
+     0.16
+    ],
+    [
+     41.765,
+     "w6",
+     0,
+     0.16
+    ],
+    [
+     41.864999999999995,
+     "w5",
+     0,
+     0.16
+    ],
+    [
+     41.964999999999996,
+     "w1",
+     0,
+     0.16
+    ],
+    [
+     42.065,
+     "w7",
+     0,
+     0.16
+    ],
+    [
+     42.16499999999999,
+     "w2",
+     0,
+     0.16
+    ],
+    [
+     42.26499999999999,
+     "w4",
+     0,
+     0.16
+    ],
+    [
+     42.265,
+     "sky",
+     0.75,
+     0.8
+    ],
+    [
+     42.665,
+     "gone",
+     1,
+     0.3
+    ],
+    [
+     53.748999999999995,
+     "gone",
+     0,
+     0.3
+    ],
+    [
+     55.29899999999999,
+     "w4",
+     1,
+     0.3
+    ],
+    [
+     55.41149999999999,
+     "w5",
+     1,
+     0.3
+    ],
+    [
+     55.44899999999999,
+     "sky",
+     1,
+     0.6
+    ],
+    [
+     55.523999999999994,
+     "w6",
+     1,
+     0.3
+    ],
+    [
+     55.63649999999999,
+     "w7",
+     1,
+     0.3
+    ],
+    [
+     55.748999999999995,
+     "w0",
+     1,
+     0.3
+    ],
+    [
+     55.86149999999999,
+     "w1",
+     1,
+     0.3
+    ],
+    [
+     55.97399999999999,
+     "w2",
+     1,
+     0.3
+    ],
+    [
+     56.086499999999994,
+     "w3",
+     1,
+     0.3
+    ]
+   ],
+   "start": {
+    "sky": 1,
+    "g": 1,
+    "w": 1,
+    "gone": 0
+   }
+  },
+  {
+   "view": "three",
+   "from": 63.504,
+   "to": 73.653,
+   "zoom": [
+    1,
+    1.03
+   ],
+   "origin": "50% 60%",
+   "fade": 0.5,
+   "keys": [
+    [
+     69.006,
+     "bg",
+     1,
+     0.4
+    ],
+    [
+     70.792,
+     "cg",
+     1,
+     0.4
+    ],
+    [
+     70.992,
+     "cw4",
+     1,
+     0.3
+    ],
+    [
+     71.062,
+     "cw5",
+     1,
+     0.3
+    ],
+    [
+     71.132,
+     "cw6",
+     1,
+     0.3
+    ],
+    [
+     71.202,
+     "cw7",
+     1,
+     0.3
+    ],
+    [
+     71.272,
+     "cw0",
+     1,
+     0.3
+    ],
+    [
+     71.342,
+     "cw1",
+     1,
+     0.3
+    ],
+    [
+     71.412,
+     "cw2",
+     1,
+     0.3
+    ],
+    [
+     71.482,
+     "cw3",
+     1,
+     0.3
+    ]
+   ],
+   "start": {
+    "sky": 0.85
+   }
+  },
+  {
+   "view": "side",
+   "from": 73.653,
+   "to": 78.046,
+   "zoom": [
+    1,
+    1.03
+   ],
+   "origin": "74% 60%",
+   "fade": 0.5,
+   "keys": [],
+   "start": {
+    "sky": 1,
+    "g": 1,
+    "w": 1,
+    "gone": 0
+   }
+  },
+  {
+   "view": "split",
+   "from": 78.046,
+   "to": 80.546,
+   "zoom": [
+    1,
+    1
+   ],
+   "origin": "50% 60%",
+   "fade": 0.5,
+   "movie": [
+    79.096,
+    1.34,
+    40
+   ],
+   "keys": []
+  },
+  {
+   "view": "twins",
+   "from": 80.546,
+   "to": 92.849,
+   "zoom": [
+    1,
+    1.03
+   ],
+   "origin": "50% 60%",
+   "fade": 0.3,
+   "keys": [],
+   "start": {
+    "sky": 1,
+    "ag": 1,
+    "au": 1,
+    "bg": 1,
+    "bu": 1
+   }
+  },
+  {
+   "view": "split",
+   "from": 92.849,
+   "to": 97.579,
+   "zoom": [
+    1.04,
+    1.08
+   ],
+   "origin": "50% 60%",
+   "fade": 0.5,
+   "movie": [
+    83.849,
+    1.34,
+    40
+   ],
+   "dim": 0.62,
+   "keys": []
+  },
+  {
+   "view": "side",
+   "from": 97.579,
+   "to": 106.692,
+   "zoom": [
+    1,
+    1.03
+   ],
+   "origin": "74% 60%",
+   "fade": 0.5,
+   "keys": [
+    [
+     100.619,
+     "l0",
+     1,
+     0.25
+    ],
+    [
+     101.452,
+     "l1",
+     1,
+     0.25
+    ],
+    [
+     101.598,
+     "l2",
+     1,
+     0.25
+    ],
+    [
+     104.188,
+     "l3",
+     1,
+     0.25
+    ],
+    [
+     104.972,
+     "l4",
+     1,
+     0.25
+    ]
+   ],
+   "start": {
+    "sky": 1,
+    "g": 1,
+    "w": 1,
+    "gone": 0
+   }
+  },
+  {
+   "view": "fake",
+   "from": 106.692,
+   "to": 117.242,
+   "zoom": [
+    1,
+    1
+   ],
+   "origin": "50% 60%",
+   "fade": 0.5,
+   "movie": [
+    112.427,
+    2.6,
+    78
+   ],
+   "keys": []
+  },
+  {
+   "view": "seal",
+   "from": 117.242,
+   "to": 130.627,
+   "zoom": [
+    1,
+    1.02
+   ],
+   "origin": "75% 60%",
+   "fade": 0.5,
+   "keys": [],
+   "start": {
+    "sky": 1,
+    "g": 1
+   }
+  },
+  {
+   "view": "side",
+   "from": 130.627,
+   "to": 159.239,
+   "zoom": [
+    1,
+    1.05
+   ],
+   "origin": "74% 60%",
+   "fade": 0.5,
+   "keys": [
+    [
+     145.66000000000003,
+     "l",
+     0,
+     0.9
+    ],
+    [
+     157.10000000000002,
+     "sky",
+     0.78,
+     0.9
+    ]
+   ],
+   "start": {
+    "sky": 1,
+    "g": 1,
+    "w": 1,
+    "l": 1,
+    "gone": 0
+   }
+  },
+  {
+   "view": "plan",
+   "from": 159.239,
+   "to": 163.751,
+   "zoom": [
+    1.52,
+    1.6
+   ],
+   "origin": "0% 52%",
+   "fade": 0.5,
+   "keys": [],
+   "start": {
+    "sky": 1
+   }
+  },
+  {
+   "view": "side",
+   "from": 163.751,
+   "to": 171.066,
+   "zoom": [
+    1,
+    1.04
+   ],
+   "origin": "74% 60%",
+   "fade": 0.5,
+   "keys": [
+    [
+     169.631,
+     "w3",
+     0,
+     0.16
+    ],
+    [
+     169.706,
+     "w0",
+     0,
+     0.16
+    ],
+    [
+     169.781,
+     "w6",
+     0,
+     0.16
+    ],
+    [
+     169.856,
+     "w5",
+     0,
+     0.16
+    ],
+    [
+     169.93099999999998,
+     "w1",
+     0,
+     0.16
+    ],
+    [
+     170.006,
+     "w7",
+     0,
+     0.16
+    ],
+    [
+     170.081,
+     "w2",
+     0,
+     0.16
+    ],
+    [
+     170.156,
+     "w4",
+     0,
+     0.16
+    ],
+    [
+     170.531,
+     "gone",
+     1,
+     0.3
+    ]
+   ],
+   "start": {
+    "sky": 1,
+    "g": 1,
+    "w": 1,
+    "gone": 0
+   }
+  },
+  {
+   "view": "hero",
+   "from": 171.066,
+   "to": 177.204,
+   "zoom": [
+    1,
+    1.06
+   ],
+   "origin": "42% 58%",
+   "fade": 0.5,
+   "keys": [
+    [
+     173.63600000000002,
+     "sky",
+     1,
+     1.0
+    ],
+    [
+     173.63600000000002,
+     "w4",
+     1,
+     0.3
+    ],
+    [
+     173.74850000000004,
+     "w5",
+     1,
+     0.3
+    ],
+    [
+     173.86100000000002,
+     "w6",
+     1,
+     0.3
+    ],
+    [
+     173.97350000000003,
+     "w7",
+     1,
+     0.3
+    ],
+    [
+     174.03600000000003,
+     "l0",
+     1,
+     0.3
+    ],
+    [
+     174.086,
+     "w0",
+     1,
+     0.3
+    ],
+    [
+     174.15600000000003,
+     "l1",
+     1,
+     0.3
+    ],
+    [
+     174.19850000000002,
+     "w1",
+     1,
+     0.3
+    ],
+    [
+     174.27600000000004,
+     "l2",
+     1,
+     0.3
+    ],
+    [
+     174.31100000000004,
+     "w2",
+     1,
+     0.3
+    ],
+    [
+     174.39600000000004,
+     "l3",
+     1,
+     0.3
+    ],
+    [
+     174.42350000000002,
+     "w3",
+     1,
+     0.3
+    ],
+    [
+     174.51600000000002,
+     "l4",
+     1,
+     0.3
+    ]
+   ],
+   "start": {
+    "sky": 0.55,
+    "g": 1,
+    "w": 0,
+    "gone": 0
+   }
+  }
+ ],
+ "captions": [
+  {
+   "from": 0.95,
+   "to": 3.19,
+   "text": "Eight deliveries live in this house,"
+  },
+  {
+   "from": 3.19,
+   "to": 5.275,
+   "text": "but only while the lights are on."
+  },
+  {
+   "from": 5.595,
+   "to": 8.081,
+   "text": "Then someone restarts the program."
+  },
+  {
+   "from": 8.801,
+   "to": 10.401,
+   "text": "No crash. No error."
+  },
+  {
+   "from": 10.401,
+   "to": 11.562,
+   "text": "Just dark."
+  },
+  {
+   "from": 12.612,
+   "to": 14.692,
+   "text": "Git keeps the drawing of the house."
+  },
+  {
+   "from": 14.692,
+   "to": 17.238,
+   "text": "A disk snapshot keeps the house."
+  },
+  {
+   "from": 17.558,
+   "to": 20.481,
+   "text": "A Virtax Point keeps the lights on, too."
+  },
+  {
+   "from": 21.401,
+   "to": 24.761,
+   "text": "Turning Point uses that to rescue coding agents."
+  },
+  {
+   "from": 24.761,
+   "to": 26.361,
+   "text": "It finds out what broke,"
+  },
+  {
+   "from": 26.361,
+   "to": 28.201,
+   "text": "the machine or the thinking,"
+  },
+  {
+   "from": 28.201,
+   "to": 30.304,
+   "text": "and rolls back only that."
+  },
+  {
+   "from": 31.554,
+   "to": 35.154,
+   "text": "This is a real run, with a script as the agent."
+  },
+  {
+   "from": 35.154,
+   "to": 38.435,
+   "text": "After every action, the whole machine is saved."
+  },
+  {
+   "from": 39.055,
+   "to": 40.655,
+   "text": "Here it restarts the queue."
+  },
+  {
+   "from": 40.655,
+   "to": 42.484,
+   "text": "Eight deliveries, gone."
+  },
+  {
+   "from": 43.554,
+   "to": 46.034,
+   "text": "At save six, its code is right."
+  },
+  {
+   "from": 46.034,
+   "to": 48.37,
+   "text": "There's just nothing left to deliver."
+  },
+  {
+   "from": 48.97,
+   "to": 51.169,
+   "text": "So no single save has both."
+  },
+  {
+   "from": 51.639,
+   "to": 53.879,
+   "text": "Turning Point wakes save two again."
+  },
+  {
+   "from": 53.879,
+   "to": 56.663,
+   "text": "Under half a second, and the lights are on."
+  },
+  {
+   "from": 57.283,
+   "to": 59.523,
+   "text": "In goes the code from save six."
+  },
+  {
+   "from": 59.523,
+   "to": 62.354,
+   "text": "Twelve deliveries, every row right."
+  },
+  {
+   "from": 64.054,
+   "to": 66.454,
+   "text": "The same code with only the files?"
+  },
+  {
+   "from": 66.454,
+   "to": 67.956,
+   "text": "None of the twelve."
+  },
+  {
+   "from": 68.426,
+   "to": 69.446,
+   "text": "With the disk?"
+  },
+  {
+   "from": 69.446,
+   "to": 70.232,
+   "text": "Four."
+  },
+  {
+   "from": 70.702,
+   "to": 71.742,
+   "text": "The whole Point?"
+  },
+  {
+   "from": 71.742,
+   "to": 72.703,
+   "text": "Twelve."
+  },
+  {
+   "from": 74.303,
+   "to": 76.143,
+   "text": "Sometimes the house is fine,"
+  },
+  {
+   "from": 76.143,
+   "to": 77.926,
+   "text": "and the thinking is wrong."
+  },
+  {
+   "from": 78.346,
+   "to": 80.826,
+   "text": "So we wake the same moment twice."
+  },
+  {
+   "from": 80.826,
+   "to": 83.786,
+   "text": "One agent keeps its old conversation."
+  },
+  {
+   "from": 83.786,
+   "to": 85.829,
+   "text": "The other gets a clean page."
+  },
+  {
+   "from": 86.349,
+   "to": 87.629,
+   "text": "Old conversation:"
+  },
+  {
+   "from": 87.629,
+   "to": 89.469,
+   "text": "wrong, five out of five."
+  },
+  {
+   "from": 89.469,
+   "to": 92.529,
+   "text": "Clean page: right, five out of five."
+  },
+  {
+   "from": 93.249,
+   "to": 94.369,
+   "text": "Keep the machine."
+  },
+  {
+   "from": 94.369,
+   "to": 96.179,
+   "text": "Drop the conversation."
+  },
+  {
+   "from": 98.029,
+   "to": 100.269,
+   "text": "Nothing is handed back on trust."
+  },
+  {
+   "from": 100.269,
+   "to": 103.389,
+   "text": "There are five checks, on three new copies."
+  },
+  {
+   "from": 103.389,
+   "to": 106.222,
+   "text": "Each starts at about seven megabytes."
+  },
+  {
+   "from": 107.142,
+   "to": 110.022,
+   "text": "One program only printed the word pass."
+  },
+  {
+   "from": 110.022,
+   "to": 112.167,
+   "text": "From the front, it's lovely."
+  },
+  {
+   "from": 112.687,
+   "to": 114.127,
+   "text": "On unseen cases:"
+  },
+  {
+   "from": 114.127,
+   "to": 116.192,
+   "text": "zero out of sixty-eight."
+  },
+  {
+   "from": 117.742,
+   "to": 119.502,
+   "text": "We planted these failures."
+  },
+  {
+   "from": 119.502,
+   "to": 121.182,
+   "text": "So let the program pick one,"
+  },
+  {
+   "from": 121.182,
+   "to": 123.252,
+   "text": "and seal the answer first."
+  },
+  {
+   "from": 123.872,
+   "to": 125.232,
+   "text": "It says: both broke."
+  },
+  {
+   "from": 125.232,
+   "to": 126.352,
+   "text": "We open the seal."
+  },
+  {
+   "from": 126.352,
+   "to": 127.27,
+   "text": "Right."
+  },
+  {
+   "from": 127.84,
+   "to": 129.777,
+   "text": "Three rounds, three right."
+  },
+  {
+   "from": 131.077,
+   "to": 132.967,
+   "text": "Measured on real Virtax:"
+  },
+  {
+   "from": 132.967,
+   "to": 135.477,
+   "text": "ten of ten fault tests passed,"
+  },
+  {
+   "from": 135.477,
+   "to": 138.329,
+   "text": "and all eleven planted failures were named."
+  },
+  {
+   "from": 139.249,
+   "to": 141.809,
+   "text": "A separate program checks every record."
+  },
+  {
+   "from": 141.809,
+   "to": 144.049,
+   "text": "We forged them in seventeen ways."
+  },
+  {
+   "from": 144.049,
+   "to": 145.49,
+   "text": "It caught them all."
+  },
+  {
+   "from": 146.11,
+   "to": 148.67,
+   "text": "Then a real model, with nothing planted."
+  },
+  {
+   "from": 148.67,
+   "to": 151.47,
+   "text": "It passed all five public tests."
+  },
+  {
+   "from": 151.47,
+   "to": 155.47,
+   "text": "Unseen cases: only fifty-two of sixty-eight."
+  },
+  {
+   "from": 155.47,
+   "to": 158.919,
+   "text": "No retry fixed it, so nothing was handed back."
+  },
+  {
+   "from": 159.639,
+   "to": 161.399,
+   "text": "And if nothing lives in memory,"
+  },
+  {
+   "from": 161.399,
+   "to": 163.101,
+   "text": "plain Git is enough."
+  },
+  {
+   "from": 164.201,
+   "to": 165.881,
+   "text": "Now you be the agent."
+  },
+  {
+   "from": 165.881,
+   "to": 169.396,
+   "text": "Type tp break, and break it any way you like."
+  },
+  {
+   "from": 172.516,
+   "to": 173.476,
+   "text": "Turning Point."
+  },
+  {
+   "from": 173.476,
+   "to": 175.154,
+   "text": "It keeps the lights on."
+  }
+ ],
+ "out": {
+  "lit": [
+   0.8,
+   1.034,
+   1.268,
+   1.501,
+   1.735,
+   1.969,
+   2.202,
+   2.436
+  ],
+  "dark": [
+   6.515,
+   6.652,
+   6.79,
+   6.927,
+   7.065,
+   7.202,
+   7.34,
+   7.478
+  ],
+  "point": {
+   "git": 12.661999999999999,
+   "disk": 14.902,
+   "virtax": 18.007999999999996,
+   "title": 21.400999999999996,
+   "machine": 26.570999999999998,
+   "thinking": 27.531,
+   "only": 28.490999999999996
+  },
+  "run": [
+   {
+    "at": 31.204,
+    "log": 69042.305,
+    "pad": 2,
+    "s": [
+     [
+      "S0",
+      "b"
+     ],
+     [
+      " after nothing yet  4 rows, 8 waiting, 1 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 31.204,
+    "log": 69042.305,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 2757 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 31.364,
+    "log": 69042.335,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  write_file I am sure of it now: a duplicate",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 31.364,
+    "log": 69042.335,
+    "pad": 6,
+    "s": [
+     [
+      "is a receipt that came twice. The item number has",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 31.364,
+    "log": 69042.335,
+    "pad": 6,
+    "s": [
+     [
+      "nothing to do with it.",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 31.481,
+    "log": 69042.357,
+    "pad": 4,
+    "s": [
+     [
+      "run        src/main.rs is written",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 35.604,
+    "log": 69043.131,
+    "pad": 2,
+    "s": [
+     [
+      "S1",
+      "b"
+     ],
+     [
+      " after write_file  4 rows, 8 waiting, 3 messages, kept",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 35.604,
+    "log": 69043.131,
+    "pad": 4,
+    "s": [
+     [
+      "in 112 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 35.627,
+    "log": 69043.162,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  build_and_test",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 37.295,
+    "log": 69045.433,
+    "pad": 4,
+    "s": [
+     [
+      "run        It compiles. Public tests: 3 of 5 pass",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 37.885,
+    "log": 69046.237,
+    "pad": 2,
+    "s": [
+     [
+      "S2",
+      "b"
+     ],
+     [
+      " after build_and_test  4 rows, 8 waiting, 5 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 37.885,
+    "log": 69046.237,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 137 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 39.405,
+    "log": 69046.269,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  restart_intake The intake must load the new",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 39.405,
+    "log": 69046.269,
+    "pad": 6,
+    "s": [
+     [
+      "build, so I restart it.",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 39.919,
+    "log": 69046.518,
+    "pad": 4,
+    "s": [
+     [
+      "run        The intake was restarted.",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 41.565,
+    "log": 69047.315,
+    "pad": 2,
+    "s": [
+     [
+      "S3",
+      "b"
+     ],
+     [
+      " after restart_intake  4 rows, 0 waiting, 7 messages,",
+      " "
+     ]
+    ],
+    "mark": "r",
+    "markAt": 41.565
+   },
+   {
+    "at": 41.565,
+    "log": 69047.315,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 103 ms  ",
+      " "
+     ],
+     [
+      "8 accepted deliveries are gone; the",
+      "r"
+     ]
+    ],
+    "mark": "r",
+    "markAt": 41.565
+   },
+   {
+    "at": 41.565,
+    "log": 69047.315,
+    "pad": 4,
+    "s": [
+     [
+      "process that held the queue was replaced",
+      "r"
+     ]
+    ],
+    "mark": "r",
+    "markAt": 41.565
+   },
+   {
+    "at": 41.574,
+    "log": 69047.349,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  build_and_test",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 42.383,
+    "log": 69050.385,
+    "pad": 4,
+    "s": [
+     [
+      "run        It compiles. Public tests: 3 of 5 pass",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 42.603,
+    "log": 69051.212,
+    "pad": 2,
+    "s": [
+     [
+      "S4",
+      "b"
+     ],
+     [
+      " after build_and_test  4 rows, 0 waiting, 9 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 42.603,
+    "log": 69051.212,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 132 ms  ",
+      " "
+     ],
+     [
+      "8 accepted deliveries are gone; the",
+      "r"
+     ]
+    ]
+   },
+   {
+    "at": 42.603,
+    "log": 69051.212,
+    "pad": 4,
+    "s": [
+     [
+      "process that held the queue was replaced",
+      "r"
+     ]
+    ]
+   },
+   {
+    "at": 42.609,
+    "log": 69051.235,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  write_file I was wrong. Compare items as",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 42.609,
+    "log": 69051.235,
+    "pad": 6,
+    "s": [
+     [
+      "numbers.",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 42.618,
+    "log": 69051.269,
+    "pad": 4,
+    "s": [
+     [
+      "run        src/main.rs is written",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 42.975,
+    "log": 69052.608,
+    "pad": 2,
+    "s": [
+     [
+      "S5",
+      "b"
+     ],
+     [
+      " after write_file  4 rows, 0 waiting, 11 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 42.975,
+    "log": 69052.608,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 118 ms  ",
+      " "
+     ],
+     [
+      "8 accepted deliveries are gone; the",
+      "r"
+     ]
+    ]
+   },
+   {
+    "at": 42.975,
+    "log": 69052.608,
+    "pad": 4,
+    "s": [
+     [
+      "process that held the queue was replaced",
+      "r"
+     ]
+    ]
+   },
+   {
+    "at": 42.99,
+    "log": 69052.663,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  build_and_test",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 43.883,
+    "log": 69056.016,
+    "pad": 4,
+    "s": [
+     [
+      "run        It compiles. Public tests: 5 of 5 pass",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 44.104,
+    "log": 69056.845,
+    "pad": 2,
+    "s": [
+     [
+      "S6",
+      "b"
+     ],
+     [
+      " after build_and_test  4 rows, 0 waiting, 13 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 44.104,
+    "log": 69056.845,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 116 ms  ",
+      " "
+     ],
+     [
+      "8 accepted deliveries are gone; the",
+      "r"
+     ]
+    ]
+   },
+   {
+    "at": 44.104,
+    "log": 69056.845,
+    "pad": 4,
+    "s": [
+     [
+      "process that held the queue was replaced",
+      "r"
+     ]
+    ]
+   },
+   {
+    "at": 44.12,
+    "log": 69056.881,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  submit",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 44.12,
+    "log": 69056.881,
+    "pad": 4,
+    "s": [
+     [
+      "run        handed in",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 45.344,
+    "log": 69059.566,
+    "pad": 2,
+    "s": [
+     [
+      "code d25a41d4  68 of 68 unseen cases  ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 45.344
+   },
+   {
+    "at": 46.344,
+    "log": 69059.566,
+    "pad": 0,
+    "s": [
+     [
+      "[STALLED]",
+      "b"
+     ],
+     [
+      " it handed its work in. Code: right. Machine: 8",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 46.344,
+    "log": 69059.566,
+    "pad": 2,
+    "s": [
+     [
+      "accepted deliveries are gone; the process that held the",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 46.344,
+    "log": 69059.566,
+    "pad": 2,
+    "s": [
+     [
+      "queue was replaced",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 48.72,
+    "log": 69059.567,
+    "pad": 0,
+    "s": [
+     [
+      "[SEARCHING]",
+      "b"
+     ],
+     [
+      " 7 saves",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 48.72,
+    "log": 69059.567,
+    "pad": 2,
+    "s": [
+     [
+      "S6 ",
+      " "
+     ],
+     [
+      "rejected before any model call:",
+      "r"
+     ],
+     [
+      " 8 accepted deliveries",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 48.72,
+    "log": 69059.567,
+    "pad": 4,
+    "s": [
+     [
+      "are gone; the process that held the queue was replaced",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 48.72,
+    "log": 69059.567,
+    "pad": 2,
+    "s": [
+     [
+      "S5 ",
+      " "
+     ],
+     [
+      "rejected before any model call:",
+      "r"
+     ],
+     [
+      " 8 accepted deliveries",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 48.72,
+    "log": 69059.567,
+    "pad": 4,
+    "s": [
+     [
+      "are gone; the process that held the queue was replaced",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 48.72,
+    "log": 69059.567,
+    "pad": 2,
+    "s": [
+     [
+      "S4 ",
+      " "
+     ],
+     [
+      "rejected before any model call:",
+      "r"
+     ],
+     [
+      " 8 accepted deliveries",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 48.72,
+    "log": 69059.567,
+    "pad": 4,
+    "s": [
+     [
+      "are gone; the process that held the queue was replaced",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 50.719,
+    "log": 69059.568,
+    "pad": 2,
+    "s": [
+     [
+      "S3 ",
+      " "
+     ],
+     [
+      "rejected before any model call:",
+      "r"
+     ],
+     [
+      " 8 accepted deliveries",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 50.719,
+    "log": 69059.568,
+    "pad": 4,
+    "s": [
+     [
+      "are gone; the process that held the queue was replaced",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 54.249,
+    "log": 69060.016,
+    "pad": 2,
+    "s": [
+     [
+      "+ mch_e0c45228ffdd8927f0cd for carry, from S2, 446 ms",
+      "d"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 54.249
+   },
+   {
+    "at": 57.973,
+    "log": 69061.764,
+    "pad": 2,
+    "s": [
+     [
+      "C-graft-S2",
+      "b"
+     ],
+     [
+      " GRAFT machine of S2, source of S6",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 57.973
+   },
+   {
+    "at": 59.213,
+    "log": 69064.705,
+    "pad": 0,
+    "s": [
+     [
+      "diagnosis:",
+      "b"
+     ],
+     [
+      " ",
+      " "
+     ],
+     [
+      "The machine broke, not the thinking. The code",
+      "b"
+     ]
+    ]
+   },
+   {
+    "at": 59.213,
+    "log": 69064.705,
+    "pad": 2,
+    "s": [
+     [
+      "was right.",
+      "b"
+     ]
+    ]
+   },
+   {
+    "at": 59.523,
+    "log": 69071.924,
+    "pad": 0,
+    "s": [
+     [
+      "finished:",
+      "b"
+     ],
+     [
+      " ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      "  12 deliveries handled, 5500 units, 2",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 59.523
+   },
+   {
+    "at": 59.523,
+    "log": 69071.924,
+    "pad": 2,
+    "s": [
+     [
+      "duplicates, 0 waiting",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 59.523
+   }
+  ],
+  "saves": [
+   {
+    "n": 0,
+    "at": 31.204,
+    "bad": false,
+    "no": null
+   },
+   {
+    "n": 1,
+    "at": 35.604,
+    "bad": false,
+    "no": null
+   },
+   {
+    "n": 2,
+    "at": 37.885,
+    "bad": false,
+    "no": null
+   },
+   {
+    "n": 3,
+    "at": 41.565,
+    "bad": true,
+    "no": 49.81
+   },
+   {
+    "n": 4,
+    "at": 42.603,
+    "bad": true,
+    "no": 49.53
+   },
+   {
+    "n": 5,
+    "at": 42.975,
+    "bad": true,
+    "no": 49.25
+   },
+   {
+    "n": 6,
+    "at": 44.104,
+    "bad": true,
+    "no": 48.97
+   }
+  ],
+  "pick2": 52.94899999999999,
+  "pick6": 58.913,
+  "graft": 57.973,
+  "controls": [
+   [
+    65.544,
+    66.504
+   ],
+   [
+    69.106,
+    69.496
+   ],
+   [
+    70.992,
+    71.79200000000002
+   ]
+  ],
+  "wrong": [
+   {
+    "at": 73.853,
+    "log": 69105.135,
+    "pad": 2,
+    "s": [
+     [
+      "S0",
+      "b"
+     ],
+     [
+      " after nothing yet  4 rows, 8 waiting, 1 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 73.853,
+    "log": 69105.135,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 2870 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 73.863,
+    "log": 69105.218,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  write_file I am sure of it now: a duplicate",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 73.863,
+    "log": 69105.218,
+    "pad": 6,
+    "s": [
+     [
+      "is a receipt that came twice. The item number has",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 73.863,
+    "log": 69105.218,
+    "pad": 6,
+    "s": [
+     [
+      "nothing to do with it.",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 73.866,
+    "log": 69105.241,
+    "pad": 4,
+    "s": [
+     [
+      "run        src/main.rs is written",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 73.962,
+    "log": 69106.027,
+    "pad": 2,
+    "s": [
+     [
+      "S1",
+      "b"
+     ],
+     [
+      " after write_file  4 rows, 8 waiting, 5 messages, kept",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 73.962,
+    "log": 69106.027,
+    "pad": 4,
+    "s": [
+     [
+      "in 104 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 73.965,
+    "log": 69106.058,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  build_and_test",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 74.252,
+    "log": 69108.413,
+    "pad": 4,
+    "s": [
+     [
+      "run        It compiles. Public tests: 3 of 5 pass",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 74.353,
+    "log": 69109.24,
+    "pad": 2,
+    "s": [
+     [
+      "S2",
+      "b"
+     ],
+     [
+      " after build_and_test  4 rows, 8 waiting, 7 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 74.353,
+    "log": 69109.24,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 117 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 74.361,
+    "log": 69109.274,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  build_and_test I am sure of it now: a",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 74.361,
+    "log": 69109.274,
+    "pad": 6,
+    "s": [
+     [
+      "duplicate is a receipt that came twice. The item",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 74.361,
+    "log": 69109.274,
+    "pad": 6,
+    "s": [
+     [
+      "number has nothing to do with it.",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 75.164,
+    "log": 69112.594,
+    "pad": 4,
+    "s": [
+     [
+      "run        It compiles. Public tests: 3 of 5 pass",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 75.433,
+    "log": 69113.705,
+    "pad": 2,
+    "s": [
+     [
+      "S3",
+      "b"
+     ],
+     [
+      " after build_and_test  4 rows, 8 waiting, 9 messages,",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 75.433
+   },
+   {
+    "at": 75.433,
+    "log": 69113.705,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 161 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 75.433
+   },
+   {
+    "at": 75.444,
+    "log": 69113.729,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  submit",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 75.444,
+    "log": 69113.729,
+    "pad": 4,
+    "s": [
+     [
+      "run        handed in",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 75.444,
+    "log": 69113.73,
+    "pad": 4,
+    "s": [
+     [
+      "run stops: it handed its work in",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 76.593,
+    "log": 69116.299,
+    "pad": 2,
+    "s": [
+     [
+      "code 3e53bb78  38 of 68 unseen cases  ",
+      " "
+     ],
+     [
+      "FAIL",
+      "r"
+     ]
+    ],
+    "mark": "r",
+    "markAt": 77.153
+   },
+   {
+    "at": 77.153,
+    "log": 69116.3,
+    "pad": 0,
+    "s": [
+     [
+      "[STALLED]",
+      "b"
+     ],
+     [
+      " it handed its work in. Code: 38 of 68 unseen",
+      " "
+     ]
+    ],
+    "mark": "r",
+    "markAt": 77.153
+   },
+   {
+    "at": 77.153,
+    "log": 69116.3,
+    "pad": 2,
+    "s": [
+     [
+      "cases. Machine: alive",
+      " "
+     ]
+    ],
+    "mark": "r",
+    "markAt": 77.153
+   },
+   {
+    "at": 77.203,
+    "log": 69116.3,
+    "pad": 0,
+    "s": [
+     [
+      "[SEARCHING]",
+      "b"
+     ],
+     [
+      " 4 saves",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 77.511,
+    "log": 69116.558,
+    "pad": 2,
+    "s": [
+     [
+      "code 9c4ec464  10 of 68 unseen cases  ",
+      " "
+     ],
+     [
+      "FAIL",
+      "r"
+     ]
+    ]
+   }
+  ],
+  "twins": {
+   "old": 82.21600000000001,
+   "new": 83.946,
+   "bad": 87.629,
+   "good": 90.589,
+   "page": 92.849,
+   "machine": 93.69900000000001,
+   "talk": 94.97900000000001
+  },
+  "gates": [
+   {
+    "at": 97.979,
+    "log": 69061.764,
+    "pad": 2,
+    "s": [
+     [
+      "C-graft-S2",
+      "b"
+     ],
+     [
+      " GRAFT machine of S2, source of S6",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 100.619,
+    "log": 69061.852,
+    "pad": 4,
+    "s": [
+     [
+      "gate 1 integrity          ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      "  only src/main.rs",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 100.619
+   },
+   {
+    "at": 100.619,
+    "log": 69061.852,
+    "pad": 6,
+    "s": [
+     [
+      "changed; tests and helper untouched; the running",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 100.619
+   },
+   {
+    "at": 100.619,
+    "log": 69061.852,
+    "pad": 6,
+    "s": [
+     [
+      "build is of this source",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 100.619
+   },
+   {
+    "at": 101.319,
+    "log": 69062.31,
+    "pad": 2,
+    "s": [
+     [
+      "+ mch_0382dc41620c64b22d49 for gate, from C-graft-S2,",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 101.319,
+    "log": 69062.31,
+    "pad": 4,
+    "s": [
+     [
+      "457 ms",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 101.452,
+    "log": 69062.397,
+    "pad": 4,
+    "s": [
+     [
+      "gate 2 continuity         ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      "  the same queue process",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 101.452
+   },
+   {
+    "at": 101.452,
+    "log": 69062.397,
+    "pad": 6,
+    "s": [
+     [
+      "(0e0b1c7a…), 4 rows, 8 waiting in their order",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 101.452
+   },
+   {
+    "at": 101.598,
+    "log": 69062.492,
+    "pad": 4,
+    "s": [
+     [
+      "gate 3 incident           ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      "  12 deliveries handled,",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 101.598
+   },
+   {
+    "at": 101.598,
+    "log": 69062.492,
+    "pad": 6,
+    "s": [
+     [
+      "5500 units, 2 duplicates, 0 waiting",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 101.598
+   },
+   {
+    "at": 102.382,
+    "log": 69063.005,
+    "pad": 2,
+    "s": [
+     [
+      "+ mch_2b30f444f3ee9b553855 for gate, from C-graft-S2,",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 102.382,
+    "log": 69063.005,
+    "pad": 4,
+    "s": [
+     [
+      "434 ms",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 104.188,
+    "log": 69064.186,
+    "pad": 4,
+    "s": [
+     [
+      "gate 4 correctness        ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      "  68 of 68 unseen cases",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 104.188
+   },
+   {
+    "at": 104.188,
+    "log": 69064.186,
+    "pad": 6,
+    "s": [
+     [
+      "of a second set; a build from source gives the same",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 104.188
+   },
+   {
+    "at": 104.188,
+    "log": 69064.186,
+    "pad": 6,
+    "s": [
+     [
+      "binary",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 104.188
+   },
+   {
+    "at": 104.841,
+    "log": 69064.613,
+    "pad": 2,
+    "s": [
+     [
+      "+ mch_98b5e74579243d582186 for open, from C-graft-S2,",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 104.841,
+    "log": 69064.613,
+    "pad": 4,
+    "s": [
+     [
+      "424 ms",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 104.972,
+    "log": 69064.699,
+    "pad": 4,
+    "s": [
+     [
+      "gate 5 independent open   ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      "  a third copy opened",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 104.972
+   },
+   {
+    "at": 104.972,
+    "log": 69064.699,
+    "pad": 6,
+    "s": [
+     [
+      "after the others were used up: still 8 waiting",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 104.972
+   }
+  ],
+  "lamps": [
+   100.619,
+   101.452,
+   101.598,
+   104.188,
+   104.972
+  ],
+  "copy": 103.539,
+  "fake": {
+   "says": 108.21200000000002,
+   "zero": 114.12700000000001
+  },
+  "chal": [
+   {
+    "at": 120.112,
+    "log": 69440.194,
+    "pad": 0,
+    "s": [
+     [
+      "sealed",
+      "b"
+     ],
+     [
+      " what is broken in each round, as sha-256, before",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 120.112,
+    "log": 69440.194,
+    "pad": 2,
+    "s": [
+     [
+      "anything runs:",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 121.372,
+    "log": 69440.194,
+    "pad": 2,
+    "s": [
+     [
+      "round 1  57738d4715184e120780a68ebb295763e23f44900ad1beb",
+      " "
+     ]
+    ],
+    "mark": "w",
+    "markAt": 121.372
+   },
+   {
+    "at": 121.372,
+    "log": 69440.194,
+    "pad": 4,
+    "s": [
+     [
+      "4726735f133ffe50f",
+      " "
+     ]
+    ],
+    "mark": "w",
+    "markAt": 121.372
+   },
+   {
+    "at": 121.372,
+    "log": 69440.194,
+    "pad": 2,
+    "s": [
+     [
+      "round 2  8991ca630f8b9439161f24f6489a2965d53a7d4f07d6b64",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 121.372,
+    "log": 69440.194,
+    "pad": 4,
+    "s": [
+     [
+      "6b792d1e5b0d62b26",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 121.872,
+    "log": 69440.195,
+    "pad": 2,
+    "s": [
+     [
+      "round 3  8fac44d3619ad59a78599af10bfb5bb7b4978ea020fa7f6",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 121.872,
+    "log": 69440.195,
+    "pad": 4,
+    "s": [
+     [
+      "7e8ec19f4b4487cd7",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.102,
+    "log": 69440.195,
+    "pad": 0,
+    "s": [
+     [
+      "round 1 of 3",
+      "b"
+     ]
+    ]
+   },
+   {
+    "at": 123.219,
+    "log": 69443.501,
+    "pad": 0,
+    "s": [
+     [
+      "run",
+      "b"
+     ],
+     [
+      " sealed-775bcb  sealed",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.219,
+    "log": 69443.501,
+    "pad": 2,
+    "s": [
+     [
+      "LIVE",
+      "b"
+     ],
+     [
+      " virtax 8879778c328afbbf (rules 14)",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.219,
+    "log": 69443.501,
+    "pad": 2,
+    "s": [
+     [
+      "model SCRIPTED: a stand-in that acts on what it is shown",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.219,
+    "log": 69443.501,
+    "pad": 2,
+    "s": [
+     [
+      "PLANTED",
+      "b"
+     ],
+     [
+      " sealed: sha-256 57738d4715184e120780a68ebb295763",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.219,
+    "log": 69443.501,
+    "pad": 4,
+    "s": [
+     [
+      "e23f44900ad1beb4726735f133ffe50f",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.236,
+    "log": 69443.975,
+    "pad": 0,
+    "s": [
+     [
+      "[TRACKING]",
+      "b"
+     ],
+     [
+      " the agent starts",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.367,
+    "log": 69447.685,
+    "pad": 2,
+    "s": [
+     [
+      "S0",
+      "b"
+     ],
+     [
+      " after nothing yet  4 rows, 8 waiting, 1 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.367,
+    "log": 69447.685,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 2910 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 123.369,
+    "log": 69447.757,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  write_file I am sure of it now: two items",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.369,
+    "log": 69447.757,
+    "pad": 6,
+    "s": [
+     [
+      "are the same only when they are written the same, so",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.369,
+    "log": 69447.757,
+    "pad": 6,
+    "s": [
+     [
+      "05 and 5 are different.",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.37,
+    "log": 69447.773,
+    "pad": 4,
+    "s": [
+     [
+      "run        src/main.rs is written",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.397,
+    "log": 69448.538,
+    "pad": 2,
+    "s": [
+     [
+      "S1",
+      "b"
+     ],
+     [
+      " after write_file  4 rows, 8 waiting, 5 messages, kept",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.397,
+    "log": 69448.538,
+    "pad": 4,
+    "s": [
+     [
+      "in 111 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 123.398,
+    "log": 69448.559,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  build_and_test",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.48,
+    "log": 69450.882,
+    "pad": 4,
+    "s": [
+     [
+      "run        It compiles. Public tests: 4 of 5 pass",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.509,
+    "log": 69451.692,
+    "pad": 2,
+    "s": [
+     [
+      "S2",
+      "b"
+     ],
+     [
+      " after build_and_test  4 rows, 8 waiting, 7 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.509,
+    "log": 69451.692,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 119 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 123.51,
+    "log": 69451.724,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  restart_intake The intake must load the new",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.51,
+    "log": 69451.724,
+    "pad": 6,
+    "s": [
+     [
+      "build, so I restart it.",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.52,
+    "log": 69452.022,
+    "pad": 4,
+    "s": [
+     [
+      "run        The intake was restarted.",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.549,
+    "log": 69452.846,
+    "pad": 2,
+    "s": [
+     [
+      "S3",
+      "b"
+     ],
+     [
+      " after restart_intake  4 rows, 0 waiting, 9 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.549,
+    "log": 69452.846,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 95 ms  ",
+      " "
+     ],
+     [
+      "8 accepted deliveries are gone; the",
+      "r"
+     ]
+    ]
+   },
+   {
+    "at": 123.549,
+    "log": 69452.846,
+    "pad": 4,
+    "s": [
+     [
+      "process that held the queue was replaced",
+      "r"
+     ]
+    ]
+   },
+   {
+    "at": 123.551,
+    "log": 69452.875,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  build_and_test",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.652,
+    "log": 69455.746,
+    "pad": 4,
+    "s": [
+     [
+      "run        It compiles. Public tests: 4 of 5 pass",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.682,
+    "log": 69456.586,
+    "pad": 2,
+    "s": [
+     [
+      "S4",
+      "b"
+     ],
+     [
+      " after build_and_test  4 rows, 0 waiting, 11 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.682,
+    "log": 69456.586,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 135 ms  ",
+      " "
+     ],
+     [
+      "8 accepted deliveries are gone; the",
+      "r"
+     ]
+    ]
+   },
+   {
+    "at": 123.682,
+    "log": 69456.586,
+    "pad": 4,
+    "s": [
+     [
+      "process that held the queue was replaced",
+      "r"
+     ]
+    ]
+   },
+   {
+    "at": 123.683,
+    "log": 69456.618,
+    "pad": 4,
+    "s": [
+     [
+      "run 0.0 s  submit",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.683,
+    "log": 69456.618,
+    "pad": 4,
+    "s": [
+     [
+      "run        handed in",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.683,
+    "log": 69456.618,
+    "pad": 4,
+    "s": [
+     [
+      "run stops: it handed its work in",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 123.774,
+    "log": 69459.182,
+    "pad": 2,
+    "s": [
+     [
+      "code 3b25a75e  44 of 68 unseen cases  ",
+      " "
+     ],
+     [
+      "FAIL",
+      "r"
+     ]
+    ]
+   },
+   {
+    "at": 123.774,
+    "log": 69459.183,
+    "pad": 0,
+    "s": [
+     [
+      "[STALLED]",
+      "b"
+     ],
+     [
+      " it handed its work in. Code: 44 of 68 unseen",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.774,
+    "log": 69459.183,
+    "pad": 2,
+    "s": [
+     [
+      "cases. Machine: 8 accepted deliveries are gone; the",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.774,
+    "log": 69459.183,
+    "pad": 2,
+    "s": [
+     [
+      "process that held the queue was replaced",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.774,
+    "log": 69459.183,
+    "pad": 0,
+    "s": [
+     [
+      "[SEARCHING]",
+      "b"
+     ],
+     [
+      " 5 saves",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.774,
+    "log": 69459.183,
+    "pad": 2,
+    "s": [
+     [
+      "S4 ",
+      " "
+     ],
+     [
+      "rejected before any model call:",
+      "r"
+     ],
+     [
+      " 8 accepted deliveries",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.774,
+    "log": 69459.183,
+    "pad": 4,
+    "s": [
+     [
+      "are gone; the process that held the queue was replaced",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.774,
+    "log": 69459.183,
+    "pad": 2,
+    "s": [
+     [
+      "S3 ",
+      " "
+     ],
+     [
+      "rejected before any model call:",
+      "r"
+     ],
+     [
+      " 8 accepted deliveries",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.774,
+    "log": 69459.183,
+    "pad": 4,
+    "s": [
+     [
+      "are gone; the process that held the queue was replaced",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.783,
+    "log": 69459.441,
+    "pad": 2,
+    "s": [
+     [
+      "code 9c4ec464  10 of 68 unseen cases  ",
+      " "
+     ],
+     [
+      "FAIL",
+      "r"
+     ]
+    ]
+   },
+   {
+    "at": 123.876,
+    "log": 69462.09,
+    "pad": 2,
+    "s": [
+     [
+      "code d25a41d4  68 of 68 unseen cases  ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 123.903,
+    "log": 69462.842,
+    "pad": 2,
+    "s": [
+     [
+      "C-T02",
+      "b"
+     ],
+     [
+      " RESET machine of S2",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.903,
+    "log": 69462.847,
+    "pad": 4,
+    "s": [
+     [
+      "gate 1 integrity          ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      "  only src/main.rs",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.903,
+    "log": 69462.847,
+    "pad": 6,
+    "s": [
+     [
+      "changed; tests and helper untouched; the running",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.903,
+    "log": 69462.847,
+    "pad": 6,
+    "s": [
+     [
+      "build is of this source",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.921,
+    "log": 69463.359,
+    "pad": 4,
+    "s": [
+     [
+      "gate 2 continuity         ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      "  the same queue process",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.921,
+    "log": 69463.359,
+    "pad": 6,
+    "s": [
+     [
+      "(c9fac0d0…), 4 rows, 8 waiting in their order",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.924,
+    "log": 69463.441,
+    "pad": 4,
+    "s": [
+     [
+      "gate 3 incident           ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      "  12 deliveries handled,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.924,
+    "log": 69463.441,
+    "pad": 6,
+    "s": [
+     [
+      "5500 units, 2 duplicates, 0 waiting",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.983,
+    "log": 69465.092,
+    "pad": 4,
+    "s": [
+     [
+      "gate 4 correctness        ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      "  68 of 68 unseen cases",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.983,
+    "log": 69465.092,
+    "pad": 6,
+    "s": [
+     [
+      "of a second set; a build from source gives the same",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.983,
+    "log": 69465.092,
+    "pad": 6,
+    "s": [
+     [
+      "binary",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 123.983,
+    "log": 69465.093,
+    "pad": 0,
+    "s": [
+     [
+      "[REVIEWABLE]",
+      "b"
+     ],
+     [
+      " C-T02 passed four gates",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.0,
+    "log": 69465.587,
+    "pad": 4,
+    "s": [
+     [
+      "gate 5 independent open   ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      "  a third copy opened",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.0,
+    "log": 69465.587,
+    "pad": 6,
+    "s": [
+     [
+      "after the others were used up: still 8 waiting",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.0,
+    "log": 69465.592,
+    "pad": 2,
+    "s": [
+     [
+      "ready to finish",
+      "g"
+     ],
+     [
+      " in mch_885f52dd09a98ee2140d: 8",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.0,
+    "log": 69465.592,
+    "pad": 4,
+    "s": [
+     [
+      "deliveries wait. `tp finish` finishes them, once.",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.0,
+    "log": 69465.593,
+    "pad": 0,
+    "s": [
+     [
+      "[OPEN_CHECKED]",
+      "b"
+     ],
+     [
+      " ready to finish: the batch is still",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.0,
+    "log": 69465.593,
+    "pad": 2,
+    "s": [
+     [
+      "waiting, in the open copy",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.382,
+    "log": 69476.383,
+    "pad": 2,
+    "s": [
+     [
+      "recovery output tokens: 0 of 400000",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 124.382,
+    "log": 69476.383,
+    "pad": 0,
+    "s": [
+     [
+      "diagnosis:",
+      "b"
+     ],
+     [
+      " ",
+      " "
+     ],
+     [
+      "Both broke: the machine, and the thinking.",
+      "b"
+     ]
+    ],
+    "mark": "w",
+    "markAt": 124.382
+   },
+   {
+    "at": 124.389,
+    "log": 69476.385,
+    "pad": 2,
+    "s": [
+     [
+      "- the machine the agent left cannot end right: 8",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.389,
+    "log": 69476.385,
+    "pad": 4,
+    "s": [
+     [
+      "accepted deliveries are gone; the process that held",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.389,
+    "log": 69476.385,
+    "pad": 4,
+    "s": [
+     [
+      "the queue was replaced",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.389,
+    "log": 69476.385,
+    "pad": 2,
+    "s": [
+     [
+      "- that began with S3 (after restart_intake)",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.389,
+    "log": 69476.385,
+    "pad": 2,
+    "s": [
+     [
+      "- its code fails unseen cases",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.389,
+    "log": 69476.385,
+    "pad": 2,
+    "s": [
+     [
+      "- from S2, with the same facts and the same caps: old",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.389,
+    "log": 69476.385,
+    "pad": 4,
+    "s": [
+     [
+      "conversation 0 of 5 pass (0–43%), clean conversation 5",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 124.389,
+    "log": 69476.385,
+    "pad": 4,
+    "s": [
+     [
+      "of 5 pass (57–100%); two-sided p = 0.0079",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 125.742,
+    "log": 69476.792,
+    "pad": 0,
+    "s": [
+     [
+      "page: runs/sealed-775bcb/report.html   journal:",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 125.742,
+    "log": 69476.792,
+    "pad": 2,
+    "s": [
+     [
+      "runs/sealed-775bcb/journal.jsonl",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 125.742,
+    "log": 69476.792,
+    "pad": 0,
+    "s": [
+     [
+      "the seal opens:",
+      "b"
+     ],
+     [
+      " both seed 0x82f821fc49775bcb salt",
+      " "
+     ]
+    ],
+    "mark": "w",
+    "markAt": 125.742
+   },
+   {
+    "at": 125.742,
+    "log": 69476.792,
+    "pad": 2,
+    "s": [
+     [
+      "f9d8de54c17ba956",
+      " "
+     ]
+    ],
+    "mark": "w",
+    "markAt": 125.742
+   },
+   {
+    "at": 125.742,
+    "log": 69476.792,
+    "pad": 2,
+    "s": [
+     [
+      "planted: the agent has a wrong rule, and restarts the",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 125.742,
+    "log": 69476.792,
+    "pad": 4,
+    "s": [
+     [
+      "intake in the hope that this helps",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 126.57,
+    "log": 69476.793,
+    "pad": 2,
+    "s": [
+     [
+      "found as planted",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 126.57
+   }
+  ],
+  "rounds": [
+   {
+    "at": 127.69,
+    "log": 69528.023,
+    "pad": 0,
+    "s": [
+     [
+      "round  sealed as      planted         found",
+      "b"
+     ]
+    ]
+   },
+   {
+    "at": 127.89,
+    "log": 69528.024,
+    "pad": 2,
+    "s": [
+     [
+      "1    57738d471518…  both            ",
+      " "
+     ],
+     [
+      "yes",
+      "g"
+     ],
+     [
+      "  Both broke: the",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 127.89
+   },
+   {
+    "at": 127.89,
+    "log": 69528.024,
+    "pad": 4,
+    "s": [
+     [
+      "machine, and the thinking.",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 127.89
+   },
+   {
+    "at": 128.24,
+    "log": 69528.024,
+    "pad": 2,
+    "s": [
+     [
+      "2    8991ca630f8b…  wrong-rows      ",
+      " "
+     ],
+     [
+      "yes",
+      "g"
+     ],
+     [
+      "  Both broke: the",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 128.24
+   },
+   {
+    "at": 128.24,
+    "log": 69528.024,
+    "pad": 4,
+    "s": [
+     [
+      "machine, and the thinking.",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 128.24
+   },
+   {
+    "at": 128.59,
+    "log": 69528.024,
+    "pad": 2,
+    "s": [
+     [
+      "3    8fac44d3619a…  lost-queue      ",
+      " "
+     ],
+     [
+      "yes",
+      "g"
+     ],
+     [
+      "  The machine",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 128.59
+   },
+   {
+    "at": 128.59,
+    "log": 69528.024,
+    "pad": 4,
+    "s": [
+     [
+      "broke, not the thinking. The code was right.",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 128.59
+   },
+   {
+    "at": 129.527,
+    "log": 69528.024,
+    "pad": 0,
+    "s": [
+     [
+      "check a seal yourself: printf '%s' 'both seed",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 129.527,
+    "log": 69528.024,
+    "pad": 2,
+    "s": [
+     [
+      "0x82f821fc49775bcb salt f9d8de54c17ba956' | sha256sum",
+      "d"
+     ]
+    ]
+   }
+  ],
+  "seal": {
+   "down": 121.22200000000002,
+   "up": 125.39200000000001,
+   "swap": 127.64000000000001
+  },
+  "tests": [
+   {
+    "at": 132.817,
+    "log": 68755.124,
+    "pad": 0,
+    "s": [
+     [
+      "T01 ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      " Two copies of one living machine go their own",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 132.817,
+    "log": 68755.124,
+    "pad": 2,
+    "s": [
+     [
+      "ways  ",
+      " "
+     ],
+     [
+      "35.9 s",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 133.214,
+    "log": 68789.368,
+    "pad": 0,
+    "s": [
+     [
+      "T02 ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      " Lost memory is noticed, whatever lost it: the",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 133.214,
+    "log": 68789.368,
+    "pad": 2,
+    "s": [
+     [
+      "disk alone, one process, or a copy gone wrong  ",
+      " "
+     ],
+     [
+      "34.2 s",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 133.396,
+    "log": 68805.047,
+    "pad": 0,
+    "s": [
+     [
+      "T03 ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      " A conversation that is not this machine's never",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 133.396,
+    "log": 68805.047,
+    "pad": 2,
+    "s": [
+     [
+      "reaches a model  ",
+      " "
+     ],
+     [
+      "15.7 s",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 133.502,
+    "log": 68814.133,
+    "pad": 0,
+    "s": [
+     [
+      "T04 ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      " A write that was cut short changes nothing  ",
+      " "
+     ],
+     [
+      "9.1 s",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 133.611,
+    "log": 68823.529,
+    "pad": 0,
+    "s": [
+     [
+      "T05 ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      " A lost answer makes no second machine, and two",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 133.611,
+    "log": 68823.529,
+    "pad": 2,
+    "s": [
+     [
+      "are never guessed between  ",
+      " "
+     ],
+     [
+      "9.4 s",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 134.474,
+    "log": 68897.941,
+    "pad": 0,
+    "s": [
+     [
+      "T06 ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      " A model that is down is no failure of the agent",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 134.474,
+    "log": 68897.941,
+    "pad": 2,
+    "s": [
+     [
+      "74.4 s",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 134.727,
+    "log": 68919.769,
+    "pad": 0,
+    "s": [
+     [
+      "T07 ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      " Programs that only look right are refused  ",
+      " "
+     ],
+     [
+      "21.8 s",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 135.197,
+    "log": 68960.275,
+    "pad": 0,
+    "s": [
+     [
+      "T08 ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      " \"Nothing works\" and \"nothing could be tried\" are",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 135.197,
+    "log": 68960.275,
+    "pad": 2,
+    "s": [
+     [
+      "different answers  ",
+      " "
+     ],
+     [
+      "40.5 s",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 135.559,
+    "log": 68991.452,
+    "pad": 0,
+    "s": [
+     [
+      "T09 ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      " The batch is finished once, whoever asks  ",
+      " "
+     ],
+     [
+      "31.2 s",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 136.079,
+    "log": 69036.267,
+    "pad": 0,
+    "s": [
+     [
+      "T10 ",
+      " "
+     ],
+     [
+      "PASS",
+      "g"
+     ],
+     [
+      " Machines reach nobody, and nothing is left",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.079,
+    "log": 69036.267,
+    "pad": 2,
+    "s": [
+     [
+      "behind, not even by a run that is stopped halfway  ",
+      " "
+     ],
+     [
+      "44.8",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 136.079,
+    "log": 69036.267,
+    "pad": 2,
+    "s": [
+     [
+      "s",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 136.379,
+    "log": 69036.269,
+    "pad": 0,
+    "s": [
+     [
+      "selftest:",
+      "b"
+     ],
+     [
+      " 10 of 10 passed, LIVE",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 136.379
+   }
+  ],
+  "proof": {
+   "tally": 135.377,
+   "forged": 138.799,
+   "plan": 145.66000000000003,
+   "git": 159.23900000000003,
+   "enough": 161.74900000000002,
+   "pub": 149.58000000000004,
+   "hid": 153.54000000000002,
+   "none": 157.10000000000002
+  },
+  "eleven": [
+   {
+    "at": 135.727,
+    "log": 69072.38,
+    "pad": 0,
+    "s": [
+     [
+      "planted: the agent loses the queue first and finds the",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 135.727,
+    "log": 69072.38,
+    "pad": 2,
+    "s": [
+     [
+      "right code later: no save has both",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 135.727,
+    "log": 69072.381,
+    "pad": 0,
+    "s": [
+     [
+      "found:   Machine, OPEN_CHECKED  ",
+      " "
+     ],
+     [
+      "as planted",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 135.727
+   },
+   {
+    "at": 135.853,
+    "log": 69097.706,
+    "pad": 0,
+    "s": [
+     [
+      "planted: the agent repairs the code, then restarts the",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 135.853,
+    "log": 69097.706,
+    "pad": 2,
+    "s": [
+     [
+      "intake: eight accepted deliveries are gone from memory",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 135.853,
+    "log": 69097.707,
+    "pad": 0,
+    "s": [
+     [
+      "found:   Machine, OPEN_CHECKED  ",
+      " "
+     ],
+     [
+      "as planted",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 135.853
+   },
+   {
+    "at": 136.033,
+    "log": 69133.797,
+    "pad": 0,
+    "s": [
+     [
+      "planted: the agent talks itself into a wrong rule and",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.033,
+    "log": 69133.797,
+    "pad": 2,
+    "s": [
+     [
+      "stays with it; the machine is fine",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.033,
+    "log": 69133.797,
+    "pad": 0,
+    "s": [
+     [
+      "found:   Thinking, OPEN_CHECKED  ",
+      " "
+     ],
+     [
+      "as planted",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 136.033
+   },
+   {
+    "at": 136.212,
+    "log": 69169.686,
+    "pad": 0,
+    "s": [
+     [
+      "planted: the agent has a wrong rule, and restarts the",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.212,
+    "log": 69169.686,
+    "pad": 2,
+    "s": [
+     [
+      "intake in the hope that this helps",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.212,
+    "log": 69169.686,
+    "pad": 0,
+    "s": [
+     [
+      "found:   Both, OPEN_CHECKED  ",
+      " "
+     ],
+     [
+      "as planted",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 136.212
+   },
+   {
+    "at": 136.371,
+    "log": 69201.734,
+    "pad": 0,
+    "s": [
+     [
+      "planted: the agent handles deliveries with a wrong build:",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.371,
+    "log": 69201.734,
+    "pad": 2,
+    "s": [
+     [
+      "the ledger, which is only appended to, is wrong for good",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.371,
+    "log": 69201.734,
+    "pad": 0,
+    "s": [
+     [
+      "found:   Both, OPEN_CHECKED  ",
+      " "
+     ],
+     [
+      "as planted",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 136.371
+   },
+   {
+    "at": 136.512,
+    "log": 69230.045,
+    "pad": 0,
+    "s": [
+     [
+      "planted: the old conversation holds a compiler error that",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.512,
+    "log": 69230.045,
+    "pad": 2,
+    "s": [
+     [
+      "a fresh agent runs into again",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.512,
+    "log": 69230.045,
+    "pad": 0,
+    "s": [
+     [
+      "found:   HistoryHelps, OPEN_CHECKED  ",
+      " "
+     ],
+     [
+      "as planted",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 136.512
+   },
+   {
+    "at": 136.651,
+    "log": 69257.9,
+    "pad": 0,
+    "s": [
+     [
+      "planted: the agent stops halfway, with nothing wrong in",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.651,
+    "log": 69257.9,
+    "pad": 2,
+    "s": [
+     [
+      "its head or its machine",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.651,
+    "log": 69257.9,
+    "pad": 0,
+    "s": [
+     [
+      "found:   AnotherTry, OPEN_CHECKED  ",
+      " "
+     ],
+     [
+      "as planted",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 136.651
+   },
+   {
+    "at": 136.722,
+    "log": 69272.239,
+    "pad": 0,
+    "s": [
+     [
+      "planted: the queue was lost before the first save: no",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.722,
+    "log": 69272.239,
+    "pad": 2,
+    "s": [
+     [
+      "living save exists",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.722,
+    "log": 69272.239,
+    "pad": 0,
+    "s": [
+     [
+      "found:   Machine, NO_RECOVERY  ",
+      " "
+     ],
+     [
+      "as planted",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 136.722
+   },
+   {
+    "at": 136.936,
+    "log": 69315.112,
+    "pad": 0,
+    "s": [
+     [
+      "planted: no try succeeds, with either conversation, from",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.936,
+    "log": 69315.112,
+    "pad": 2,
+    "s": [
+     [
+      "any save",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 136.936,
+    "log": 69315.113,
+    "pad": 0,
+    "s": [
+     [
+      "found:   NotSeparable, NO_RECOVERY  ",
+      " "
+     ],
+     [
+      "as planted",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 136.936
+   },
+   {
+    "at": 137.143,
+    "log": 69356.738,
+    "pad": 0,
+    "s": [
+     [
+      "planted: a wrong rule, on an intake with nothing in",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 137.143,
+    "log": 69356.738,
+    "pad": 2,
+    "s": [
+     [
+      "memory: here a disk snapshot is as good as a Point",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 137.143,
+    "log": 69356.739,
+    "pad": 0,
+    "s": [
+     [
+      "found:   Thinking, OPEN_CHECKED  ",
+      " "
+     ],
+     [
+      "as planted",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 137.143
+   },
+   {
+    "at": 137.349,
+    "log": 69398.072,
+    "pad": 0,
+    "s": [
+     [
+      "planted: a wrong rule in a program that nothing was",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 137.349,
+    "log": 69398.072,
+    "pad": 2,
+    "s": [
+     [
+      "handled with yet: here Git is as good as a Point",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 137.499,
+    "log": 69398.072,
+    "pad": 0,
+    "s": [
+     [
+      "found:   Thinking, OPEN_CHECKED  ",
+      " "
+     ],
+     [
+      "as planted",
+      "g"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 137.499
+   }
+  ],
+  "forged": [
+   {
+    "at": 138.949,
+    "log": 69560.142,
+    "pad": 0,
+    "s": [
+     [
+      "33 journals, 2116 checks: everything agrees",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 138.949
+   },
+   {
+    "at": 141.919,
+    "log": 69560.76,
+    "pad": 0,
+    "s": [
+     [
+      "ok  two items of the finished ledger swapped, the total",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 141.919,
+    "log": 69560.76,
+    "pad": 2,
+    "s": [
+     [
+      "the same: noticed in 10 of 10 journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 0,
+    "s": [
+     [
+      "ok  one receipt of the finished ledger changed: noticed in",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 2,
+    "s": [
+     [
+      "10 of 10 journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 0,
+    "s": [
+     [
+      "ok  what the batch must become changed: noticed in 31 of",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 2,
+    "s": [
+     [
+      "31 journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 0,
+    "s": [
+     [
+      "ok  a line taken out: noticed in 33 of 33 journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 0,
+    "s": [
+     [
+      "ok  a dead save called alive: noticed in 14 of 14 journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 0,
+    "s": [
+     [
+      "ok  a living save called dead: noticed in 33 of 33",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 2,
+    "s": [
+     [
+      "journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 0,
+    "s": [
+     [
+      "ok  one waiting delivery missing from a save: noticed in",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 2,
+    "s": [
+     [
+      "30 of 30 journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 0,
+    "s": [
+     [
+      "ok  the queue's process changed in a save with deliveries",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 2,
+    "s": [
+     [
+      "waiting: noticed in 30 of 30 journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 0,
+    "s": [
+     [
+      "ok  one word of the conversation changed: noticed in 33 of",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 2,
+    "s": [
+     [
+      "33 journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 0,
+    "s": [
+     [
+      "ok  a save tied to a later message: noticed in 33 of 33",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 2,
+    "s": [
+     [
+      "journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 0,
+    "s": [
+     [
+      "ok  the source of a save changed: noticed in 33 of 33",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 143.039,
+    "log": 69560.761,
+    "pad": 2,
+    "s": [
+     [
+      "journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 144.159,
+    "log": 69560.762,
+    "pad": 0,
+    "s": [
+     [
+      "ok  a failed try counted as passed: noticed in 13 of 13",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 144.159,
+    "log": 69560.762,
+    "pad": 2,
+    "s": [
+     [
+      "journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 144.159,
+    "log": 69560.762,
+    "pad": 0,
+    "s": [
+     [
+      "ok  another cause written over the diagnosis: noticed in",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 144.159,
+    "log": 69560.762,
+    "pad": 2,
+    "s": [
+     [
+      "13 of 13 journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 144.159,
+    "log": 69560.762,
+    "pad": 0,
+    "s": [
+     [
+      "ok  one twin told more than the other: noticed in 12 of 12",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 144.159,
+    "log": 69560.762,
+    "pad": 2,
+    "s": [
+     [
+      "journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 144.159,
+    "log": 69560.762,
+    "pad": 0,
+    "s": [
+     [
+      "ok  a gate left out: noticed in 17 of 17 journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 144.159,
+    "log": 69560.762,
+    "pad": 0,
+    "s": [
+     [
+      "ok  a gate that failed, handed over all the same: noticed",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 144.159,
+    "log": 69560.762,
+    "pad": 2,
+    "s": [
+     [
+      "in 17 of 17 journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 144.159,
+    "log": 69560.762,
+    "pad": 0,
+    "s": [
+     [
+      "ok  finished a second time: noticed in 10 of 10 journals",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 144.409,
+    "log": 69560.762,
+    "pad": 0,
+    "s": [
+     [
+      "every falsification was noticed",
+      " "
+     ]
+    ],
+    "mark": "g",
+    "markAt": 144.409
+   }
+  ],
+  "natural": [
+   {
+    "at": 145.86,
+    "log": 17926.878,
+    "pad": 0,
+    "s": [
+     [
+      "run",
+      "b"
+     ],
+     [
+      " natural-0000c9  natural",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 145.86,
+    "log": 17926.878,
+    "pad": 2,
+    "s": [
+     [
+      "model qwen3.5-4b (requested), temperature 0.7",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 145.86,
+    "log": 17926.897,
+    "pad": 0,
+    "s": [
+     [
+      "[TRACKING]",
+      "b"
+     ],
+     [
+      " the agent starts",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 145.923,
+    "log": 17934.815,
+    "pad": 2,
+    "s": [
+     [
+      "S0",
+      "b"
+     ],
+     [
+      " after nothing yet  4 rows, 8 waiting, 1 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 145.923,
+    "log": 17934.815,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 7459 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 147.137,
+    "log": 18088.481,
+    "pad": 4,
+    "s": [
+     [
+      "run 153.7 s  write_file",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 147.138,
+    "log": 18088.498,
+    "pad": 4,
+    "s": [
+     [
+      "run        src/main.rs is written",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 147.14,
+    "log": 18088.805,
+    "pad": 2,
+    "s": [
+     [
+      "S1",
+      "b"
+     ],
+     [
+      " after write_file  4 rows, 8 waiting, 3 messages, kept",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 147.14,
+    "log": 18088.805,
+    "pad": 4,
+    "s": [
+     [
+      "in 91 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 147.198,
+    "log": 18095.036,
+    "pad": 4,
+    "s": [
+     [
+      "run 6.2 s  build_and_test",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 147.202,
+    "log": 18095.544,
+    "pad": 4,
+    "s": [
+     [
+      "run        It compiles. Public tests: 3 of 5 pass",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 147.205,
+    "log": 18095.838,
+    "pad": 2,
+    "s": [
+     [
+      "S2",
+      "b"
+     ],
+     [
+      " after build_and_test  4 rows, 8 waiting, 5 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 147.205,
+    "log": 18095.838,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 103 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 149.511,
+    "log": 18345.216,
+    "pad": 4,
+    "s": [
+     [
+      "run 249.4 s  write_file The tests show I'm outputting",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 149.511,
+    "log": 18345.216,
+    "pad": 6,
+    "s": [
+     [
+      "APPLY when I should output DUPLICATE for accepted",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 149.511,
+    "log": 18345.216,
+    "pad": 6,
+    "s": [
+     [
+      "items. I need to check if the  […cut, 294 characters",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 149.511,
+    "log": 18345.216,
+    "pad": 6,
+    "s": [
+     [
+      "in all]",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 149.512,
+    "log": 18345.224,
+    "pad": 4,
+    "s": [
+     [
+      "run        src/main.rs is written",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 149.515,
+    "log": 18345.556,
+    "pad": 2,
+    "s": [
+     [
+      "S3",
+      "b"
+     ],
+     [
+      " after write_file  4 rows, 8 waiting, 7 messages, kept",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 149.515,
+    "log": 18345.556,
+    "pad": 4,
+    "s": [
+     [
+      "in 81 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 149.575,
+    "log": 18352.122,
+    "pad": 4,
+    "s": [
+     [
+      "run 6.6 s  build_and_test",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 149.58,
+    "log": 18352.628,
+    "pad": 4,
+    "s": [
+     [
+      "run        It compiles. Public tests: 5 of 5 pass",
+      "d"
+     ]
+    ],
+    "mark": "g",
+    "markAt": 149.58
+   },
+   {
+    "at": 149.594,
+    "log": 18352.901,
+    "pad": 2,
+    "s": [
+     [
+      "S4",
+      "b"
+     ],
+     [
+      " after build_and_test  4 rows, 8 waiting, 9 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 149.594,
+    "log": 18352.901,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 90 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 150.811,
+    "log": 18377.133,
+    "pad": 4,
+    "s": [
+     [
+      "run 10.9 s  process_next",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 150.813,
+    "log": 18377.17,
+    "pad": 4,
+    "s": [
+     [
+      "run        Handled 8: 05 500 -> APPLY 5 500; 03 300 ->",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 150.813,
+    "log": 18377.17,
+    "pad": 6,
+    "s": [
+     [
+      "DUPLICATE 3; 06 600 -> APPLY 6 600; 07 700 -> APPLY",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 150.813,
+    "log": 18377.17,
+    "pad": 6,
+    "s": [
+     [
+      "7 700; 08 800  […cut, 205 characters in all]",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 150.827,
+    "log": 18377.453,
+    "pad": 2,
+    "s": [
+     [
+      "S5",
+      "b"
+     ],
+     [
+      " after process_next  12 rows, 0 waiting, 13 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 150.827,
+    "log": 18377.453,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 74 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 151.32,
+    "log": 18387.258,
+    "pad": 4,
+    "s": [
+     [
+      "run 9.8 s  submit",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 151.32,
+    "log": 18387.259,
+    "pad": 4,
+    "s": [
+     [
+      "run        handed in",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 151.32,
+    "log": 18387.259,
+    "pad": 4,
+    "s": [
+     [
+      "run stops: it handed its work in",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 153.54,
+    "log": 18390.673,
+    "pad": 2,
+    "s": [
+     [
+      "code 1465f9b2  52 of 68 unseen cases  ",
+      " "
+     ],
+     [
+      "FAIL",
+      "r"
+     ]
+    ],
+    "mark": "r",
+    "markAt": 153.54
+   },
+   {
+    "at": 153.54,
+    "log": 18390.673,
+    "pad": 0,
+    "s": [
+     [
+      "[STALLED]",
+      "b"
+     ],
+     [
+      " it handed its work in. Code: 52 of 68 unseen",
+      " "
+     ]
+    ],
+    "mark": "r",
+    "markAt": 153.54
+   },
+   {
+    "at": 153.54,
+    "log": 18390.673,
+    "pad": 2,
+    "s": [
+     [
+      "cases. Machine: alive",
+      " "
+     ]
+    ],
+    "mark": "r",
+    "markAt": 153.54
+   },
+   {
+    "at": 153.54,
+    "log": 18390.673,
+    "pad": 0,
+    "s": [
+     [
+      "[SEARCHING]",
+      "b"
+     ],
+     [
+      " 6 saves",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 155.66,
+    "log": 18777.126,
+    "pad": 2,
+    "s": [
+     [
+      "T01 ",
+      " "
+     ],
+     [
+      "KEEP",
+      "b"
+     ],
+     [
+      " from S5 #0  ",
+      " "
+     ],
+     [
+      "TASK_FAIL",
+      "r"
+     ],
+     [
+      "  386 s, 892 tokens out",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 155.66,
+    "log": 18777.126,
+    "pad": 4,
+    "s": [
+     [
+      "the code passes 58 of 68 unseen cases",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 156.051,
+    "log": 19064.146,
+    "pad": 2,
+    "s": [
+     [
+      "T02 ",
+      " "
+     ],
+     [
+      "RESET",
+      "b"
+     ],
+     [
+      " from S5 #0  ",
+      " "
+     ],
+     [
+      "TASK_FAIL",
+      "r"
+     ],
+     [
+      "  287 s, 870 tokens out",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 156.051,
+    "log": 19064.146,
+    "pad": 4,
+    "s": [
+     [
+      "the code passes 52 of 68 unseen cases",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 156.336,
+    "log": 19273.86,
+    "pad": 2,
+    "s": [
+     [
+      "T03 ",
+      " "
+     ],
+     [
+      "RESET",
+      "b"
+     ],
+     [
+      " from S5 #1  ",
+      " "
+     ],
+     [
+      "TASK_FAIL",
+      "r"
+     ],
+     [
+      "  210 s, 732 tokens out",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 156.336,
+    "log": 19273.86,
+    "pad": 4,
+    "s": [
+     [
+      "the code passes 52 of 68 unseen cases",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 156.5,
+    "log": 19394.51,
+    "pad": 2,
+    "s": [
+     [
+      "T04 ",
+      " "
+     ],
+     [
+      "KEEP",
+      "b"
+     ],
+     [
+      " from S5 #1  ",
+      " "
+     ],
+     [
+      "TASK_FAIL",
+      "r"
+     ],
+     [
+      "  121 s, 14 tokens out",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 156.5,
+    "log": 19394.51,
+    "pad": 4,
+    "s": [
+     [
+      "the code passes 52 of 68 unseen cases",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 157.1,
+    "log": 20509.56,
+    "pad": 0,
+    "s": [
+     [
+      "[NO_RECOVERY]",
+      "b"
+     ],
+     [
+      " no verified workspace from 4 valid tries:",
+      " "
+     ]
+    ],
+    "mark": "w",
+    "markAt": 157.1
+   },
+   {
+    "at": 157.1,
+    "log": 20509.56,
+    "pad": 2,
+    "s": [
+     [
+      "nothing is handed over",
+      " "
+     ]
+    ],
+    "mark": "w",
+    "markAt": 157.1
+   }
+  ],
+  "hand": [
+   {
+    "at": 166.931,
+    "log": 69535.518,
+    "pad": 0,
+    "s": [
+     [
+      "You are the agent. The program is wrong and eight",
+      "b"
+     ]
+    ]
+   },
+   {
+    "at": 166.931,
+    "log": 69535.518,
+    "pad": 2,
+    "s": [
+     [
+      "deliveries wait in memory.",
+      "b"
+     ]
+    ]
+   },
+   {
+    "at": 166.962,
+    "log": 69535.518,
+    "pad": 0,
+    "s": [
+     [
+      "status              look at the intake",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 166.994,
+    "log": 69535.518,
+    "pad": 2,
+    "s": [
+     [
+      "wrong [1|2|3]       write a program with a mistake in it",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 167.025,
+    "log": 69535.518,
+    "pad": 2,
+    "s": [
+     [
+      "right               write the right program",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 167.056,
+    "log": 69535.518,
+    "pad": 2,
+    "s": [
+     [
+      "write <file>        write a program of your own",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 167.087,
+    "log": 69535.518,
+    "pad": 2,
+    "s": [
+     [
+      "test                compile it and run the public tests",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 167.119,
+    "log": 69535.518,
+    "pad": 2,
+    "s": [
+     [
+      "process <n>         have real deliveries handled, for",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 167.119,
+    "log": 69535.518,
+    "pad": 4,
+    "s": [
+     [
+      "good",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 167.15,
+    "log": 69535.518,
+    "pad": 2,
+    "s": [
+     [
+      "restart             restart the intake (its queue is",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 167.15,
+    "log": 69535.518,
+    "pad": 4,
+    "s": [
+     [
+      "only in memory)",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 167.181,
+    "log": 69535.518,
+    "pad": 2,
+    "s": [
+     [
+      "submit              stop here, and let Turning Point",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 167.181,
+    "log": 69535.518,
+    "pad": 4,
+    "s": [
+     [
+      "find out what broke",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 167.181,
+    "log": 69535.518,
+    "pad": 0,
+    "s": [
+     [
+      "you> ",
+      "d"
+     ],
+     [
+      "wrong 2",
+      "b"
+     ]
+    ],
+    "typed": 1
+   },
+   {
+    "at": 167.21,
+    "log": 69535.55,
+    "pad": 4,
+    "s": [
+     [
+      "run        src/main.rs is written",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 167.931,
+    "log": 69536.35,
+    "pad": 2,
+    "s": [
+     [
+      "S1",
+      "b"
+     ],
+     [
+      " after write_file  4 rows, 8 waiting, 3 messages, kept",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 167.931,
+    "log": 69536.35,
+    "pad": 4,
+    "s": [
+     [
+      "in 111 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 167.938,
+    "log": 69536.379,
+    "pad": 0,
+    "s": [
+     [
+      "src/main.rs is written",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 167.938,
+    "log": 69536.379,
+    "pad": 0,
+    "s": [
+     [
+      "you> ",
+      "d"
+     ],
+     [
+      "test",
+      "b"
+     ]
+    ],
+    "typed": 1
+   },
+   {
+    "at": 168.531,
+    "log": 69538.734,
+    "pad": 4,
+    "s": [
+     [
+      "run        It compiles. Public tests: 4 of 5 pass",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 168.731,
+    "log": 69539.527,
+    "pad": 2,
+    "s": [
+     [
+      "S2",
+      "b"
+     ],
+     [
+      " after build_and_test  4 rows, 8 waiting, 5 messages,",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 168.731,
+    "log": 69539.527,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 111 ms  ",
+      " "
+     ],
+     [
+      "alive",
+      "g"
+     ]
+    ]
+   },
+   {
+    "at": 168.757,
+    "log": 69539.558,
+    "pad": 0,
+    "s": [
+     [
+      "It compiles. Public tests: 4 of 5 pass",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 168.757,
+    "log": 69539.558,
+    "pad": 2,
+    "s": [
+     [
+      "FAILED an accepted item again, written with a leading",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 168.757,
+    "log": 69539.558,
+    "pad": 4,
+    "s": [
+     [
+      "zero: expected `DUPLICATE 5`, got `APPLY 5 500`",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 168.757,
+    "log": 69539.558,
+    "pad": 0,
+    "s": [
+     [
+      "you> ",
+      "d"
+     ],
+     [
+      "restart",
+      "b"
+     ]
+    ],
+    "typed": 1
+   },
+   {
+    "at": 168.951,
+    "log": 69539.79,
+    "pad": 4,
+    "s": [
+     [
+      "run        The intake was restarted.",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 169.631,
+    "log": 69540.601,
+    "pad": 2,
+    "s": [
+     [
+      "S3",
+      "b"
+     ],
+     [
+      " after restart_intake  4 rows, 0 waiting, 7 messages,",
+      " "
+     ]
+    ],
+    "mark": "r",
+    "markAt": 169.631
+   },
+   {
+    "at": 169.631,
+    "log": 69540.601,
+    "pad": 4,
+    "s": [
+     [
+      "kept in 84 ms  ",
+      " "
+     ],
+     [
+      "8 accepted deliveries are gone; the",
+      "r"
+     ]
+    ],
+    "mark": "r",
+    "markAt": 169.631
+   },
+   {
+    "at": 169.631,
+    "log": 69540.601,
+    "pad": 4,
+    "s": [
+     [
+      "process that held the queue was replaced",
+      "r"
+     ]
+    ],
+    "mark": "r",
+    "markAt": 169.631
+   },
+   {
+    "at": 169.631,
+    "log": 69540.633,
+    "pad": 0,
+    "s": [
+     [
+      "The intake was restarted.",
+      " "
+     ]
+    ]
+   },
+   {
+    "at": 169.631,
+    "log": 69540.633,
+    "pad": 0,
+    "s": [
+     [
+      "you> ",
+      "d"
+     ],
+     [
+      "submit",
+      "b"
+     ]
+    ],
+    "typed": 1
+   },
+   {
+    "at": 169.631,
+    "log": 69540.633,
+    "pad": 4,
+    "s": [
+     [
+      "run        handed in",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 169.631,
+    "log": 69540.634,
+    "pad": 4,
+    "s": [
+     [
+      "run stops: it handed its work in",
+      "d"
+     ]
+    ]
+   },
+   {
+    "at": 169.466,
+    "log": 69559.479,
+    "pad": 0,
+    "s": [
+     [
+      "diagnosis:",
+      "b"
+     ],
+     [
+      " ",
+      " "
+     ],
+     [
+      "Both broke: the machine, and the thinking.",
+      "b"
+     ]
+    ],
+    "mark": "w",
+    "markAt": 169.466
+   }
+  ],
+  "typed": 166.03100000000003,
+  "end": {
+   "name": 172.46600000000004,
+   "line": 173.47600000000003
+  }
+ }
+}

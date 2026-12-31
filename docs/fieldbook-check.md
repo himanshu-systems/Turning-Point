@@ -18,11 +18,11 @@ Read this first. The rest of the page is the better news.
 
 | Page | Asked | Why it is open |
 |---|---|---|
-| U4, 28, 35 | 10 to 20 runs of a real agent, and the ones that failed by themselves rescued | Open models ran in the simulator only, to choose one. A runner of a private repository is too small for a model beside a cluster. `lab/study.py` implements the [live protocol](real-recovery.md) |
-| U5, 38 | "rescued / failed runs tried", KEEP and RESET per save of a real model | follows from the line above. **No rate of ours says how often this helps** |
+| U4, 28, 35 | 10 to 20 runs of a real agent, and the ones that failed by themselves rescued | the study of ten is still running, with a small open model on real Virtax. 2 of 10 have finished: both failed by themselves and [both were rescued](real-recovery-case-study.md). Of 3 trial runs before it, with fewer tries, [none was](real-recovery.md#what-three-runs-showed) |
+| U5, 38 | "rescued / failed runs tried", KEEP and RESET per save of a real model | trial runs: 0 of 3 rescued, KEEP 0 of 5 tries, RESET 0 of 6. The study so far: 2 of 2, KEEP 2 of 24, RESET 1 of 24, per save in the [journals](../evidence/natural/study.md). Too few to say how often this helps. **No rate of ours does** |
 | U4, 28, 31 | a second person installs it from the README | nobody has yet. A new clone was built and run here, and every `live` job starts from an empty computer |
 | U5, 35 | save and fork times of the team's own server | the times in the README are those of a GitHub runner |
-| 31 | who did what, the video, the Discord channel | for the team |
+| 31 | who did what, the Discord channel, handing in | for the team |
 
 ## The five update pages
 
@@ -90,11 +90,11 @@ Read this first. The rest of the page is the better news.
 |---|---|---|---|
 | 18 | no secrets in a machine, no way out, no way to a sibling | live | no network card at all; T10 tries the addresses from the computer first, so silence means something |
 | 18 | encrypt, redact, expire | other | everything in these machines is made up, so there is nothing to hide. Do not put real data in |
-| 19 | newest first, equal tries, stop at the first that passes; or the whole grid | sim | Full study traversal and post-gate fallback have simulator regression tests. Live rerun pending |
+| 19 | newest first, equal tries, stop at the first that passes; or the whole grid | live | `--all` ran the whole grid of one save in `evidence/natural-pilot`. More than one save, and going on after a failed gate, have tests in the simulator only |
 | 19 | the next candidate if one does not open | live | T02, last part |
 | 20 | the kinds of outcome, kept apart; counts with their intervals | live | page of a run; `tp tally` |
 | 20 | work kept, cost, time | live | "What was kept" and the counts on the page of a run. Tokens, not money |
-| 21 | five gates, each on its own copy | live | `gated` in a journal; `check.py` counts the machines |
+| 21 | five gates on fresh copies | live | three copies: the second and third gate share one, since the third only goes on where the second has looked. `gated` in a journal |
 | 21 | programs that cheat | live | T07 |
 | 22 | freeze the candidate first, hand over one that still waits, finish once | live | T09 |
 | 23 | write down the wish before the deed; take one lost machine back, never guess between two | live | T05 |
@@ -113,7 +113,7 @@ Read this first. The rest of the page is the better news.
 | 26 | T01 to T10 | live | `selftest.json` |
 | 27 | caps, and no half pair | sim | a pair begins only if both fit into the tokens left |
 | 28 | gates G0 to G2 | live / open | with a script as the model. With a real one: see the top |
-| 29 | the recording plan | open | the script is [video.md](video.md) |
+| 29 | the recording plan | other | a film of 3 minutes made as code from the records, [film/](../film/README.md), and an earlier one, [video/](../video/README.md). [video.md](video.md) is the script for a live recording |
 | 30 | a judge picks, changes the seed, or takes a save away | live | `challenge`, `--seed`, `--without` |
 | 31 | pins, licenses, what was there before, cleanup | done | base images by digest, `Cargo.lock`, README, `tp gc` |
 | 35 | everything needed to check it without a key | done | `evidence/` |

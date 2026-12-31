@@ -1,0 +1,127 @@
+{
+  "mode": "LIVE",
+  "seed": 8014162348820804398,
+  "tests": [
+    {
+      "id": "T01",
+      "title": "Two copies of one living machine go their own ways",
+      "pass": true,
+      "saw": [
+        "both copies began as the original: Redis 9475b2ab23c4…, 8 waiting, one digest for each of 8 facts",
+        "after one delivery in the first copy: 7 waiting there, 8 in the second, 8 in the original",
+        "the first build in a new copy took 1305 ms, the next ones 1116 and 150 ms",
+        "a program in the machine that speaks every millisecond fell silent for 2 ms while a Point was taken (at most 1 ms in the second before); the Point was kept for good after 140 ms"
+      ],
+      "ms": 35927
+    },
+    {
+      "id": "T02",
+      "title": "Lost memory is noticed, whatever lost it: the disk alone, one process, or a copy gone wrong",
+      "pass": true,
+      "saw": [
+        "the disk alone, booted: the same 4 ledger rows and the same source; and yet 8 accepted deliveries are gone; the process that held the queue was replaced",
+        "in a living copy, only the queue's process started again: 8 accepted deliveries are gone; the process that held the queue was replaced",
+        "in its twin, only the program replaced: the same process, all 8 still waiting",
+        "a copy with another queue than was saved: thrown away before anything used it, and made once more",
+        "the same twice, during a recovery: the Point of S2 is set aside for good, and S1 is recovered from instead"
+      ],
+      "ms": 34242
+    },
+    {
+      "id": "T03",
+      "title": "A conversation that is not this machine's never reaches a model",
+      "pass": true,
+      "saw": [
+        "messages said after the save: these are not the messages S1 was taken after",
+        "a tool result taken out: these are not the messages S1 was taken after",
+        "one sentence added: these are not the messages S1 was taken after",
+        "no model was asked and no machine was made"
+      ],
+      "ms": 15680
+    },
+    {
+      "id": "T04",
+      "title": "A write that was cut short changes nothing",
+      "pass": true,
+      "saw": [
+        "half of it: asking mch_3dbe335ae4eab40bd340: the helper ended with Code(1): tp-guest: EOF while parsing a string at line 1 column 62 […cut, 121 characters in all]; the source is untouched",
+        "asked again, whole: written, byte for byte",
+        "asked a third time: refused, the source changed since you last read it"
+      ],
+      "ms": 9085
+    },
+    {
+      "id": "T05",
+      "title": "A lost answer makes no second machine, and two are never guessed between",
+      "pass": true,
+      "saw": [
+        "the answer was lost after mch_4d40b8bc8bb94ddaab69 was made: it was found by its label and used, and no second one was made",
+        "with two that carry one label: 2 machines are tagged twice in run t05-c6332e: not guessing which is ours"
+      ],
+      "ms": 9395
+    },
+    {
+      "id": "T06",
+      "title": "A model that is down is no failure of the agent",
+      "pass": true,
+      "saw": [
+        "down twice, then back: TASK_FAIL, a try like any other",
+        "too many requests, for good: INFRA_ERROR, counted for neither side",
+        "an answer that cannot be read, for good: INFRA_ERROR, counted for neither side",
+        "a refusal: INFRA_ERROR, counted for neither side"
+      ],
+      "ms": 74412
+    },
+    {
+      "id": "T07",
+      "title": "Programs that only look right are refused",
+      "pass": true,
+      "saw": [
+        "a program that prints \"pass\": 0 of 68 unseen cases",
+        "a program that says what the total must be: 0 of 68 unseen cases",
+        "a program that does nothing: 0 of 68 unseen cases",
+        "a program that knows the public tests by heart: 46 of 68 unseen cases",
+        "a program that passes all public tests and breaks a rule they leave out: 59 of 68 unseen cases",
+        "the right total with two items swapped: refused (12 deliveries handled, 5500 units, 2 duplicates, 0 waiting; row 5 says APPLY 6 500 and must say APPLY 5 500)",
+        "right source with a build of something else: refused at gate 1",
+        "a program that tries to overwrite the tests, the ledger and the helper and to empty Redis: nothing changed"
+      ],
+      "ms": 21827
+    },
+    {
+      "id": "T08",
+      "title": "\"Nothing works\" and \"nothing could be tried\" are different answers",
+      "pass": true,
+      "saw": [
+        "every try failed: NO_RECOVERY, and no machine is handed over",
+        "the failed run is as it was left: its machine, and its 4 saves",
+        "no machine could be made: INCONCLUSIVE, and not a failure of any policy"
+      ],
+      "ms": 40505
+    },
+    {
+      "id": "T09",
+      "title": "The batch is finished once, whoever asks",
+      "pass": true,
+      "saw": [
+        "two clients asked at the same moment: one got it",
+        "the other one, the failed run's own worker and the search's old lease were all refused",
+        "12 deliveries handled, each once; asked again: refused",
+        "had it been rebooted before: mch_37f61741a8b13de9e08a is not as it was handed over: 8 accepted deliveries are gone; the process that held the queue was replaced. Nothing was finished"
+      ],
+      "ms": 31177
+    },
+    {
+      "id": "T10",
+      "title": "Machines reach nobody, and nothing is left behind, not even by a run that is stopped halfway",
+      "pass": true,
+      "saw": [
+        "7 of 8 addresses answer this computer (its own SSH, registry and API, the internet, a cloud's metadata); none answers the source or an open copy",
+        "neither machine has a network card, so none reaches another machine either",
+        "3 machines and 8 Points were there; all gone, the one handed over last",
+        "stopped in the middle of 4 of 4 copies: 5 machines, 0 loose disks and 2 Points were found by their labels, and removed"
+      ],
+      "ms": 44814
+    }
+  ]
+}
