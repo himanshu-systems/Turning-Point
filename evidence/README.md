@@ -1,6 +1,6 @@
 # Evidence
 
-All journals here were made on real Virtax. Run `./verify.sh` from the repository root to check them. `live-main/` and `natural-pilot/` are from the present code; the other two directories with runs are older. The study of ten runs with a real model is still running.
+All journals here were made on real Virtax. Run `./verify.sh` from the repository root to check them. `live-main/`, `natural/` and `natural-pilot/` are from the present code; the other two directories with runs are older.
 
 ## `live/`: planted failures, sealed ones, and the self-test
 
@@ -24,6 +24,22 @@ and the whole Point. In `split-1822b1` the best save was taken away first. `hope
 [Run 52817420279](https://github.com/himanshu-systems/Virtax/actions/runs/52817420279), of commit `c8fa18d`, on 30 December 2026, on a
 runner with 2 CPUs and 7 GiB: 33 journals, 2116 checks. The journals were taken out of that job's log. The pages and the tally were made
 from them with the present program. This is the run that the film shows.
+
+## `natural/`: the study of ten runs of a real model, 2 of 10 so far
+
+**Not finished.** The seeds 301 to 310 and all limits were fixed before the first run ([`plan.json`](natural/plan.json)). These are the two that
+finished first, 302 and 305; [`study.md`](natural/study.md) lists the others as missing until they are done. Every one is added here, rescued or not.
+
+| File | What it is |
+|---|---|
+| `plan.json`, `attempts.jsonl` | what was planned, and how each attempt ended |
+| `study.md` | the results, counted from the journals |
+| `natural-…/journal.jsonl`, `report.html` | every event of a run, and its page |
+| `natural-…/recovered/` | the repaired source and its patch, if there was a rescue |
+
+[Run 52971358779](https://github.com/himanshu-systems/Virtax/actions/runs/52971358779), of commit `cbf5fc2`, on 31 December 2026:
+`Qwen3.5-4B` (Q4_K_M), each seed on its own runner with 2 CPUs and 7.7 GiB. Both failed by themselves and both were rescued.
+[One of them, step by step](../docs/real-recovery-case-study.md).
 
 ## `natural-pilot/`: three runs of a real model, nothing planted
 

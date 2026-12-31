@@ -1,0 +1,23 @@
+{
+  "smoke": false,
+  "scenario": "natural",
+  "model": "local:qwen3.5-4b",
+  "seeds": [
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310
+  ],
+  "tries": 6,
+  "depth": 2,
+  "turns": 8,
+  "tokens": 8000,
+  "budget": 192000,
+  "seconds": 1500
+}

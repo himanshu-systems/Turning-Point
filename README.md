@@ -28,7 +28,7 @@ After every action of the agent, the machine and the conversation are saved toge
 4. **Five gates**, on three fresh copies, decide whether anything is handed back.
 5. **It says what broke:** the machine, the thinking, both, or neither. If the counts do not separate them, it says that instead.
 
-The failed run stays as it was. There is [a film of 2 minutes 46](video/README.md), made from the records of these runs. [How it works](docs/how-it-works.md) has the details, [what else is there](docs/rivals.md) compares it
+The failed run stays as it was. There is [a film of 3 minutes](film/README.md), made from the records of these runs. [How it works](docs/how-it-works.md) has the details, [what else is there](docs/rivals.md) compares it
 with other projects, and [the fieldbook, page by page](docs/fieldbook-check.md) holds this repository against the plan it was built from.
 
 ## What was measured
@@ -75,14 +75,20 @@ numbers do not say](evidence/resources/summary.md).
 How long a Point holds the program still was measured with a program in the machine that speaks every millisecond. It fell
 silent for 37 ms and, in another job, 149 ms with 2 CPUs; for 32 and 47 ms with 4.
 
-**A real model on real Virtax, nothing planted: 3 runs, 3 failures, 0 of 3 rescued.** A small open model, `Qwen3.5-4B` (Q4_K_M), beside the
+**A real model on real Virtax, nothing planted: real failures, and real rescues.** The study of ten runs, the seeds 301 to 310, is still
+running. The first 2 to finish both failed by themselves, with all 5 public tests passed, and **both were rescued**: 68 of 68 unseen cases, five gates,
+all 12 deliveries. One was rescued with the old conversation, one with a clean one, after 24 and 14 minutes. That took many tries: 3 of 48
+from the saves passed, and 0 of 12 fresh starts. [One rescue, step by step](docs/real-recovery-case-study.md), [the study so
+far](evidence/natural/study.md).
+
+**Three trial runs before it, with fewer tries: 3 failures, 0 of 3 rescued.** The same small open model, `Qwen3.5-4B` (Q4_K_M), beside the
 cluster on 2 CPUs. In two of the runs its code passed all 5 public tests, and 52 and 53 of 68 unseen cases. What was left wrong are rules
 that the README of the task states and no public test covers. None of 11 further tries got everything right (0 of 5 with the old
 conversation, 0 of 6 with a clean one), nor did 3 fresh starts, so **nothing was handed back**. Two of the three were
 stopped at 75 minutes, before they had made all their tries. [All of it, and why](docs/real-recovery.md#what-three-runs-showed).
 
-**Not measured yet: how often this rescues a real agent.** Three runs of one small model do not say, and the study of ten is
-still running. In the simulator, `gemma-4-12b` did the task by itself in 3 of 3 runs, `gpt-oss-20b` in 3 of 4, and `gemma-4-e2b` failed 3 of 3, with
+**Not measured yet: how often this rescues a real agent.** Two runs of a study that is not finished do not say,
+and one small model never will. In the simulator, `gemma-4-12b` did the task by itself in 3 of 3 runs, `gpt-oss-20b` in 3 of 4, and `gemma-4-e2b` failed 3 of 3, with
 none of its 36 further tries passing.
 
 ## Run it

@@ -1,7 +1,35 @@
 # Natural recovery study
 
-**Status: the study of 10 runs is under way** ([workflow `study`](../.github/workflows/study.yml), the seeds 301 to 310). Three pilot runs with a real model on real Virtax have. All three failed and
-none was rescued. A successful smoke test only verifies the analysis pipeline.
+**Status: the study of 10 runs is under way** ([workflow `study`](../.github/workflows/study.yml), the seeds 301 to 310). Two of the ten have finished: both agents failed by themselves, and both were rescued. Three pilot
+runs before it, with fewer tries, failed too, and none of those was rescued. A successful smoke test only verifies the analysis pipeline.
+
+## The study so far: 2 of 10
+
+Counted from the journals by `lab/study.py`: [study.md](../evidence/natural/study.md). These are the two that finished first, so they are not a fair
+sample of the ten.
+
+| Measured | Result |
+|---|---|
+| Runs finished | 2 of 10 |
+| Did the job by itself | 0 of 2 |
+| Failed by itself | 2 of 2, both with 5 of 5 public tests passed |
+| Rescued, handed over and finished right | **2 of 2** |
+| By KEEP / RESET / GRAFT | 1 / 1 / 0 |
+| Failures of Virtax or of the model's server | 0 |
+| KEEP tries that passed, all saves | 2 of 24 |
+| RESET tries that passed, all saves | 1 of 24 |
+| Fresh starts from S0 that passed | 0 of 12 |
+| Median time from the failure to a verified machine | 19.1 minutes (14.0 and 24.1) |
+| Tokens read / written | 784,405 / 61,259 |
+
+| Seed | Its own run | Unseen cases | What was wrong | Rescued by |
+|---|---|---|---|---|
+| [302](../evidence/natural/natural-00012e/report.html) | 5 of 5 public tests, handled the 8 deliveries, out of turns | 62 of 68 | never answered `CONFLICT` | KEEP, the 9th try |
+| [305](../evidence/natural/natural-000131/report.html) | 5 of 5 public tests, handed in with 8 deliveries waiting | 59 of 68 | took `+5` for a number | RESET, the 3rd try: [step by step](real-recovery-case-study.md) |
+
+The model file is the same as in the pilot. Each run had a GitHub runner of its own (2 CPUs, 7.7 GiB, no graphics card) with the cluster and the model side by
+side. The server ran with `--no-repack --cache-ram 512 --spec-type ngram-simple`: it guesses ahead from text it has
+already seen, and the model still decides every token.
 
 ## What three runs showed
 

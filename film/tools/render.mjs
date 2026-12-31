@@ -1,0 +1,11 @@
+// node tools/render.mjs stills <folder> 1.5 20 ...     pictures at these seconds
+// node tools/render.mjs film <file.mp4> [from to]      the picture track, without sound
+import path from 'node:path'; import {createRequire} from 'node:module'; import {fileURLToPath} from 'node:url'; import fs from 'node:fs';
+const H = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), need = createRequire(path.join(H, 'scenes/index.tsx')), {bundle} = need('@remotion/bundler'), R = need('@remotion/renderer');
+const exe = process.env.CHROME ?? '/opt/pw-browsers/chromium', chrome = fs.existsSync(exe) ? {browserExecutable: exe, chromeMode: 'chrome-for-testing'} : {}, [mode, out, ...rest] = process.argv.slice(2), t0 = Date.now();
+const bundled = path.join(H, 'renders/.bundle-' + process.pid); process.on('exit', () => fs.rmSync(bundled, {recursive: true, force: true}));
+const serveUrl = await bundle({entryPoint: path.join(H, 'scenes/index.tsx'), publicDir: path.join(H, 'raw/pub'), outDir: bundled, symlinkPublicDir: true}), composition = await R.selectComposition({serveUrl, id: 'film', ...chrome});
+if (mode === 'stills') { fs.mkdirSync(out, {recursive: true}); const q = [...rest]; await Promise.all([0, 1, 2].map(async () => { const b = await R.openBrowser('chrome', chrome); while (q.length) { const s = q.shift(); await R.renderStill({composition, serveUrl, frame: Math.round(s * composition.fps), output: path.join(out, String(s).padStart(5, '0') + '.jpg'), imageFormat: 'jpeg', jpegQuality: 92, puppeteerInstance: b, ...chrome}); } await b.close({silent: true}); })); }
+else { let last = 0; const frameRange = rest.length ? [Math.round(rest[0] * composition.fps), Math.min(composition.durationInFrames, Math.round(rest[1] * composition.fps)) - 1] : null;
+	await R.renderMedia({composition, serveUrl, codec: 'h264', outputLocation: out, muted: true, crf: 17, imageFormat: 'jpeg', jpegQuality: 95, colorSpace: 'bt709', pixelFormat: 'yuv420p', concurrency: Number(process.env.JOBS ?? 3), x264Preset: 'medium', frameRange, ...chrome, onProgress: ({renderedFrames: n}) => { if (n - last >= 600) { last = n; console.log(n, 'frames', Math.round((Date.now() - t0) / 1000), 's'); } }}); }
+console.log('done', Math.round((Date.now() - t0) / 1000), 's'); process.exit(0);

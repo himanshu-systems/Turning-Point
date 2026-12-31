@@ -18,8 +18,8 @@ Read this first. The rest of the page is the better news.
 
 | Page | Asked | Why it is open |
 |---|---|---|
-| U4, 28, 35 | 10 to 20 runs of a real agent, and the ones that failed by themselves rescued | 3 runs of a small open model on real Virtax: all failed, [none was rescued](real-recovery.md#what-three-runs-showed). On a runner with 2 CPUs, a run with only four tries took 43 minutes, and two more were stopped at 75. `lab/study.py` implements the study of ten; it is still running |
-| U5, 38 | "rescued / failed runs tried", KEEP and RESET per save of a real model | 0 of 3 rescued; KEEP 0 of 5 tries, RESET 0 of 6. Too few to say how often this helps. **No rate of ours does** |
+| U4, 28, 35 | 10 to 20 runs of a real agent, and the ones that failed by themselves rescued | the study of ten is still running, with a small open model on real Virtax. 2 of 10 have finished: both failed by themselves and [both were rescued](real-recovery-case-study.md). Of 3 trial runs before it, with fewer tries, [none was](real-recovery.md#what-three-runs-showed) |
+| U5, 38 | "rescued / failed runs tried", KEEP and RESET per save of a real model | trial runs: 0 of 3 rescued, KEEP 0 of 5 tries, RESET 0 of 6. The study so far: 2 of 2, KEEP 2 of 24, RESET 1 of 24, per save in the [journals](../evidence/natural/study.md). Too few to say how often this helps. **No rate of ours does** |
 | U4, 28, 31 | a second person installs it from the README | nobody has yet. A new clone was built and run here, and every `live` job starts from an empty computer |
 | U5, 35 | save and fork times of the team's own server | the times in the README are those of a GitHub runner |
 | 31 | who did what, the Discord channel, handing in | for the team |
@@ -113,7 +113,7 @@ Read this first. The rest of the page is the better news.
 | 26 | T01 to T10 | live | `selftest.json` |
 | 27 | caps, and no half pair | sim | a pair begins only if both fit into the tokens left |
 | 28 | gates G0 to G2 | live / open | with a script as the model. With a real one: see the top |
-| 29 | the recording plan | other | a film made as code from the records, [video/](../video/README.md). [video.md](video.md) is the script for a live recording |
+| 29 | the recording plan | other | a film of 3 minutes made as code from the records, [film/](../film/README.md), and an earlier one, [video/](../video/README.md). [video.md](video.md) is the script for a live recording |
 | 30 | a judge picks, changes the seed, or takes a save away | live | `challenge`, `--seed`, `--without` |
 | 31 | pins, licenses, what was there before, cleanup | done | base images by digest, `Cargo.lock`, README, `tp gc` |
 | 35 | everything needed to check it without a key | done | `evidence/` |

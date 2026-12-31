@@ -1,6 +1,6 @@
 # A live recording, 2 minutes 55
 
-There is a finished film, made as code: [`video/`](../video/README.md). This is the script for recording the program itself instead,
+There is a finished film, made as code: [`film/`](../film/README.md). This is the script for recording the program itself instead,
 or for showing it to a judge live.
 
 The limit is 3 minutes, and only the technology is judged. So: one terminal, one browser tab, no slides, no music.
