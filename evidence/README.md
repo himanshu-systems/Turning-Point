@@ -1,6 +1,6 @@
 # Evidence
 
-The archived journals were generated on real Virtax before the latest recovery and study changes. Run `./verify.sh` from the repository root to check them. The new live study has no published results yet.
+All journals here were made on real Virtax. Run `./verify.sh` from the repository root to check them. `live-main/` is from the present code; the other two directories are older. The study with a real model has no published results yet.
 
 ## `live/`: planted failures, sealed ones, and the self-test
 
@@ -18,6 +18,12 @@ runner with 2 CPUs and 7 GiB of memory.
 
 The runs `split-e531b9`, `quiet-…` and `files-only-…` also have the controls: the same right code with only the files, only the disk,
 and the whole Point. In `split-1822b1` the best save was taken away first. `hopeless-d53ec2` was stopped with Ctrl-C.
+
+## `live-main/`: the same with the present code
+
+[Run 52817420279](https://github.com/himanshu-systems/Virtax/actions/runs/52817420279), of commit `c8fa18d`, on 30 December 2026, on a
+runner with 2 CPUs and 7 GiB: 33 journals, 2116 checks. The journals were taken out of that job's log. The pages and the tally were made
+from them with the present program. This is the run that the film shows.
 
 ## `live-4-cpus/`: the same a day earlier, on a bigger computer
 

@@ -1,0 +1,32 @@
+[
+  {
+    "run": "sealed-775bcb",
+    "sealed": "57738d4715184e120780a68ebb295763e23f44900ad1beb4726735f133ffe50f",
+    "opened": "both seed 0x82f821fc49775bcb salt f9d8de54c17ba956",
+    "planted": "the agent has a wrong rule, and restarts the intake in the hope that this helps",
+    "found": "BOTH",
+    "status": "OPEN_CHECKED",
+    "headline": "Both broke: the machine, and the thinking.",
+    "right": true
+  },
+  {
+    "run": "sealed-7a6858",
+    "sealed": "8991ca630f8b9439161f24f6489a2965d53a7d4f07d6b646b792d1e5b0d62b26",
+    "opened": "wrong-rows seed 0xe63bd40db77a6858 salt efc19237c8bc4c29",
+    "planted": "the agent handles deliveries with a wrong build: the ledger, which is only appended to, is wrong for good",
+    "found": "BOTH",
+    "status": "OPEN_CHECKED",
+    "headline": "Both broke: the machine, and the thinking.",
+    "right": true
+  },
+  {
+    "run": "sealed-5cb7b8",
+    "sealed": "8fac44d3619ad59a78599af10bfb5bb7b4978ea020fa7f67e8ec19f4b4487cd7",
+    "opened": "lost-queue seed 0x7ff097c2ad5cb7b8 salt babf81ec4fb296d4",
+    "planted": "the agent repairs the code, then restarts the intake: eight accepted deliveries are gone from memory",
+    "found": "MACHINE",
+    "status": "OPEN_CHECKED",
+    "headline": "The machine broke, not the thinking. The code was right.",
+    "right": true
+  }
+]
