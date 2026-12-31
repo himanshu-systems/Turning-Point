@@ -12,8 +12,8 @@ look=(-fa 'Geist Mono' -fs 21 -bg '#0b0f0e' -fg '#d6dedb' -bw 0 -b 26 +sb -u8 -x
 cd "$out"; : >left.log
 printf 'PS1="\\[\\e[1;38;5;79m\\]\\$\\[\\e[0m\\] "; cd %q; clear\n' "$out" >rc
 sim=; [ -z "${REHEARSE:-}" ] || sim=' --backend sim'
-xterm "${look[@]}" -geometry 98x37+0+0 -e script -qf --log-timing left.timing --log-out left.log -c "bash --noprofile --rcfile $out/rc" & started+=($!)
-xterm "${look[@]}" -geometry 48x37+1744+0 -e "$here/queue.sh" "$out/left.log" & started+=($!)
+xterm "${look[@]}" -geometry 98x31+0+0 -e script -qf --log-timing left.timing --log-out left.log -c "bash --noprofile --rcfile $out/rc" & started+=($!)
+xterm "${look[@]}" -geometry 48x31+1744+0 -e "$here/queue.sh" "$out/left.log" & started+=($!)
 sleep 2; xdotool mousemove 300 700; sleep .5
 ffmpeg -y -v error -f x11grab -framerate 30 -video_size 2560x1440 -draw_mouse 0 -i "$DISPLAY" -c:v libx264 -preset ultrafast -crf 8 -g 60 -pix_fmt yuv420p raw.mkv & film=$!
 at() { echo "$(date +%s.%N) $*" >>marks; }
