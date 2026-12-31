@@ -1,0 +1,128 @@
+{
+  "lines": [
+    {
+      "run": "natural-0000c9",
+      "mode": "LIVE",
+      "model": "qwen3.5-4b (requested), temperature 0.7",
+      "scripted": false,
+      "planted": null,
+      "ended": "it handed its work in",
+      "valid": true,
+      "machine": "alive",
+      "machine_broke": false,
+      "code_right": false,
+      "passed": false,
+      "status": "NO_RECOVERY",
+      "headline": "Not separable: these counts do not say.",
+      "handed": null,
+      "finished": null,
+      "base": "S5",
+      "keep": {
+        "passed": 0,
+        "of": 2
+      },
+      "reset": {
+        "passed": 0,
+        "of": 2
+      },
+      "over": {
+        "passed": 0,
+        "of": 2
+      },
+      "spoiled": 0,
+      "run_tokens": 1400,
+      "try_tokens": 5949
+    },
+    {
+      "run": "natural-0000ca",
+      "mode": "LIVE",
+      "model": "qwen3.5-4b (requested), temperature 0.7",
+      "scripted": false,
+      "planted": null,
+      "ended": "somebody stopped it",
+      "valid": false,
+      "machine": "alive",
+      "machine_broke": false,
+      "code_right": false,
+      "passed": false,
+      "status": "CANCELLED",
+      "headline": "no diagnosis",
+      "handed": null,
+      "finished": null,
+      "base": "S6",
+      "keep": {
+        "passed": 0,
+        "of": 1
+      },
+      "reset": {
+        "passed": 0,
+        "of": 2
+      },
+      "over": {
+        "passed": 0,
+        "of": 0
+      },
+      "spoiled": 0,
+      "run_tokens": 3463,
+      "try_tokens": 12276
+    },
+    {
+      "run": "natural-0000cb",
+      "mode": "LIVE",
+      "model": "qwen3.5-4b (requested), temperature 0.7",
+      "scripted": false,
+      "planted": null,
+      "ended": "its turns are used up",
+      "valid": true,
+      "machine": "alive",
+      "machine_broke": false,
+      "code_right": false,
+      "passed": false,
+      "status": "SEARCHING",
+      "headline": "no diagnosis",
+      "handed": null,
+      "finished": null,
+      "base": "S7",
+      "keep": {
+        "passed": 0,
+        "of": 2
+      },
+      "reset": {
+        "passed": 0,
+        "of": 2
+      },
+      "over": {
+        "passed": 0,
+        "of": 1
+      },
+      "spoiled": 0,
+      "run_tokens": 1896,
+      "try_tokens": 9602
+    }
+  ],
+  "began": 3,
+  "valid": 2,
+  "passed": 0,
+  "failed": 2,
+  "machine_broke": 0,
+  "code_right_but_machine_broke": 0,
+  "without_model": 0,
+  "with_model": 0,
+  "nothing": 2,
+  "keep": {
+    "passed": 0,
+    "of": 4
+  },
+  "reset": {
+    "passed": 0,
+    "of": 4
+  },
+  "over": {
+    "passed": 0,
+    "of": 3
+  },
+  "reset_better": 0,
+  "keep_better": 0,
+  "level": 2,
+  "sign_test": 1.0
+}

@@ -1,9 +1,62 @@
 # Natural recovery study
 
-**Status — configured, awaiting live results.** The checked-in Virtax journals use planted tasks.
-A successful smoke test only verifies the analysis pipeline.
+**Status: the study of 10 runs has not been made yet.** Three pilot runs with a real model on real Virtax have. All three failed and
+none was rescued. A successful smoke test only verifies the analysis pipeline.
 
-## Run on an existing Linux Virtax lab
+## What three runs showed
+
+31 December 2026, commit `756edc0`, [workflow `pilot`](../.github/workflows/pilot.yml),
+[run 52903824178](https://github.com/himanshu-systems/Virtax/actions/runs/52903824178). The seeds 201, 202 and 203 were written into the workflow
+before it ran, and nothing was planted. Every run that was started is in [`evidence/natural`](../evidence/natural/tally.md).
+
+| | |
+|---|---|
+| Model | `unsloth/Qwen3.5-4B-GGUF`, Q4_K_M, sha-256 `00fe7986ff5f…69ef11a4`, temperature 0.7, served by `lab/model.sh` with `--no-repack --cache-ram 0` |
+| Computer | one GitHub runner for each run: 2 CPUs, 7.6 GiB, with the cluster and the model side by side. The model wrote 3 to 4.6 tokens a second |
+| Limits | 8 turns, 8,000 tokens and 900 s a try; 2 KEEP and 2 RESET from the newest eligible save; 2 fresh starts; 75 minutes in all |
+
+| Measured | Result |
+|---|---|
+| Runs of the agent | 3 |
+| Did the job by itself | 0 of 3 |
+| Failed by itself | 3 of 3, two of them with 5 of 5 public tests passed |
+| Machine still alive at the end | 3 of 3 |
+| Rescued | **0 of 3** |
+| Tries with the old conversation (KEEP) that passed | 0 of 5 |
+| Tries with a clean one (RESET) that passed | 0 of 6 |
+| GRAFT | not possible: no save held right code |
+| Fresh starts from S0 that passed | 0 of 3; none of them compiled |
+| Said "no recovery" after all its tries | 1 (201) |
+| Stopped at 75 minutes | 2 (202 in its fourth try, 203 in its second fresh start) |
+| Failures of Virtax or of the model's server | 0 |
+| Time to a recovery | none, since there was no recovery |
+| Tokens written / read | 35,078 / 327,776, of which 278,429 came from the cache |
+
+| Seed | Its own run | Unseen cases | KEEP | RESET | Fresh starts |
+|---|---|---|---|---|---|
+| 201 | 5 of 5 public tests, handled the 8 deliveries, handed in | 52 of 68 | 58, 52 | 52, 52 | does not compile, twice |
+| 202 | 3 of 5 public tests, out of turns | 46 of 68 | 46 | 1, 46 | not reached |
+| 203 | 5 of 5 public tests, handled the 8 deliveries, out of turns | 53 of 68 | 59, 53 | 62, 46 | does not compile, once |
+
+**Why the code was wrong.** In 201 and 203 every case that failed breaks a rule that the README of the task states and no public test
+covers:
+
+- `+5` must be refused. Rust's own `parse` accepts it: 9 cases in each run.
+- The same item with other units is a `CONFLICT`. The program never answered that: 6 cases in each run.
+- Units may use all 64 bits. The program of 201 had them in an `i64`: 1 case.
+
+**Why no try repaired it.** The tries repaired parts. In 203 the first KEEP got `CONFLICT` right and left `+5` wrong; the first RESET got `+5` right and
+left `CONFLICT` wrong. No single try did both. Turning Point tells a new try that the independent check failed, and never which cases, since a
+model could then write its program around them. For a model of this size that hint was not enough. The clean conversation
+did no better than the old one, and nothing points to the machine, so the diagnosis of 201 is "Not separable: these counts do not say".
+
+**What this does show.** Passing the public tests was not enough to be handed back, in two runs out of two. The program went on refusing for
+as long as it ran, and it kept the machine alive with real, slow model calls in it.
+
+**What it does not show.** How often a rescue works. Three runs of one small model with two tries a side cannot say that, and two of
+them were cut short. It also shows no benefit from saving memory: these agents never lost it.
+
+## Run the study on an existing Linux Virtax lab
 
 Use the disposable server described in the [README](../README.md). Keep credentials on the host.
 Run one study at a time on an isolated cluster. A seed identifies a machine label, so clean up

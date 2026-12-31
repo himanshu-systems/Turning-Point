@@ -1,6 +1,6 @@
 # Evidence
 
-All journals here were made on real Virtax. Run `./verify.sh` from the repository root to check them. `live-main/` is from the present code; the other two directories are older. The study with a real model has no published results yet.
+All journals here were made on real Virtax. Run `./verify.sh` from the repository root to check them. `live-main/` and `natural/` are from the present code; the other two directories with runs are older. The study of ten runs with a real model has not been made yet.
 
 ## `live/`: planted failures, sealed ones, and the self-test
 
@@ -24,6 +24,13 @@ and the whole Point. In `split-1822b1` the best save was taken away first. `hope
 [Run 52817420279](https://github.com/himanshu-systems/Virtax/actions/runs/52817420279), of commit `c8fa18d`, on 30 December 2026, on a
 runner with 2 CPUs and 7 GiB: 33 journals, 2116 checks. The journals were taken out of that job's log. The pages and the tally were made
 from them with the present program. This is the run that the film shows.
+
+## `natural/`: a real model, nothing planted
+
+[Run 52903824178](https://github.com/himanshu-systems/Virtax/actions/runs/52903824178), of commit `756edc0`, on 31 December 2026: three runs of
+`Qwen3.5-4B` (Q4_K_M), each on its own runner with 2 CPUs and 7 GiB, with the seeds 201 to 203. All three failed and none was
+rescued. `natural-0000ca` and `natural-0000cb` were stopped at 75 minutes, so their journals end in the middle of the work. All runs that
+were started are here. [What they show](../docs/real-recovery.md#what-three-runs-showed).
 
 ## `live-4-cpus/`: the same a day earlier, on a bigger computer
 
