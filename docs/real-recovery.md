@@ -1,35 +1,46 @@
 # Natural recovery study
 
-**Status: the study of 10 runs is under way** ([workflow `study`](../.github/workflows/study.yml), the seeds 301 to 310). Two of the ten have finished: both agents failed by themselves, and both were rescued. Three pilot
-runs before it, with fewer tries, failed too, and none of those was rescued. A successful smoke test only verifies the analysis pipeline.
+**Status: 7 of the 10 runs have ended** ([workflow `study`](../.github/workflows/study.yml), the seeds 301 to 310). All seven agents failed by themselves. **Two were rescued, five
+were not.** Three pilot runs before it, with fewer tries, failed too, and none of those was rescued.
 
-## The study so far: 2 of 10
+## The study so far: 7 of 10
 
-Counted from the journals by `lab/study.py`: [study.md](../evidence/natural/study.md). These are the two that finished first, so they are not a fair
-sample of the ten.
+Counted from the journals by `lab/study.py`: [study.md](../evidence/natural/study.md), and [as a page](../evidence/natural/tally.html). The three that are missing are the ones that take
+longest, so this is not a fair sample of the ten.
 
 | Measured | Result |
 |---|---|
-| Runs finished | 2 of 10 |
-| Did the job by itself | 0 of 2 |
-| Failed by itself | 2 of 2, both with 5 of 5 public tests passed |
-| Rescued, handed over and finished right | **2 of 2** |
+| Runs ended | 7 of 10 |
+| Did the job by itself | 0 of 7 |
+| Failed by itself | 7 of 7, four of them with 5 of 5 public tests passed |
+| Rescued, handed over and finished right | **2 of 7** |
 | By KEEP / RESET / GRAFT | 1 / 1 / 0 |
+| Not rescued after all 30 tries | 2 |
+| Not rescued, the search stopped at its limit of 5 hours | 3 |
 | Failures of Virtax or of the model's server | 0 |
-| KEEP tries that passed, all saves | 2 of 24 |
-| RESET tries that passed, all saves | 1 of 24 |
-| Fresh starts from S0 that passed | 0 of 12 |
+| KEEP tries that passed, all saves | 2 of 66 |
+| RESET tries that passed, all saves | 1 of 66 |
+| Fresh starts from S0 that passed | 0 of 24 |
 | Median time from the failure to a verified machine | 19.1 minutes (14.0 and 24.1) |
-| Tokens read / written | 784,405 / 61,259 |
+| Tokens read / written | 2,854,528 / 244,209 |
 
 | Seed | Its own run | Unseen cases | What was wrong | Rescued by |
 |---|---|---|---|---|
-| [302](../evidence/natural/natural-00012e/report.html) | 5 of 5 public tests, handled the 8 deliveries, out of turns | 62 of 68 | never answered `CONFLICT` | KEEP, the 9th try |
-| [305](../evidence/natural/natural-000131/report.html) | 5 of 5 public tests, handed in with 8 deliveries waiting | 59 of 68 | took `+5` for a number | RESET, the 3rd try: [step by step](real-recovery-case-study.md) |
+| [301](../evidence/natural/natural-00012d/report.html) | 2 of 5 public tests, out of turns | 2 of 68 | the program crashes | no: stopped after 9 tries |
+| [302](../evidence/natural/natural-00012e/report.html) | 5 of 5, handled the 8 deliveries, out of turns | 62 of 68 | never answered `CONFLICT` | **KEEP, the 9th try** |
+| [303](../evidence/natural/natural-00012f/report.html) | 1 of 5, out of turns | 46 of 68 | refused deliveries that are right | no: stopped after 11 tries |
+| [304](../evidence/natural/natural-000130/report.html) | 3 of 5, out of turns | 46 of 68 | did not know an item again; took `+5` for a number | no: stopped after 16 tries |
+| [305](../evidence/natural/natural-000131/report.html) | 5 of 5, handed in with 8 deliveries waiting | 59 of 68 | took `+5` for a number | **RESET, the 3rd try**: [step by step](real-recovery-case-study.md) |
+| [306](../evidence/natural/natural-000132/report.html) | 5 of 5, handed in | 58 of 68 | `CONFLICT`, `+5`, and units of 64 bits | no: 30 tries failed |
+| [308](../evidence/natural/natural-000134/report.html) | 5 of 5, handed in | 59 of 68 | `CONFLICT` and `+5` | no: 30 tries failed |
 
-The model file is the same as in the pilot. Each run had a GitHub runner of its own (2 CPUs, 7.7 GiB, no graphics card) with the cluster and the model side by
-side. The server ran with `--no-repack --cache-ram 512 --spec-type ngram-simple`: it guesses ahead from text it has
-already seen, and the model still decides every token.
+**What the two rescued runs have in common:** their code broke one rule. The code of the others broke two or more, or did not get through the public tests, and no try got all of it right. That is
+seven runs, seen afterwards, so it is an observation and not a rule. In all seven the machine was still alive: none of these agents lost the queue, so
+nothing here shows what saving memory is worth. That is shown by [the planted failures](../README.md#what-was-measured).
+
+The model file is the same as in the pilot. Each run had a GitHub runner of its own, without a graphics card, with the cluster and the model side by side: 2 CPUs and 7.7 GiB for the seeds
+301 to 305, 4 CPUs and 15.6 GiB for 306 to 310. The program, the model and all limits were the same. The server ran with `--no-repack --cache-ram 512 --spec-type ngram-simple`:
+it guesses ahead from text it has already seen, and the model still decides every token.
 
 ## What three runs showed
 
@@ -112,7 +123,7 @@ runner. Download the separate **natural-study** artifact. A slow endpoint may ex
 timeout. Use a dedicated server for longer experiments. No push or pull request starts paid inference.
 
 On several computers, one seed each, after the same plan. `--join` puts the parts together, counts them, and refuses parts of another
-plan or a seed that comes twice. `--minutes` stops a run that takes too long; it is then in the study as invalid.
+plan or a seed that comes twice. `--minutes` stops a run that takes too long. If its agent had already failed, it counts as a failure that was not rescued.
 [`study.yml`](../.github/workflows/study.yml) does this on GitHub's runners.
 
 ```sh
