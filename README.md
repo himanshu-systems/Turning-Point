@@ -1,16 +1,21 @@
 # Turning Point
 
-**A coding agent failed halfway. Did it break the machine, or did it think itself into a corner?**
+**Recover a failed coding agent without losing a running machine’s memory.**
 
-Turning Point finds out which, rolls back only that, and hands you the newest workspace that passes. It is written in Rust and
-runs on [Virtax](https://github.com/boxd-sh/virtax).
+An agent restarts Redis and loses eight accepted deliveries. Three actions later it writes the correct fix.
+No checkpoint contains both the working code and the queue.
+
+Turning Point combines the code from save 6 with the running machine from save 2, verifies the result
+in isolated [Virtax](https://github.com/boxd-sh/virtax) forks and returns a working machine without another model call.
+
+[Run it](#run-it) · [Verify the evidence](evidence/README.md) · [Natural recovery study](docs/real-recovery.md) · [Architecture](docs/how-it-works.md)
 
 ![A run where the agent lost the queue first and found the right code later. The code of save 6 is put into the living machine of save 2.](docs/split.png)
 
 Git can bring back files, and a chat log can bring back words. Neither brings back a program *with its memory still in it*. If
 eight accepted deliveries exist only in the memory of a running process, a restart loses them for good, and no rollback of files
 helps. A Virtax Point holds the whole running machine, so the same living machine can be woken twice at the same instant: once
-with the agent's old conversation, once with a clean one. Whatever differs afterwards comes from the conversation.
+with the agent's old conversation, once with a clean one. We compare repeated attempts because model inference and scheduling can still vary.
 
 ## What it does
 
@@ -71,6 +76,10 @@ simulator, a few runs each, to choose one for that study. `gemma-4-12b` did the 
 in 3 of 4. `gemma-4-e2b` failed 3 of 3, and none of its 36 further tries passed, with either conversation.
 
 ## Run it
+
+From the repository root, `./verify.sh` checks the recorded journals, tamper detection and timings using Python 3.
+Use `./verify.sh --rust` to include the Rust tests. On a configured Virtax lab, `./verify.sh --live` also creates
+temporary machines, runs the Redis isolation check and fault suite, and demonstrates recovery with S2 removed.
 
 ### On your own Linux server
 
@@ -136,8 +145,13 @@ cargo run --release -p tp -- break --model script
 does not.
 
 ```sh
-lab/model.sh && cargo run --release -p tp -- run --all --tries 5
+lab/model.sh && cargo run --release -p tp -- run --all --depth 2 --tries 6 --finish --clean
 ```
+
+For a fixed set of 10 or 20 seeds, follow the [study protocol](docs/real-recovery.md).
+Normal recovery examines two living saves by default. `--all` studies every selected save after a failure,
+even after handoff. Limit it with `--depth`. `--tokens` caps each attempt and `--search-budget` caps
+output tokens separately for the search and the fresh retry baseline (default 400,000 each).
 
 Any server with OpenAI's chat interface works too (`TP_MODEL_URL`, `TP_MODEL_KEY`), and so does Claude
 (`--model claude:<model>` with `ANTHROPIC_API_KEY`).

@@ -119,6 +119,10 @@ impl Model {
     pub async fn describe(&self) -> String {
         match self {
             Self::Local(local) => {
+                // Multi-model endpoints may list a different model first.
+                if local.model != "local" {
+                    return format!("{} (requested), temperature {}", local.model, local.temperature);
+                }
                 let asked = local.http.get(format!("{}/models", local.url)).timeout(Duration::from_secs(10)).send().await;
                 let served = match asked {
                     Ok(answer) => answer.json::<Value>().await.ok().and_then(|v| v["data"][0]["id"].as_str().map(str::to_owned)),

@@ -1,6 +1,6 @@
 # Evidence
 
-Everything here was made on real Virtax. Nothing was edited afterwards.
+The archived journals were generated on real Virtax before the latest recovery and study changes. Run `./verify.sh` from the repository root to check them. The new live study has no published results yet.
 
 ## `live/`: planted failures, sealed ones, and the self-test
 

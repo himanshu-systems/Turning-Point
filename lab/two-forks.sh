@@ -22,14 +22,25 @@ away() {
 }
 trap away EXIT
 
+# Whole-host changes include Virtax background activity and filesystem caching.
+sample() {
+  [ -n "${TP_SAMPLES:-}" ] || return 0
+  printf '%s,%s,%s,%s\n' "$(date +%s)" "$1" "$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)" "$(df -k --output=avail /var/lib | tail -1 | tr -d ' ')" >>"$TP_SAMPLES"
+}
+if [ -n "${TP_SAMPLES:-}" ]; then
+  (set -C; echo 'unix_s,phase,available_kib,free_var_lib_kib' >"$TP_SAMPLES")
+fi
+
 image=$(vx disk from-image "$TP_GUEST_IMAGE" --name "$name" --json | id)
 timeout 300 vx disk wait "$image" >/dev/null
 original=$(vx machine create "$image" --name "$name" --json | id); machines+=("$original")
 answers "$original"
 in_redis "$original" RPUSH queue 05 03 06 07 08 08 09 10 >/dev/null # in memory only: this Redis saves nothing
 
+sample original
 point=$(vx machine capture "$original" --name "$name" --json | id)
 timeout 120 vx point wait "$point" >/dev/null
+sample captured
 frozen=$(vx point get "$point" --json | jq -er '.disks[] | select(.name=="boot") | .disk')
 copy() { # name, and what to start from besides the disk
   local label=$1 disk; shift
@@ -38,12 +49,22 @@ copy() { # name, and what to start from besides the disk
   vx machine create "$disk" --name "$name-$label" "$@" --json | id
 }
 a=$(copy a --point "$point"); machines+=("$a")
+answers "$a"; sample fork_one
 b=$(copy b --point "$point"); machines+=("$b")
+answers "$b"; sample fork_two
 cold=$(copy cold); machines+=("$cold")
 for machine in "$a" "$b" "$cold"; do answers "$machine"; done
 
+sample cold
+digest_queue() { in_redis "$1" LRANGE queue 0 -1 | sha256sum | cut -d' ' -f1; }
+original_digest=$(digest_queue "$original")
+echo "Queue SHA-256: $original_digest"
+for machine in "$a" "$b"; do
+  [ "$(digest_queue "$machine")" = "$original_digest" ] || { echo "queue contents differ"; exit 1; }
+done
 before="$(waiting "$original") $(waiting "$a") $(waiting "$b") $(waiting "$cold")"
 in_redis "$a" LPOP queue >/dev/null
+[ "$(digest_queue "$original")" = "$original_digest" ] && [ "$(digest_queue "$b")" = "$original_digest" ] || { echo "queue isolation failed"; exit 1; }
 after="$(waiting "$original") $(waiting "$a") $(waiting "$b") $(waiting "$cold")"
 printf '\n%-38s %-28s %-14s %s\n' "" "machine" "waiting" "Redis process"
 row() { printf '%-38s %-28s %-14s %s\n' "$1" "$2" "$(cut -d' ' -f"$3" <<<"$before"), then $(cut -d' ' -f"$3" <<<"$after")" "$(process "$2" | cut -c1-16)"; }

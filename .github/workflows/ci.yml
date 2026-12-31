@@ -31,6 +31,8 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
       - run: cargo build --release --locked -p tp
+      - name: Exercise study reporting with a labelled simulator fixture
+        run: python3 lab/study.py --smoke --out "$RUNNER_TEMP/study"
       - name: T01 to T10, simulated
         run: target/release/tp selftest --backend sim
       - name: Every planted failure, simulated

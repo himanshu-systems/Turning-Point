@@ -26,7 +26,7 @@ pub struct Effort {
     pub grid_anyway: bool,
     /// How many saves to go back, one after another, when nothing from the newest works.
     pub depth: usize,
-    /// Output tokens for all tries together. A pair is started only when both its tries fit.
+    /// Output tokens for recovery and independently for fresh retries. A pair is started only when both its tries fit.
     pub tokens: u64,
     /// Also from the very first save with a clean conversation: what starting over would have given.
     pub start_over: bool,
@@ -60,6 +60,8 @@ pub struct Evidence {
     /// Passes from saves before that one, when any were tried.
     pub earlier: Count,
     pub scheduled: u32,
+    /// Both pass, KEEP only, RESET only, neither. Excludes incomplete pairs.
+    pub paired: Option<[u32; 4]>,
 }
 
 impl Evidence {
@@ -75,7 +77,12 @@ impl Evidence {
             because.push("the machine the agent left is whole: the same process, every delivery accounted for".into());
         }
         because.push(if self.code_was_right { "its code passes every unseen case".into() } else { "its code fails unseen cases".into() });
-        let p = fisher(self.keep, self.reset);
+        let (p, worse) = if let Some([both, keep, reset, neither]) = self.paired {
+            because.push(format!("matched trials: both {both}, KEEP only {keep}, RESET only {reset}, neither {neither}"));
+            (crate::tally::sign_test(keep, reset), reset > keep)
+        } else {
+            (fisher(self.keep, self.reset), self.reset.passed * self.keep.of > self.keep.passed * self.reset.of)
+        };
         let tried = self.keep.of > 0 && self.reset.of > 0;
         if tried {
             let of = |count: Count| {
@@ -83,7 +90,7 @@ impl Evidence {
                 format!("{count} pass ({:.0}–{:.0}%)", low * 100.0, high * 100.0)
             };
             because.push(format!(
-                "from {}, with the same facts and the same caps: old conversation {}, clean conversation {}; the chance of a gap like this between equals is {p:.2}",
+                "from {}, with the same facts and the same caps: old conversation {}, clean conversation {}; two-sided p = {p:.4}",
                 self.base,
                 of(self.keep),
                 of(self.reset)
@@ -95,7 +102,6 @@ impl Evidence {
         }
         let apart = tried && p < 0.05;
         let mostly = |count: Count| count.of > 0 && 2 * count.passed > count.of;
-        let worse = self.reset.passed * self.keep.of > self.keep.passed * self.reset.of;
         let (cause, headline) = match (machine, self.code_was_right) {
             (false, true) if self.handed_in => (Cause::Neither, "Nothing broke. The agent's work was right.".to_owned()),
             (false, true) => (Cause::Neither, "Nothing broke. The work was right when the agent stopped.".to_owned()),
@@ -183,12 +189,12 @@ impl Lab {
         evidence.base.clone_from(&base.id);
 
         let (depth, grid_anyway, start_over) = (effort.depth, effort.grid_anyway, effort.start_over);
-        let first = tracked.saves.iter().find(there).filter(|s| s.alive() && s.id != base.id);
+        let first = tracked.saves.first().filter(there).filter(|s| s.alive() && s.id != base.id);
         let mut search = Search { lab: self, tracked, effort, trials: Vec::new(), spent: 0 };
         // Files travel; memory does not. So right code goes to where the memory still is, and no model is asked.
         // When the newest one does not open as it was saved, the next one is asked.
         let mut ready = None;
-        for base in living.iter().take(if right.is_some() { depth.max(2) } else { 0 }) {
+        for base in living.iter().take(if right.is_some() { depth } else { 0 }) {
             let Some(source) = right else { break };
             match search.carry(base, source).await {
                 Ok(Some(made)) => {
@@ -202,20 +208,27 @@ impl Lab {
         let mut patch = right.map(|s| s.tree.clone());
         if ready.is_none() || (grid_anyway && !whole) {
             for (back, save) in living.iter().take(depth).enumerate() {
-                let (made, some_passed) = search.grid(save, ready.is_none()).await?;
+                // A fresh retry has its own cap and cannot become a recovery.
+                if start_over && first.is_some_and(|initial| initial.id == save.id) {
+                    break;
+                }
+                let made = search.grid(save, ready.is_none()).await?;
                 if let Some((candidate, machine)) = made {
                     patch = Some(candidate.tree.clone());
                     ready = Some((candidate, machine));
                 }
-                if some_passed || ready.is_some() {
+                if ready.is_some() && !grid_anyway {
                     break;
                 }
-                if back + 1 < living.len().min(depth) {
+                if ready.is_none() && back + 1 < living.len().min(depth) {
                     self.note(format!("nothing from {} passed: going back one save", save.id))?;
                 }
             }
         }
+        self.note(format!("recovery output tokens: {} of {}", search.spent, search.effort.tokens))?;
+        let recovery_trials = search.trials.len();
         if start_over && !whole && let Some(first) = first {
+            self.note(format!("fresh baseline: {}", first.id))?;
             search.again(first, Policy::Reset).await?;
         }
 
@@ -226,7 +239,7 @@ impl Lab {
         };
         evidence.keep = count(&base.id, Policy::Keep);
         evidence.reset = count(&base.id, Policy::Reset);
-        for trial in search.trials.iter().filter(|t| t.save != base.id && t.outcome.valid()) {
+        for trial in search.trials[..recovery_trials].iter().filter(|t| t.save != base.id && t.outcome.valid()) {
             evidence.earlier.add(trial.outcome == Outcome::Pass);
         }
         let mut cells: Vec<Cell> = Vec::new();
@@ -236,16 +249,27 @@ impl Lab {
                 None => cells.push(Cell { save: trial.save.clone(), policy: trial.policy, count: count(&trial.save, trial.policy), scheduled: 1 }),
             }
         }
+        if !self.model.is_scripted() {
+            self.note("paired-mcnemar-v1")?;
+            let mut pairs = [0; 4];
+            for keep in search.trials.iter().filter(|t| t.save == base.id && t.policy == Policy::Keep && t.outcome.valid()) {
+                if let Some(reset) = search.trials.iter().find(|t| t.save == base.id && t.attempt == keep.attempt
+                    && t.seed == keep.seed && t.policy == Policy::Reset && t.outcome.valid()) {
+                    pairs[2 * usize::from(keep.outcome != Outcome::Pass) + usize::from(reset.outcome != Outcome::Pass)] += 1;
+                }
+            }
+            evidence.paired = Some(pairs);
+        }
         let diagnosis = evidence.diagnose();
         let trials = search.trials;
         let (status, why) = match &ready {
             Some((candidate, _)) => (Status::OpenChecked, format!("{} passed all five gates", candidate.id)),
             None => {
-                let valid = trials.iter().filter(|t| t.outcome.valid()).count();
-                if valid * 2 <= trials.len() {
-                    (Status::Inconclusive, format!("only {valid} of {} tries could be made properly", trials.len()))
+                let valid = trials[..recovery_trials].iter().filter(|t| t.outcome.valid()).count();
+                if valid * 2 <= recovery_trials {
+                    (Status::Inconclusive, format!("only {valid} of {recovery_trials} tries could be made properly"))
                 } else {
-                    (Status::NoRecovery, format!("none of {valid} valid tries passed: nothing is handed over"))
+                    (Status::NoRecovery, format!("no verified workspace from {valid} valid tries: nothing is handed over"))
                 }
             }
         };
@@ -293,6 +317,10 @@ impl Lab {
     }
 }
 
+fn fits(limit: u64, spent: u64, cap: u64, pair: bool) -> bool {
+    cap <= limit.saturating_sub(spent) / if pair { 2 } else { 1 }
+}
+
 impl Search<'_> {
     /// Puts right code on the newest living machine, and asks no model.
     async fn carry(&self, base: &Save, source: &Save) -> Result<Option<(Candidate, Machine)>> {
@@ -322,16 +350,13 @@ impl Search<'_> {
         Ok(lab.gates(&candidate).await?.map(|open| (candidate, open)))
     }
 
-    /// Both policies from one save, a pair at a time. Answers a candidate that passed the gates, and whether any try
-    /// passed.
-    async fn grid(&mut self, save: &Save, wanted: bool) -> Result<(Option<(Candidate, Machine)>, bool)> {
+    /// Only a candidate that cleared every gate can end the search.
+    async fn grid(&mut self, save: &Save, wanted: bool) -> Result<Option<(Candidate, Machine)>> {
         let mut found: Option<(Candidate, Machine)> = None;
-        let mut some_passed = false;
         // Before the first answer there is no old conversation, so there is nothing to compare.
         let both = save.messages > 1;
         for attempt in 0..self.effort.tries {
-            let caps = self.lab.caps.output_tokens * if both { 2 } else { 1 };
-            if self.spent + caps > self.effort.tokens {
+            if !fits(self.effort.tokens, self.spent, self.lab.caps.output_tokens, both) {
                 self.lab.note(format!("{} tokens are spent of {}: not enough for another whole pair", self.spent, self.effort.tokens))?;
                 break;
             }
@@ -352,7 +377,6 @@ impl Search<'_> {
             done.sort_by_key(|(trial, _)| (trial.outcome != Outcome::Pass, trial.usage.output, trial.id.clone()));
             for (trial, machine) in done {
                 self.spent += trial.usage.output;
-                some_passed |= trial.outcome == Outcome::Pass;
                 if let Some((machine, lease)) = machine {
                     if found.is_none() {
                         let made = Made { policy: trial.policy, machine_from: &save.id, source_from: None, trial: Some(&trial.id) };
@@ -370,23 +394,48 @@ impl Search<'_> {
                 self.trials.push(trial);
             }
         }
-        Ok((found, some_passed))
+        Ok(found)
     }
 
     /// One policy alone, for a comparison that is no pair.
     async fn again(&mut self, save: &Save, policy: Policy) -> Result<()> {
+        let mut spent = 0;
         for attempt in 0..self.effort.tries {
+            if !fits(self.effort.tokens, spent, self.lab.caps.output_tokens, false) {
+                self.lab.note("fresh retry budget exhausted")?;
+                break;
+            }
             let (trial, _) = self.lab.attempt(save, policy, attempt, &self.tracked.conversation, false).await?;
-            self.spent += trial.usage.output;
+            spent += trial.usage.output;
             self.trials.push(trial);
         }
-        Ok(())
+        self.lab.note(format!("fresh retry output tokens: {spent} of {}", self.effort.tokens))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn budgets_reserve_complete_calls_without_overflow() {
+        assert!(fits(20, 4, 8, true));
+        assert!(!fits(20, 5, 8, true));
+        assert!(fits(20, 12, 8, false));
+        assert!(!fits(20, 13, 8, false));
+        assert!(!fits(u64::MAX, 1, u64::MAX, true));
+    }
+
+    #[test]
+    fn five_discordant_pairs_do_not_establish_direction() {
+        let mut sample = evidence(false, false, (0, 5), (5, 5));
+        sample.paired = Some([0, 0, 5, 0]);
+        assert_eq!(sample.diagnose().cause, Cause::NotSeparable);
+        sample.keep.of = 6;
+        sample.reset = Count { passed: 6, of: 6 };
+        sample.paired = Some([0, 0, 6, 0]);
+        assert_eq!(sample.diagnose().cause, Cause::Thinking);
+    }
 
     fn evidence(machine: bool, code: bool, keep: (u32, u32), reset: (u32, u32)) -> Evidence {
         Evidence {

@@ -65,14 +65,20 @@ def fisher(keep, reset):
     return sum(w for w in each if w <= ways(a)) / sum(each)
 
 
-def what_broke(machine, right, keep, reset, earlier):
+def what_broke(machine, right, keep, reset, earlier, pairs=None):
     """The table in docs/how-it-works.md."""
     mostly = lambda c: c[1] > 0 and 2 * c[0] > c[1]
     tried = keep[1] > 0 and reset[1] > 0
     if right:
         return "MACHINE" if machine else "NEITHER"
-    if tried and fisher(keep, reset) < 0.05:
-        if reset[0] * keep[1] > keep[0] * reset[1]:
+    if pairs is None:
+        p, worse = fisher(keep, reset), reset[0] * keep[1] > keep[0] * reset[1]
+    else:
+        a, b = pairs
+        p = min(1, 2 * sum(math.comb(a + b, i) for i in range(min(a, b) + 1)) / (2 ** (a + b)))
+        worse = b > a
+    if tried and p < 0.05:
+        if worse:
             return "BOTH" if machine else "THINKING"
         return "HISTORY_HELPS"
     if mostly(keep) and mostly(reset):
@@ -182,10 +188,20 @@ def journal(entries):
             c.that((cell["count"]["passed"], cell["count"]["of"]) == count(cell["save"], cell["policy"]), f"{cell['policy']} from {cell['save']}: other counts than its tries give")
         c.that({(x["save"], x["policy"]) for x in said_so["cells"]} == {(t["save"], t["policy"]) for t in trials}, "tries that are in no count, or counts of no tries")
         base = next((s for s in reversed(saves) if alive[s] and s not in skipped), None)
-        before = [count(s, p) for s, p in {(t["save"], t["policy"]) for t in trials} if s != base]
+        baseline = {e["text"].split(": ", 1)[1] for e in of("note") if e["text"].startswith("fresh baseline: ")}
+        before = [count(s, p) for s, p in {(t["save"], t["policy"]) for t in trials} if s != base and s not in baseline]
         earlier = (sum(x[0] for x in before), sum(x[1] for x in before))
         name = last["save"]["id"]
-        cause = what_broke(not alive[name], code.get(last["save"]["manifest"]["tree_digest"], False), count(base, "KEEP"), count(base, "RESET"), earlier)
+        discordant = None
+        if any(e["text"] == "paired-mcnemar-v1" for e in of("note")):
+            discordant = [0, 0]
+            for (save, attempt), pair in twins.items():
+                if save == base and {"KEEP", "RESET"} <= pair.keys():
+                    a, b = pair["KEEP"], pair["RESET"]
+                    c.that(a["seed"] == b["seed"], "unmatched pair")
+                    if a["outcome"] in VALID and b["outcome"] in VALID and (a["outcome"] == "PASS") != (b["outcome"] == "PASS"):
+                        discordant[int(b["outcome"] == "PASS")] += 1
+        cause = what_broke(not alive[name], code.get(last["save"]["manifest"]["tree_digest"], False), count(base, "KEEP"), count(base, "RESET"), earlier, discordant)
         c.that(cause == said_so["diagnosis"]["cause"], f"it says {said_so['diagnosis']['cause']}, and the counts say {cause}")
 
     # What was handed back: five gates in their order, each in a machine of its own, and the original still there.

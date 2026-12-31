@@ -18,7 +18,7 @@ Read this first. The rest of the page is the better news.
 
 | Page | Asked | Why it is open |
 |---|---|---|
-| U4, 28, 35 | 10 to 20 runs of a real agent, and the ones that failed by themselves rescued | Open models ran in the simulator only, to choose one. A runner of a private repository is too small for a model beside a cluster. `lab/model.sh` and `tp run --all` are ready for it |
+| U4, 28, 35 | 10 to 20 runs of a real agent, and the ones that failed by themselves rescued | Open models ran in the simulator only, to choose one. A runner of a private repository is too small for a model beside a cluster. `lab/study.py` implements the [live protocol](real-recovery.md) |
 | U5, 38 | "rescued / failed runs tried", KEEP and RESET per save of a real model | follows from the line above. **No rate of ours says how often this helps** |
 | U4, 28, 31 | a second person installs it from the README | nobody has yet. A new clone was built and run here, and every `live` job starts from an empty computer |
 | U5, 35 | save and fork times of the team's own server | the times in the README are those of a GitHub runner |
@@ -34,7 +34,7 @@ Read this first. The rest of the page is the better news.
 | U2 | wake one living machine twice, with the old conversation and a clean one | live | `both`, `wrong-theory`, `history-helps`, `another-try` |
 | U2 | the table of what each result means | live | one scenario per row, and `check.py` derives the same answer from the counts by itself |
 | U2 | reject a dead save before any money is spent | live | `lost-queue`: 0 tries, 0 tokens. `check.py`: no model was asked about a dead save |
-| U2 | at least five tries, shown as counts | sim | `--tries 5`; the planted runs use 4, because a script gives the same answer every time |
+| U2 | at least five tries, shown as counts | sim | `--tries 5`; the archived planted runs use 4, because a script gives the same answer every time |
 | U2, 31 | credit Interleave, Forkline and Executable Prefix Values | done | README, [rivals.md](rivals.md) |
 | U3, 6 | look at the rivals again, and keep the commits | done | [rivals.md](rivals.md), 30 December |
 | U4 | Redis with saving off, not a queue made by hand | live | `crates/guest/src/queue.rs` |
@@ -90,7 +90,7 @@ Read this first. The rest of the page is the better news.
 |---|---|---|---|
 | 18 | no secrets in a machine, no way out, no way to a sibling | live | no network card at all; T10 tries the addresses from the computer first, so silence means something |
 | 18 | encrypt, redact, expire | other | everything in these machines is made up, so there is nothing to hide. Do not put real data in |
-| 19 | newest first, equal tries, stop at the first that passes; or the whole grid | live | `--all` for the grid |
+| 19 | newest first, equal tries, stop at the first that passes; or the whole grid | sim | Full study traversal and post-gate fallback have simulator regression tests. Live rerun pending |
 | 19 | the next candidate if one does not open | live | T02, last part |
 | 20 | the kinds of outcome, kept apart; counts with their intervals | live | page of a run; `tp tally` |
 | 20 | work kept, cost, time | live | "What was kept" and the counts on the page of a run. Tokens, not money |

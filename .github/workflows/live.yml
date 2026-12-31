@@ -6,15 +6,20 @@ on:
     branches: ["claude/**", main]
     paths: ["lab/**", "guest/**", "crates/**", Cargo.lock, .github/workflows/live.yml]
   workflow_dispatch:
+    inputs:
+      study:
+        description: Run ten natural seeds using the configured model endpoint (may incur charges)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: live-${{ github.ref }}
+  group: live-${{ github.ref }}-${{ inputs.study && github.run_id || 'fixtures' }}
   cancel-in-progress: true
 jobs:
   scenarios:
     runs-on: ubuntu-26.04
-    timeout-minutes: 50
+    timeout-minutes: ${{ inputs.study && 350 || 50 }}
     steps:
       # Not actions/checkout: this repository names its objects with SHA-256, and v5 makes a SHA-1 one to fetch into.
       - name: The sources
@@ -46,7 +51,10 @@ jobs:
           time lab/up.sh
           wait $building || { tail -40 build.log; exit 1; }
       - name: Two living copies, with nothing but Virtax's own command line
-        run: . ~/.turning-point/env && time lab/two-forks.sh
+        run: |
+          . ~/.turning-point/env
+          mkdir -p runs
+          TP_SAMPLES=runs/resources.csv lab/two-forks.sh
       - name: T01 to T10
         if: always() && !cancelled()
         env: { TP_COLOR: "1" }
@@ -102,3 +110,18 @@ jobs:
           . ~/.turning-point/env 2>/dev/null || true
           vx machine list || true; free -m; df -h /
           sudo journalctl -u 'virtax*' --no-pager -n 120 | grep -viE 'api.?key|token' || true
+      - name: Natural recovery study on the live cluster
+        if: success() && github.event_name == 'workflow_dispatch' && inputs.study
+        env:
+          TP_MODEL_URL: ${{ secrets.TP_MODEL_URL }}
+          TP_MODEL_KEY: ${{ secrets.TP_MODEL_KEY }}
+          MODEL_NAME: ${{ vars.TP_MODEL_NAME }}
+        run: |
+          . ~/.turning-point/env
+          [[ "$TP_MODEL_URL" == https://* && -n "$TP_MODEL_KEY" && -n "$MODEL_NAME" ]] || {
+            echo "Set HTTPS TP_MODEL_URL and TP_MODEL_KEY secrets and TP_MODEL_NAME variable"; exit 1; }
+          python3 lab/study.py --model "local:$MODEL_NAME" --out study
+      - name: Preserve study attempts including incomplete runs
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.study
+        uses: actions/upload-artifact@v4
+        with: { name: natural-study, path: study, if-no-files-found: warn, retention-days: 7 }
