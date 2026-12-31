@@ -1,0 +1,46 @@
+# The drawn shots of the film, rendered with Blender's Cycles (film/three). Every job renders a stretch of one shot and
+# puts it in its log, packed; film/three/README.md says how to take it out again.
+name: film-3d
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/film-3d.yml", "film/three/*.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: film-3d
+  cancel-in-progress: true
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [shot_a 0-109, shot_a 110-219, shot_a 220-329, shot_b 0-98, shot_b 99-197, shot_b 198-296, shot_b 297-395, shot_c 0-141, shot_c 142-284, shot_d 0-144, shot_d 145-289, shot_e 0-189]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    steps:
+      - name: The sources
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} = 64 ] && echo sha256 || echo sha1)" .
+          # With the job's own token, which may only read: the repository can be private.
+          sign_in="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$sign_in" fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      # The runner of a private repository has 14 GiB free, and most of the rest is toolchains that this job never uses.
+      # This computer is thrown away after the job; `lab/up.sh` itself never removes anything.
+      - name: Blender as a Python module
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg libxi6 libxkbcommon0 libsm6 libxrender1 libxfixes3 libegl1 libgl1 >/dev/null
+          py=$(ls -d /opt/hostedtoolcache/Python/3.11.*/x64/bin/python | tail -1); $py -m venv ~/bpy
+          echo "bpy==5.0.1 --hash=sha256:79c6e421f53ea24a5961d86eefb8141798eee708682415eb4f5a952c2abdeb8b" > bpy.txt
+          ~/bpy/bin/pip install -q --no-deps --require-hashes -r bpy.txt; ~/bpy/bin/pip install -q "numpy==1.26.4" pillow OpenEXR requests; nproc
+      - name: Render
+        run: |
+          set -- ${{ matrix.part }}
+          AS=rgb48 ~/bpy/bin/python film/three/render.py $1 out 1920 ${SPP:-16} $2 | grep -E '^[0-9]+ [0-9.]+$'
+          if [ $1 = shot_e ]; then ~/bpy/bin/python film/three/render.py shot_p plate 2880 40 0 >/dev/null; base64 -w 4000 plate/0000.jpg | sed 's/^/PLATE|/'; fi
+          cat out/*.rgb48 | ffmpeg -v error -y -f rawvideo -pix_fmt rgb48le -s 1920x1080 -r 30 -i - -c:v libx265 -preset medium -x265-params "crf=11:log-level=error" -pix_fmt yuv444p10le part.mkv
+          ls -la part.mkv; base64 -w 4000 part.mkv | sed 's/^/OUT|/'
