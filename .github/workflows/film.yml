@@ -1,0 +1,63 @@
+# The recording for the film: a real screen on a computer with real Virtax, and somebody at the keyboard of `tp break`
+# (film/record/take.sh). The raw recording leaves the job in its log, encrypted for the one who edits the film.
+name: film
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/film.yml", "film/record/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 50
+    steps:
+      # Not actions/checkout: this repository names its objects with SHA-256, and v5 makes a SHA-1 one to fetch into.
+      - name: The sources
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format="$([ ${#GITHUB_SHA} = 64 ] && echo sha256 || echo sha1)" .
+          # With the job's own token, which may only read: the repository can be private.
+          sign_in="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$sign_in" fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      # The runner of a private repository has 14 GiB free, and most of the rest is toolchains that this job never uses.
+      # This computer is thrown away after the job; `lab/up.sh` itself never removes anything.
+      - name: Room for the cluster, on a small runner
+        run: |
+          room() { df --output=avail -BG /var/lib | tr -dc 0-9; }
+          echo "$(nproc) cpus, $(free -m | awk '/^Mem/{print $2}') MiB of memory, $(room) GiB free"
+          if [ "$(room)" -lt 46 ]; then
+            sudo du -xsh /usr/share/* /usr/local/* /usr/local/lib/* /usr/lib/* /opt/* 2>/dev/null | sort -rh | head -25
+            sudo rm -rf /usr/share/dotnet /usr/lib/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/boost /usr/share/miniconda /opt/hostedtoolcache /usr/local/julia* /opt/az /opt/google /opt/microsoft /usr/lib/google-cloud-sdk /usr/local/share/powershell /usr/local/share/chromium /usr/lib/jvm /usr/lib/firefox
+            sudo docker image prune -af >/dev/null || true
+            pool=$(( $(room) - 23 )); echo "$(room) GiB free now"
+            echo "POOL_GIB=$(( pool > 24 ? 24 : pool ))" >>"$GITHUB_ENV"
+          fi
+      - name: The program, and a cluster of one
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update >/dev/null && rustup default stable
+          cargo build --release --locked -p tp >build.log 2>&1 & building=$!
+          time lab/up.sh
+          wait $building || { tail -40 build.log; exit 1; }
+      - name: What a recording needs
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb xterm xdotool ffmpeg jq fontconfig >/dev/null
+          free -m; nproc
+      - name: Two takes
+        run: |
+          . ~/.turning-point/env
+          for n in 1 2; do
+            film/record/take.sh takes/$n
+            (cd takes/$n && ffmpeg -y -v error -i raw.mkv -c:v libx264 -preset medium -crf 13 -pix_fmt yuv420p film.mp4 && rm raw.mkv && ls -la film.mp4)
+            target/release/tp --runs takes/$n/runs gc by-hand-0007eb || true
+          done
+      - name: The checker, on what was recorded
+        run: python3 -I evidence/check.py takes
+      - name: The takes, encrypted, in the log
+        if: always()
+        run: |
+          tar -cf takes.tar takes && openssl cms -encrypt -binary -stream -aes-256-cbc -outform DER -in takes.tar -out takes.cms film/record/cert.pem
+          ls -la takes.tar takes.cms; base64 -w 4000 takes.cms | sed 's/^/ENC|/'
