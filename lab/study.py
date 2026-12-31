@@ -38,10 +38,19 @@ def summarize(root, plan):
         result = ("invalid" if not valid else "initial pass" if line["passed"] else
                   "rescued" if rescued else "unrecovered")
         totals[result] += 1
+        # What the agent did by itself is known even when the recovery after it was cut short.
+        totals["failed by itself"] += any(e["to"] == "STALLED" for e in of("state"))
+        if rescued:
+            totals["by " + line["handed"]] += 1
+        for key in ("keep", "reset", "over"):
+            totals[key + " passed"] += line[key]["passed"]
+            totals[key + " tries"] += line[key]["of"]
         trials = [e["trial"] for e in of("trial_ended")]
         totals["invalid trials"] += line["spoiled"]
         usage = collections.Counter()
         for e in of("said"):
+            totals["read"] += e["usage"]["input"]  # tries that were cut short too
+            totals["written"] += e["usage"]["output"]
             if e["trial"] == "run":
                 usage.update({"agent " + k: v for k, v in e["usage"].items()})
         for t in trials:
@@ -79,6 +88,19 @@ Fresh retries consumed {usage['fresh input']} input and {usage['fresh output']} 
               f"Initial passes: {totals['initial pass']}. Verified rescues: {totals['rescued']}/{failed} valid failures.",
               f"Invalid runs: {totals['invalid']}. Missing runs: {totals['missing']}. Invalid trials: {totals['invalid trials']}.",
               f"Median time to verified handoff (ms): {statistics.median(times) if times else 'unavailable'}.",
+              "", "| Measured | Result |", "|---|---|",
+              f"| Runs planned / begun | {len(rows)} / {len(rows) - totals['missing']} |",
+              f"| Did the job by itself | {totals['initial pass']} |",
+              f"| Failed by itself | {totals['failed by itself']} |",
+              f"| Rescued, handed over and finished right | {totals['rescued']} |",
+              *(f"| Rescued by {k} | {totals['by ' + k]} |" for k in ("KEEP", "RESET", "GRAFT", "AS_IS")),
+              f"| Not rescued after all tries | {totals['unrecovered']} |",
+              f"| Invalid: stopped, or a machine or the model's server failed | {totals['invalid']} |",
+              f"| KEEP tries at the newest living save that passed | {totals['keep passed']} of {totals['keep tries']} |",
+              f"| RESET tries at the newest living save that passed | {totals['reset passed']} of {totals['reset tries']} |",
+              f"| Fresh starts that passed | {totals['over passed']} of {totals['over tries']} |",
+              f"| Median time to a verified handoff | {f'{statistics.median(times) / 60000:.1f} min' if times else 'none'} |",
+              f"| Tokens read / written | {totals['read']:,} / {totals['written']:,} |",
               "", "KEEP and RESET show preliminary passes at the newest living save. Fresh starts from S0. A dash means no valid trials.",
               "", "| Seed | Result | KEEP | RESET | Fresh | Handoff |", "|---|---|---|---|---|---|", *rows,
               "", "## Total tokens across all runs", "", *[f"- {k}: {v}" for k, v in sorted(costs.items())],
