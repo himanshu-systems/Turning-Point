@@ -10,7 +10,7 @@ look() {
 }
 printf '\e[?25l\e[2J'
 while :; do
-  mch=$(sed 's/\x1b\[[0-9;]*m//g' "$log" 2>/dev/null | tr -d '\r' | sed -nE 's/^ *\+ ([^ ]+) for (source|open),.*/\1/p' | tail -1)
+  mch=$(sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' "$log" 2>/dev/null | tr -d '\r' | sed -nE 's/^ *\+ ([^ ]+) for (source|open),.*/\1/p' | tail -1)
   if [ -z "$mch" ]; then sleep .2; continue; fi
   if rows=$(look "$mch"); then
     n=$(grep -c receipt <<<"$rows"); out=$'\n'"  ${w}IN MEMORY RIGHT NOW${o}"$'\n\n'"  ${d}\$ vx machine exec ${mch:0:14}… --"$'\n'"      redis-cli LRANGE intake:pending 0 -1${o}"$'\n\n'

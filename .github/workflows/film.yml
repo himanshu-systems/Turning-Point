@@ -55,7 +55,9 @@ jobs:
             target/release/tp --runs takes/$n/runs gc by-hand-0007eb || true
           done
       - name: The checker, on what was recorded
-        run: python3 -I evidence/check.py takes
+        run: |
+          python3 -I evidence/check.py takes
+          cat takes/*/left.queue; for n in 1 2; do [ "$(grep -c ' 8$' takes/$n/left.queue)" -ge 2 ]; done  # both windows were alive
       - name: The takes, encrypted, in the log
         if: always()
         run: |
