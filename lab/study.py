@@ -111,6 +111,8 @@ def join(root, parts, binary):
     for part in parts:
         for folder in part.glob(plans[0]["scenario"] + "-*"):
             shutil.copytree(folder, root / folder.name)
+            if not (root / folder.name / "report.html").exists():  # a log holds the journals and not the pages
+                subprocess.run([binary, "report", str(root / folder.name)], check=True)
     return finish(root, plans[0], binary)
 
 

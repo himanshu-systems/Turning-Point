@@ -33,6 +33,12 @@ jobs:
       - run: cargo build --release --locked -p tp
       - name: Exercise study reporting with a labelled simulator fixture
         run: python3 lab/study.py --smoke --out "$RUNNER_TEMP/study"
+      - name: The same study, through a job's log and joined again
+        run: |
+          cd "$GITHUB_WORKSPACE" && t=$RUNNER_TEMP
+          lab/records.sh pack "$t/study" >"$t/log" && lab/records.sh unpack "$t/log" "$t/part"
+          python3 lab/study.py --join "$t/part" --out "$t/joined"
+          diff "$t/study/study.md" "$t/joined/study.md" && diff -r -x .sim "$t/study" "$t/joined"
       - name: T01 to T10, simulated
         run: target/release/tp selftest --backend sim
       - name: Every planted failure, simulated
