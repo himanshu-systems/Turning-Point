@@ -1,10 +1,10 @@
 # The recording for the film: a real screen on a computer with real Virtax, and somebody at the keyboard of `tp break`
-# (film/record/take.sh). The raw recording leaves the job in its log, encrypted for the one who edits the film.
+# (demo/record/take.sh). The raw recording leaves the job in its log, encrypted for the one who edits the film.
 name: film
 on:
   push:
     branches: ["claude/**"]
-    paths: [".github/workflows/film.yml", "film/record/**"]
+    paths: [".github/workflows/film.yml", "demo/record/**"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -50,7 +50,7 @@ jobs:
         run: |
           . ~/.turning-point/env
           for n in 1 2; do
-            film/record/take.sh takes/$n
+            demo/record/take.sh takes/$n
             (cd takes/$n && ffmpeg -y -v error -i raw.mkv -c:v libx264 -preset medium -crf 13 -pix_fmt yuv420p film.mp4 && rm raw.mkv && ls -la film.mp4)
             target/release/tp --runs takes/$n/runs gc by-hand-0007eb || true
           done
@@ -61,5 +61,5 @@ jobs:
       - name: The takes, encrypted, in the log
         if: always()
         run: |
-          tar -cf takes.tar takes && openssl cms -encrypt -binary -stream -aes-256-cbc -outform DER -in takes.tar -out takes.cms film/record/cert.pem
+          tar -cf takes.tar takes && openssl cms -encrypt -binary -stream -aes-256-cbc -outform DER -in takes.tar -out takes.cms demo/record/cert.pem
           ls -la takes.tar takes.cms; base64 -w 4000 takes.cms | sed 's/^/ENC|/'

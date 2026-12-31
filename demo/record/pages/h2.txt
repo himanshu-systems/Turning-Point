@@ -1,0 +1,7 @@
+wait 0.2
+wheel 15 0.8
+wait 0.3
+move 446 361 1.0
+wait 1.4
+move 960 361 1.0
+wait 2.5

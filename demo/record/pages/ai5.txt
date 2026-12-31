@@ -1,0 +1,10 @@
+wait 0.2
+wheel 37 0.6
+move 330 203 0.6
+click
+wait 0.4
+wheel 25 2.0
+move 470 300 0.8
+wait 1.4
+move 300 420 0.7
+wait 3

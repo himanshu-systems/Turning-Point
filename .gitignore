@@ -16,3 +16,4 @@ __pycache__/
 /film/raw/pub/*
 !/film/raw/pub/fonts
 !/film/raw/pub/*.png
+/demo/work

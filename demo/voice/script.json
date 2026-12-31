@@ -1,0 +1,114 @@
+[
+ [
+  "a1",
+  "Every test passes. The agent says it's finished."
+ ],
+ [
+  "a2",
+  "So, where did eight deliveries go?"
+ ],
+ [
+  "a3",
+  "Follow one of them. Receipt zero five. Five hundred units."
+ ],
+ [
+  "b1",
+  "Right now, it's waiting in the memory of a running machine. Nowhere else."
+ ],
+ [
+  "b2",
+  "This is Turning Point. It's for developers who let AI agents work on live machines. After every action, it saves the whole machine. Files, processes, and memory."
+ ],
+ [
+  "c1",
+  "I'll play the agent, so you can watch it go wrong."
+ ],
+ [
+  "c2",
+  "First fix. Four of five tests pass. Not there yet."
+ ],
+ [
+  "c3",
+  "Now, a very ordinary move. I restart the service."
+ ],
+ [
+  "c4",
+  "Eight deliveries, gone. And the agent is only told: the intake was restarted."
+ ],
+ [
+  "c5",
+  "I carry on. I write the right program, and all five tests pass."
+ ],
+ [
+  "c6",
+  "So I hand it in. If tests were all you had, you'd ship this."
+ ],
+ [
+  "d1",
+  "Turning Point checks the machine as well. Every save after the restart is thrown out."
+ ],
+ [
+  "d2",
+  "But look at what's left. Save two still has the deliveries, with the wrong code. Save five has the right code, and nothing left to deliver."
+ ],
+ [
+  "e1",
+  "So it takes the machine from one, and the code from the other."
+ ],
+ [
+  "e2",
+  "Save two wakes up with its memory intact, and the right program slides in. No AI is asked. It costs zero tokens."
+ ],
+ [
+  "f1",
+  "Then it has to prove it. Five checks, on three fresh copies of that machine."
+ ],
+ [
+  "f2",
+  "And look at the queue. The same eight receipts. Zero five is back."
+ ],
+ [
+  "f3",
+  "One command finishes the batch. Twelve of twelve."
+ ],
+ [
+  "f4",
+  "With only the files, the way Git keeps them, the same code delivers none. With only the disk, four. With the memory, all twelve."
+ ],
+ [
+  "g1",
+  "But I broke that one on purpose. So here's a real AI model, with nothing planted."
+ ],
+ [
+  "g2",
+  "It passed all five tests, and handed in. Then Turning Point ran sixty-eight cases the model had never seen. Nine failed. It had read plus five as a number."
+ ],
+ [
+  "g3",
+  "This time, the machine was healthy. So it copied the machine, and let the model try again. With its old conversation, and with a clean one."
+ ],
+ [
+  "g4",
+  "It took thirty tries. Twenty-nine failed. One passed all sixty-eight. And one is enough."
+ ],
+ [
+  "g5",
+  "But it doesn't always work. Of seven runs like this one, two were rescued. Every run is published."
+ ],
+ [
+  "h1",
+  "And you don't have to trust us. A separate program rechecks every record. We forged them in seventeen ways. It caught all seventeen."
+ ],
+ [
+  "i1",
+  "So, where did eight deliveries go?"
+ ],
+ [
+  "i2",
+  "One restart wiped them out. And save two still had them."
+ ],
+ [
+  "i3",
+  "Turning Point."
+ ]
+]

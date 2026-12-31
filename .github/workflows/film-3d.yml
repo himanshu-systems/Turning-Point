@@ -1,10 +1,10 @@
-# The drawn shots of the film, rendered with Blender's Cycles (film/three). Every job renders a stretch of one shot and
-# puts it in its log, packed; film/three/README.md says how to take it out again.
+# The drawn shots of the film, rendered with Blender's Cycles (demo/three). Every job renders a stretch of one shot and
+# puts it in its log, packed; demo/shots.py takes it out again.
 name: film-3d
 on:
   push:
     branches: ["claude/**"]
-    paths: [".github/workflows/film-3d.yml", "film/three/*.py"]
+    paths: [".github/workflows/film-3d.yml", "demo/three/*.py"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,7 +40,7 @@ jobs:
       - name: Render
         run: |
           set -- ${{ matrix.part }}
-          AS=rgb48 ~/bpy/bin/python film/three/render.py $1 out 1920 ${SPP:-16} $2 | grep -E '^[0-9]+ [0-9.]+$'
-          if [ $1 = shot_e ]; then ~/bpy/bin/python film/three/render.py shot_p plate 2880 40 0 >/dev/null; base64 -w 4000 plate/0000.jpg | sed 's/^/PLATE|/'; fi
+          AS=rgb48 ~/bpy/bin/python demo/three/render.py $1 out 1920 ${SPP:-16} $2 | grep -E '^[0-9]+ [0-9.]+$'
+          if [ $1 = shot_e ]; then ~/bpy/bin/python demo/three/render.py shot_p plate 2880 40 0 >/dev/null; base64 -w 4000 plate/0000.jpg | sed 's/^/PLATE|/'; fi
           cat out/*.rgb48 | ffmpeg -v error -y -f rawvideo -pix_fmt rgb48le -s 1920x1080 -r 30 -i - -c:v libx265 -preset medium -x265-params "crf=11:log-level=error" -pix_fmt yuv444p10le part.mkv
           ls -la part.mkv; base64 -w 4000 part.mkv | sed 's/^/OUT|/'

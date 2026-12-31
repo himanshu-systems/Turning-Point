@@ -1,0 +1,8 @@
+wait 0.2
+wheel 37 0.6
+move 330 203 0.6
+click
+wait 0.3
+wheel 5 0.8
+move 930 392 1.0
+wait 4

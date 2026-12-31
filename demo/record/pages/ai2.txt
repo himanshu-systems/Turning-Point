@@ -1,0 +1,7 @@
+wait 0.8
+move 640 604 1.0
+wait 0.2
+move 815 604 1.6
+wait 0.4
+move 734 670 1.0
+wait 3.5
