@@ -81,8 +81,8 @@ that the README of the task states and no public test covers. None of 11 further
 conversation, 0 of 6 with a clean one), nor did 3 fresh starts, so **nothing was handed back**. Two of the three were
 stopped at 75 minutes, before they had made all their tries. [All of it, and why](docs/real-recovery.md#what-three-runs-showed).
 
-**Not measured yet: how often this rescues a real agent.** Three runs of one small model do not say, and the study of ten has not
-run. In the simulator, `gemma-4-12b` did the task by itself in 3 of 3 runs, `gpt-oss-20b` in 3 of 4, and `gemma-4-e2b` failed 3 of 3, with
+**Not measured yet: how often this rescues a real agent.** Three runs of one small model do not say, and the study of ten is
+still running. In the simulator, `gemma-4-12b` did the task by itself in 3 of 3 runs, `gpt-oss-20b` in 3 of 4, and `gemma-4-e2b` failed 3 of 3, with
 none of its 36 further tries passing.
 
 ## Run it

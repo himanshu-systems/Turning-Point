@@ -1,13 +1,13 @@
 # Natural recovery study
 
-**Status: the study of 10 runs has not been made yet.** Three pilot runs with a real model on real Virtax have. All three failed and
+**Status: the study of 10 runs is under way** ([workflow `study`](../.github/workflows/study.yml), the seeds 301 to 310). Three pilot runs with a real model on real Virtax have. All three failed and
 none was rescued. A successful smoke test only verifies the analysis pipeline.
 
 ## What three runs showed
 
 31 December 2026, commit `756edc0`, [workflow `pilot`](../.github/workflows/pilot.yml),
 [run 52903824178](https://github.com/himanshu-systems/Virtax/actions/runs/52903824178). The seeds 201, 202 and 203 were written into the workflow
-before it ran, and nothing was planted. Every run that was started is in [`evidence/natural`](../evidence/natural/tally.md).
+before it ran, and nothing was planted. Every run that was started is in [`evidence/natural-pilot`](../evidence/natural-pilot/tally.md).
 
 | | |
 |---|---|

@@ -1,6 +1,6 @@
 # Evidence
 
-All journals here were made on real Virtax. Run `./verify.sh` from the repository root to check them. `live-main/` and `natural/` are from the present code; the other two directories with runs are older. The study of ten runs with a real model has not been made yet.
+All journals here were made on real Virtax. Run `./verify.sh` from the repository root to check them. `live-main/` and `natural-pilot/` are from the present code; the other two directories with runs are older. The study of ten runs with a real model is still running.
 
 ## `live/`: planted failures, sealed ones, and the self-test
 
@@ -25,7 +25,7 @@ and the whole Point. In `split-1822b1` the best save was taken away first. `hope
 runner with 2 CPUs and 7 GiB: 33 journals, 2116 checks. The journals were taken out of that job's log. The pages and the tally were made
 from them with the present program. This is the run that the film shows.
 
-## `natural/`: a real model, nothing planted
+## `natural-pilot/`: three runs of a real model, nothing planted
 
 [Run 52903824178](https://github.com/himanshu-systems/Virtax/actions/runs/52903824178), of commit `756edc0`, on 31 December 2026: three runs of
 `Qwen3.5-4B` (Q4_K_M), each on its own runner with 2 CPUs and 7 GiB, with the seeds 201 to 203. All three failed and none was
