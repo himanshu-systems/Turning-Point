@@ -16,7 +16,7 @@ def pose(f):
     k=.10+.90*ease(t,HOME-1.5,HOME+.5); out_=0
     for n in L: L[n].data.energy=POWER[n]*(k if n in('key','top') else .3+.7*k)
     # the figure goes back into the dark, the name comes to its place
-    num.location=(0,9*out_,.3*out_); sub.location=(0,-.6+5*out_,-.66-2.2*out_)
+    num.location=(0,9*out_,.3*out_); sub.location=(0,-.6,-.66-2.4*(1-settle(t,HOME-.7,HOME+.55)))
     pane.location.z=.25 if t<4.3 else -40
     # delivery 05 comes to rest under the figure; the seven others are lit again behind it
     r=settle(t,HOME-.5,HOME+.75); bars[0].location=(0,-2.6,(-1.36)*r-4.6*(1-r)-2.4*out_); bars[0].rotation_euler=(-.05*(1-r)*8,0,0); bars[0].scale=(.86,)*3

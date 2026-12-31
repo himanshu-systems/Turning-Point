@@ -53,4 +53,4 @@ def neon(name):
 def question(M,at,scale=1.):
     """a pane of smoked glass, and behind it the question"""
     e=empty(at); pane=box(5.4*scale,.14,6.2*scale,M['smoke'],bevel=.05,seg=4,parent=e); pane.rotation_euler=(math.radians(9),0,0); q=as_mesh(text('?',4.2*scale,'ArchivoX8',depth=.55,bevel=.035)); q.parent=e; q.location=(0,1.25,.22); m,v=neon('ask'); faces(q,m,M['steel'])
-    back=area((at[0],at[1]+3.4,at[2]),(at[0],at[1],at[2]),(3.4*scale,4.2*scale),0,EMERALD); return e,q,v,back.data
+    back=area((at[0],at[1]+3.4,at[2]),(at[0],at[1],at[2]),(3.4*scale,4.2*scale),0,EMERALD); back.visible_glossy=False; return e,q,v,back.data
