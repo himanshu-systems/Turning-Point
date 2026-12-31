@@ -1,4 +1,4 @@
-- 17 runs began. In 1 a machine or the model's server failed before the agent was done, or somebody stopped the run; they are in the table and in no count.
+- 17 runs began. In 1 a machine or the model's server failed before the agent was done, or somebody stopped the agent; they are in the table and in no count.
 - 17 of these runs were broken on purpose, and in 17 a script tried again in place of a model. They test this program. They say nothing about how often agents fail, or which conversation is better, so the scripted counts stand in their rows and are not added up.
 - 0 of 16 did the job by themselves. 16 failed.
 - Of the 16 that failed, 10 had broken their machine, 5 of those with right code in it.

@@ -592,7 +592,8 @@ impl Lab {
         // From here only `finish` may make it work.
         self.substrate.tell(&open, &Request::Adopt { lease: "handoff".into(), replaces: Some(format!("H-{id}")) }).await?;
         self.journal.write(Event::HandedOver { candidate: id.clone(), machine: open.clone(), pending: u32::try_from(seen.manifest.pending.len())? })?;
-        self.state(Status::OpenChecked, "ready to finish: the batch is still waiting, in the open copy")?;
+        let what = if seen.manifest.pending.is_empty() { "nothing waits any more" } else { "the batch is still waiting" };
+        self.state(Status::OpenChecked, format!("ready to finish: {what}, in the open copy"))?;
         Ok(Some(open))
     }
 

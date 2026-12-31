@@ -8,6 +8,7 @@
       "planted": null,
       "ended": "its turns are used up",
       "valid": true,
+      "cut": false,
       "machine": "alive",
       "machine_broke": false,
       "code_right": false,
@@ -41,6 +42,7 @@
       "planted": null,
       "ended": "it handed its work in",
       "valid": true,
+      "cut": false,
       "machine": "alive",
       "machine_broke": false,
       "code_right": false,
@@ -76,6 +78,7 @@
   "without_model": 0,
   "with_model": 2,
   "nothing": 0,
+  "cut": 0,
   "keep": {
     "passed": 1,
     "of": 12

@@ -33,10 +33,11 @@ def summarize(root, plan):
                 or start["scripted"] != smoke or bool(start["planted"]) != smoke
                 or start["scenario"] != plan["scenario"]):
             raise ValueError(f"mixed or unexpected evidence in {name}")
-        valid = line["valid"] and bool(of("diagnosed"))
+        cut = line["cut"]
+        valid = line["valid"] and (cut or bool(of("diagnosed")))
         rescued = valid and not line["passed"] and line["handed"] and line["finished"] is True
         result = ("invalid" if not valid else "initial pass" if line["passed"] else
-                  "rescued" if rescued else "unrecovered")
+                  "rescued" if rescued else "stopped" if cut else "unrecovered")
         totals[result] += 1
         # What the agent did by itself is known even when the recovery after it was cut short.
         totals["failed by itself"] += any(e["to"] == "STALLED" for e in of("state"))
@@ -82,11 +83,11 @@ Fresh retries consumed {usage['fresh input']} input and {usage['fresh output']} 
 """)
     if lines:
         raise ValueError("unexpected runs in study directory")
-    failed = totals["rescued"] + totals["unrecovered"]
+    failed = totals["rescued"] + totals["unrecovered"] + totals["stopped"]
     title = "SIMULATED · planted plumbing check" if plan["smoke"] else "Live Virtax · natural agent runs"
     report = [f"# {title}", "", f"Model requested: {plan['model']}. Planned runs: {len(rows)}.",
-              f"Initial passes: {totals['initial pass']}. Verified rescues: {totals['rescued']}/{failed} valid failures.",
-              f"Invalid runs: {totals['invalid']}. Missing runs: {totals['missing']}. Invalid trials: {totals['invalid trials']}.",
+              f"Initial passes: {totals['initial pass']}. Verified rescues: {totals['rescued']} of the {failed} runs that failed.",
+              f"Stopped by the time limit while searching, counted as not rescued: {totals['stopped']}. Invalid runs: {totals['invalid']}. Missing runs: {totals['missing']}. Invalid trials: {totals['invalid trials']}.",
               f"Median time to verified handoff (ms): {statistics.median(times) if times else 'unavailable'}.",
               "", "| Measured | Result |", "|---|---|",
               f"| Runs planned / begun | {len(rows)} / {len(rows) - totals['missing']} |",
@@ -95,7 +96,8 @@ Fresh retries consumed {usage['fresh input']} input and {usage['fresh output']} 
               f"| Rescued, handed over and finished right | {totals['rescued']} |",
               *(f"| Rescued by {k} | {totals['by ' + k]} |" for k in ("KEEP", "RESET", "GRAFT", "AS_IS")),
               f"| Not rescued after all tries | {totals['unrecovered']} |",
-              f"| Invalid: stopped, or a machine or the model's server failed | {totals['invalid']} |",
+              f"| Not rescued: the search was stopped by the time limit | {totals['stopped']} |",
+              f"| Invalid: the agent was stopped, or a machine or the model's server failed | {totals['invalid']} |",
               f"| KEEP tries at the newest living save that passed | {totals['keep passed']} of {totals['keep tries']} |",
               f"| RESET tries at the newest living save that passed | {totals['reset passed']} of {totals['reset tries']} |",
               f"| Fresh starts that passed | {totals['over passed']} of {totals['over tries']} |",
@@ -107,7 +109,7 @@ Fresh retries consumed {usage['fresh input']} input and {usage['fresh output']} 
               "", "## Verified recoveries", "", *(cases or ["None recorded."])]
     (root / "study.md").write_text("\n".join(report) + "\n")
     print(root / "study.md")
-    return not (totals["invalid"] or totals["missing"])
+    return not (totals["invalid"] or totals["stopped"] or totals["missing"])
 
 
 def finish(root, plan, binary):

@@ -13,8 +13,7 @@ use crate::model::{Model, NoAnswer, Turn};
 use crate::scenarios::{RIGHT, THEORIES};
 use crate::talk::{bold, dim};
 
-const HELP: &str = "\
-  status              look at the intake
+const HELP: &str = "  status              look at the intake
   wrong [1|2|3]       write a program with a mistake in it
   right               write the right program
   write <file>        write a program of your own

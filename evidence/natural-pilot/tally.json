@@ -8,6 +8,7 @@
       "planted": null,
       "ended": "it handed its work in",
       "valid": true,
+      "cut": false,
       "machine": "alive",
       "machine_broke": false,
       "code_right": false,
@@ -39,8 +40,9 @@
       "model": "qwen3.5-4b (requested), temperature 0.7",
       "scripted": false,
       "planted": null,
-      "ended": "somebody stopped it",
-      "valid": false,
+      "ended": "its turns are used up",
+      "valid": true,
+      "cut": true,
       "machine": "alive",
       "machine_broke": false,
       "code_right": false,
@@ -74,6 +76,7 @@
       "planted": null,
       "ended": "its turns are used up",
       "valid": true,
+      "cut": false,
       "machine": "alive",
       "machine_broke": false,
       "code_right": false,
@@ -101,21 +104,22 @@
     }
   ],
   "began": 3,
-  "valid": 2,
+  "valid": 3,
   "passed": 0,
-  "failed": 2,
+  "failed": 3,
   "machine_broke": 0,
   "code_right_but_machine_broke": 0,
   "without_model": 0,
   "with_model": 0,
-  "nothing": 2,
+  "nothing": 3,
+  "cut": 1,
   "keep": {
     "passed": 0,
-    "of": 4
+    "of": 5
   },
   "reset": {
     "passed": 0,
-    "of": 4
+    "of": 6
   },
   "over": {
     "passed": 0,
@@ -123,6 +127,6 @@
   },
   "reset_better": 0,
   "keep_better": 0,
-  "level": 2,
+  "level": 3,
   "sign_test": 1.0
 }

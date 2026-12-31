@@ -93,6 +93,8 @@ pub struct Line {
     pub ended: String,
     /// Whether it says anything: false when a machine or the model's server failed before the agent was done.
     pub valid: bool,
+    /// Its search for a way back was stopped, by a person or by a time limit, before it ended.
+    pub cut: bool,
     pub machine: String,
     pub machine_broke: bool,
     pub code_right: bool,
@@ -127,6 +129,7 @@ impl Line {
             planted: None,
             ended: "it never began".into(),
             valid: false,
+            cut: false,
             machine: "unknown".into(),
             machine_broke: false,
             code_right: false,
@@ -189,8 +192,11 @@ impl Line {
             line.passed = line.valid && line.code_right && last.alive();
         }
         if line.status == Status::Cancelled.to_string() {
-            line.ended = "somebody stopped it".into();
-            line.valid = false;
+            // The agent may have ended by itself before that. Then it has failed, and nothing was handed back.
+            line.cut = line.valid;
+            if !line.valid {
+                line.ended = "somebody stopped it".into();
+            }
         }
         line.base = saves.iter().rev().find(|s| s.alive() && !skipped.contains(&s.id.as_str())).map_or_else(String::new, |s| s.id.clone());
         for trial in trials {
@@ -224,6 +230,8 @@ pub struct Tally {
     pub without_model: usize,
     pub with_model: usize,
     pub nothing: usize,
+    /// Of those with nothing: the search was stopped before it ended.
+    pub cut: usize,
     /// Tries of models. Those of scripts are not in it.
     pub keep: Count,
     pub reset: Count,
@@ -269,6 +277,7 @@ impl Tally {
                 continue;
             }
             tally.failed += 1;
+            tally.cut += usize::from(line.cut && line.handed.is_none());
             tally.machine_broke += usize::from(line.machine_broke);
             tally.code_right_but_machine_broke += usize::from(line.machine_broke && line.code_right);
             match line.handed {
@@ -314,7 +323,7 @@ impl Tally {
     fn words(&self) -> Vec<String> {
         let spoiled = match self.began - self.valid {
             0 => "In every one the agent worked to its own end.".to_owned(),
-            n => format!("In {n} a machine or the model's server failed before the agent was done, or somebody stopped the run; they are in the table and in no count."),
+            n => format!("In {n} a machine or the model's server failed before the agent was done, or somebody stopped the agent; they are in the table and in no count."),
         };
         let mut words = vec![format!("{} runs began. {spoiled}", self.began)];
         let planted = self.lines.iter().filter(|l| l.planted.is_some()).count();
@@ -325,6 +334,9 @@ impl Tally {
         if self.failed > 0 {
             words.push(format!("Of the {} that failed, {} had broken their machine, {} of those with right code in it.", self.failed, self.machine_broke, self.code_right_but_machine_broke));
             words.push(format!("Handed back: {} without asking a model again, {} after new tries, {} not at all.", self.without_model, self.with_model, self.nothing));
+            if self.cut > 0 {
+                words.push(format!("In {} of these the search was stopped, by a person or by its time limit, before every try was made. They count as not handed back.", self.cut));
+            }
         }
         if self.keep.of + self.reset.of > 0 {
             let rate = |count: Count| {
@@ -452,6 +464,15 @@ mod tests {
         };
         let tally = Tally::of(vec![line(true), line(false), line(true)]);
         assert_eq!((tally.failed, tally.reset.passed, tally.reset.of, tally.reset_better), (3, 4, 4, 1));
+    }
+
+    #[test]
+    fn a_run_whose_search_was_stopped_counts_as_not_rescued() {
+        let line = |cut: bool| Line { valid: true, cut, keep: Count { passed: 0, of: 5 }, ..Line::unread("a run".into(), Work::default()) };
+        let after = Line { handed: Some(Policy::Keep), ..line(true) };
+        let tally = Tally::of(vec![line(true), line(false), after]);
+        assert_eq!((tally.valid, tally.failed, tally.nothing, tally.with_model, tally.cut, tally.keep.of), (3, 3, 2, 1, 1, 15));
+        assert!(tally.words().iter().any(|w| w.starts_with("In 1 of these the search was stopped")));
     }
 
     #[test]
