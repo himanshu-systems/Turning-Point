@@ -8,7 +8,7 @@ class Block:
         cut=box(1.30,.5,1.00,None,at=(0,-D/2,-.13),bevel=.05,seg=4,parent=s.e); cut.hide_render=True; cut.display_type='WIRE'; k=s.body.modifiers.new('win','BOOLEAN'); k.object=cut; k.operation='DIFFERENCE'; k.solver='EXACT'
         slot=box(1.24,.24,.9,None,at=(0,0,H/2-.05),bevel=0,parent=s.e); slot.hide_render=True; k=s.body.modifiers.new('slot','BOOLEAN'); k.object=slot; k.operation='DIFFERENCE'; k.solver='EXACT'
         frame=box(1.36,.03,1.06,M['steel'],at=(0,-D/2+.004,-.13),bevel=.012,parent=s.e); hole=box(1.27,.2,.97,None,at=(0,-D/2,-.13),bevel=.04,parent=s.e); hole.hide_render=True; k=frame.modifiers.new('h','BOOLEAN'); k.object=hole; k.operation='DIFFERENCE'; k.solver='EXACT'
-        text(name,.30,'ArchivoX8',depth=.035,bevel=.008,m=M['metal'],at=(-.42,-D/2-.012,.62),parent=s.e)
+        text(name,.30,'ArchivoX8',depth=.012,m=glow('name',(.80,.88,.84),.72),at=(-.42,-D/2-.012,.62),parent=s.e)
         s.dot=glow('dot',EMERALD if lit else RED,3.); d=box(.10,.03,.10,s.dot,at=(.55,-D/2-.006,.62),bevel=.012,parent=s.e)
         s.rows=[]; k=.6*.0545; x0=-18*k
         for i,(r,it,u) in enumerate(rows):

@@ -84,7 +84,7 @@ put(fx,whoosh(1.8,300,2100,.6),B+5.8,.17); put(fx,boom(50,1.6,1.2),B+7.62,.52); 
 C=THREE['c'][0]; put(fx,whoosh(1.1,150,900,.7),C-.3,.16); put(fx,whoosh(1.3,200,1800,.45),C+2.7,.22); put(fx,metal(165,2.),C+3.35,.045)
 for i in range(5): put(fx,metal(700+70*i,.7),C+5.95+.13*i,.020)
 put(fx,metal(1046,1.6),C+7.85,.034)
-D=THREE['d'][0]; put(fx,whoosh(1.6,120,600,.6),D-.6,.18); put(fx,metal(392,3.),D+.1,.028); put(fx,whoosh(3.4,2500,350,.8),D+2.6,.26); put(fx,chips(3.2,260,rise=True),D+3.0,.10); put(fx,boom(37,3.),D+6.2,.55); put(fx,metal(147,4.),D+6.2,.085); put(fx,metal(660,2.),D+6.9,.030)
+D=THREE['d'][0]; put(fx,whoosh(1.6,120,600,.6),D-.6,.18); put(fx,metal(392,3.),D+.1,.028); put(fx,whoosh(3.4,2500,350,.8),D+2.6,.26); put(fx,chips(3.2,260,rise=True),D+3.0,.10); put(fx,boom(37,3.),D+6.2,.55); put(fx,metal(147,4.),D+6.2,.085); eight(D+6.24,.13,.017)
 Eo=THREE['e'][0]; put(fx,whoosh(1.4,120,1000,.8),Eo-.5,.30); put(fx,boom(36.7,4.2),Eo+.85,.60); put(fx,metal(147,5.),Eo+.85,.09)
 put(fx,boom(33,2.2,.2),40.45,.42)                                                                                                    # the queue is gone, and the music with it
 if os.path.exists(WORK+'/keys.json'):

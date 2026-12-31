@@ -103,7 +103,7 @@ def frame(f):
         i=f-round(s*FPS)
         if 0<=i<c: 
             o=shot(n,i,c)
-            if n in NOTE: put(o,text(NOTE[n],20),78,1000,(120,128,122),ease((t-s-.6)/.6)*ease((s+c/30-t)/.5))
+            if n in NOTE: k=ease((t-s-.6)/.6)*ease((s+c/30-t)/.5); o[900:]*=1-.72*k*np.clip((np.arange(900,HT)-900)/90,0,1)[:,None,None]; put(o,text(NOTE[n],20),78,1000,(196,204,199),k)
     if o is None:
         for sc in SCENES:
             if sc['t'][0]-1e-6<=t<sc['t'][1]-1e-6: o=recording(sc,f); break
