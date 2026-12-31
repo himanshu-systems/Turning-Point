@@ -16,8 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # In two halves, for the free minutes of a private repository: 301 to 305, then 306 to 310.
-        seed: [301, 302, 303, 304, 305]
+        # In two halves: 301 to 305 ran on the 2 CPUs of a private repository. It is public since, so 306 to 310 get 4 CPUs.
+        seed: [306, 307, 308, 309, 310]
     env:
       TP_COLOR: "1"
       MODEL_REPO: unsloth/Qwen3.5-4B-GGUF
