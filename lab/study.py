@@ -5,6 +5,8 @@ import collections
 import json
 import os
 from pathlib import Path
+import shutil
+import signal
 import statistics
 import subprocess
 import sys
@@ -86,6 +88,46 @@ Fresh retries consumed {usage['fresh input']} input and {usage['fresh output']} 
     return not (totals["invalid"] or totals["missing"])
 
 
+def finish(root, plan, binary):
+    subprocess.run([binary, "--runs", str(root), "tally"], check=True)
+    complete = summarize(root, plan)
+    subprocess.run([sys.executable, "-I", "evidence/check.py", str(root)], check=True)
+    return complete
+
+
+def join(root, parts, binary):
+    """One study out of parts that were made on several computers, each with the same whole plan and its own seeds."""
+    plans = [json.loads((p / "plan.json").read_text()) for p in parts]
+    if any(p != plans[0] for p in plans):
+        raise ValueError("these parts follow different plans")
+    attempts = [json.loads(s) for p in parts for s in (p / "attempts.jsonl").read_text().splitlines()]
+    seeds = [a["seed"] for a in attempts]
+    if len(set(seeds)) != len(seeds) or set(seeds) - set(plans[0]["seeds"]):
+        raise ValueError("a seed is there twice, or is not in the plan")
+    root.mkdir(parents=True, exist_ok=False)
+    (root / "plan.json").write_text(json.dumps(plans[0], indent=2) + "\n")
+    attempts.sort(key=lambda a: a["seed"])
+    (root / "attempts.jsonl").write_text("".join(json.dumps(a) + "\n" for a in attempts))
+    for part in parts:
+        for folder in part.glob(plans[0]["scenario"] + "-*"):
+            shutil.copytree(folder, root / folder.name)
+    return finish(root, plans[0], binary)
+
+
+def attempt(command, minutes):
+    """The exit code, and whether the time was up. It is then stopped the way a person stops it, so that it clears up."""
+    process = subprocess.Popen(command)
+    try:
+        return process.wait(minutes and minutes * 60), False
+    except subprocess.TimeoutExpired:
+        process.send_signal(signal.SIGINT)
+    try:
+        return process.wait(300), True
+    except subprocess.TimeoutExpired:
+        process.kill()
+        return process.wait(), True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
@@ -94,13 +136,20 @@ def main():
     parser.add_argument("--bin", default="target/release/tp")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--plan", action="store_true")
+    parser.add_argument("--seed", type=int, help="only this seed of the plan, for a study on several computers")
+    parser.add_argument("--minutes", type=int, help="stop a run after so long; it then counts as invalid")
+    parser.add_argument("--join", type=Path, nargs="+", help="make --out from the directories of such a study")
     args = parser.parse_args()
+    if args.join:
+        return join(args.out, args.join, args.bin)
     smoke = args.smoke
     if not smoke and args.model.split(":")[0] not in ("local", "claude"):
         parser.error("a live model is required")
     plan = dict(smoke=smoke, scenario="wrong-theory" if smoke else "natural",
                 model="script" if smoke else args.model, seeds=[301] if smoke else list(range(301, 301 + args.count)),
                 tries=4 if smoke else 6, depth=2, turns=8, tokens=8000, budget=192000, seconds=1500)
+    if args.seed is not None and args.seed not in plan["seeds"]:
+        parser.error("the plan does not have this seed")
     if args.plan:
         print(json.dumps(plan, indent=2))
         return True
@@ -112,19 +161,19 @@ def main():
     (args.out / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
     task = ["demo", "wrong-theory", "--backend", "sim"] if smoke else ["run", "--backend", "virtax", "--model", args.model]
     errors = False
-    for seed in plan["seeds"]:
+    for seed in plan["seeds"] if args.seed is None else [args.seed]:
         options = [arg for k in ("tries", "depth", "turns", "tokens", "seconds") for arg in ("--" + k, str(plan[k]))]
-        result = subprocess.run(cmd + task + ["--seed", str(seed), "--all", "--finish", "--clean",
-                                              "--search-budget", str(plan["budget"])] + options)
+        code, stopped = attempt(cmd + task + ["--seed", str(seed), "--all", "--finish", "--clean",
+                                              "--search-budget", str(plan["budget"])] + options, args.minutes)
         with (args.out / "attempts.jsonl").open("a") as log:
-            print(json.dumps(dict(seed=seed, exit=result.returncode)), file=log)
-        if result.returncode not in (0, 1) or (smoke and result.returncode):
+            print(json.dumps(dict(seed=seed, exit=code, **({"stopped": True} if stopped else {}))), file=log)
+        if code not in (0, 1) or (smoke and code):
             errors = True
             break  # inspect infrastructure before creating more machines
-    subprocess.run(cmd + ["tally"], check=True)
-    complete = summarize(args.out, plan)
-    subprocess.run([sys.executable, "-I", "evidence/check.py", str(args.out)], check=True)
-    return complete and not errors
+    if args.seed is not None and not smoke:
+        subprocess.run([sys.executable, "-I", "evidence/check.py", str(args.out)], check=True)
+        return not errors
+    return finish(args.out, plan, args.bin) and not errors
 
 
 if __name__ == "__main__":

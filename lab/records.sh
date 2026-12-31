@@ -7,7 +7,8 @@ case ${1:-} in
   pack)
     cd "$2" 2>/dev/null || { echo "no records"; exit 0; }
     echo "records: $(find . -name journal.jsonl -not -path './.sim/*' | wc -l) journals"
-    find . -not -path './.sim/*' \( -name journal.jsonl -o -name selftest.json -o -name challenge.json \) -print0 | sort -z \
+    find . -not -path './.sim/*' \( -name journal.jsonl -o -name selftest.json -o -name challenge.json \
+        -o -name plan.json -o -name attempts.jsonl -o -path '*/recovered/*' \) -print0 | sort -z \
       | tar --null -T - --mtime=@0 --owner=0 --group=0 -cJf - | base64 -w 160 | sed 's/^/REC|/' ;;
   unpack)
     grep -q 'REC|' "$2" || { echo "records: $2 holds none" >&2; exit 1; }

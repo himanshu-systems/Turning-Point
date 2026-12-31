@@ -83,6 +83,15 @@ with **study** selected. This runs the planted suite first, then the natural stu
 runner. Download the separate **natural-study** artifact. A slow endpoint may exceed the job
 timeout. Use a dedicated server for longer experiments. No push or pull request starts paid inference.
 
+On several computers, one seed each, after the same plan. `--join` puts the parts together, counts them, and refuses parts of another
+plan or a seed that comes twice. `--minutes` stops a run that takes too long; it is then in the study as invalid.
+[`study.yml`](../.github/workflows/study.yml) does this on GitHub's runners.
+
+```sh
+python3 lab/study.py --out part-301 --seed 301 --minutes 300      # and so on, up to 310
+python3 lab/study.py --out runs/natural-01 --join part-3*
+```
+
 ## Protocol
 
 - Choose 10 or 20 seeds before seeing results, starting at 301. Keep model, task generator and
