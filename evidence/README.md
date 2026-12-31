@@ -31,6 +31,10 @@ from them with the present program. This is the run that the film shows.
 runner with 4 CPUs and 15 GiB. It has ten scenarios, and its journals do not hold the finished ledger yet. Its pages were made again
 from its journals with the present program. The pictures in the README of the project are from it.
 
+## `resources/`: what a Point and two living copies take
+
+Memory and disk of the whole computer, before and after each step, in ten rounds: [the table and its limits](resources/summary.md).
+
 ## Check it
 
 The pages and the tally are made from the journals and nothing else. Make them again and compare:
