@@ -1,6 +1,6 @@
 # The demo film
 
-**[Watch it](Turning-Point.mp4)**: 3 minutes, 1920 × 1080, 30 pictures a second, with [captions](Turning-Point.srt). [The script](script.md) has every line with its time, and says
+**[Watch it on YouTube](https://youtu.be/iAjloCT_qpo)**, or take [the file](Turning-Point.mp4): 3 minutes, 1920 × 1080, 30 pictures a second, with [captions](Turning-Point.srt). [The script](script.md) has every line with its time, and says
 for each picture where it comes from.
 
 Eight deliveries wait in the memory of a running machine. An agent restarts the service, repairs the code, and all tests pass. The film follows one of the eight,
