@@ -6,7 +6,8 @@ def build():
     met,front=dissolving(M['metal']); num=as_mesh(text('5/5',4.1,'ArchivoX8',depth=.95,bevel=.055,m=met,seg=4)); num.data.materials[0]=met
     sub=text('TESTS PASSED',.36,'ArchivoX6',depth=.06,bevel=.012,m=M['metal'],at=(0,-1.2,-1.86),track=1.35); sm,sf=dissolving(M['metal']); sub.data.materials[0]=sm; front=(front,sf)
     dust=Dust(num,int(os.environ.get('CHIPS',40000)),M['metal']); pane,ask_o,ask,back=question(M,(0,5.2,.25))
-    bars=[bar(M,r) for r in ROWS]; cam=camera((0,-11,0),(0,0,0),lens=44,fstop=1.1,focus=11)
+    # s: letter for letter as wide as the same row on the live screen, where the film cuts to it
+    bars=[bar(M,r,s=1.243 if i==0 else 1.) for i,r in enumerate(ROWS)]; cam=camera((0,-11,0),(0,0,0),lens=44,fstop=1.1,focus=11)
 FREE=3.15  # the second at which the figure lets go, from left to right
 when=lambda h,n: FREE+(h[:,0]+3.6)/7.2*.85+n*.13
 # where the seven others drift, and the one that stays

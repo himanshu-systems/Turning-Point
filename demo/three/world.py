@@ -56,10 +56,10 @@ ROWS=[('rcp-1295a0-05-a57d','05','500'),('rcp-1295a0-06-5bf5','03','300'),('rcp-
 BAR=(4.9,.15,.40); SIZE=.212; BAR_TEXT=36*.6*SIZE
 # the deliveries of the run with the real model (seed 305)
 ROWS305=[('rcp-ae92a6-05-4e2a','05','500'),('rcp-ae92a6-06-3d3e','03','300'),('rcp-ae92a6-07-0930','06','600'),('rcp-ae92a6-08-e34d','07','700'),('rcp-ae92a6-09-74ea','08','800'),('rcp-ae92a6-10-c53a','08','800'),('rcp-ae92a6-11-3fdd','09','900'),('rcp-ae92a6-12-bfde','10','1000')]
-def bar(M,row,at=(0,0,0),parent=None,lit=True):
+def bar(M,row,at=(0,0,0),parent=None,lit=True,s=1.):
     """one delivery: a bar of glass with the same words as its row on the live screen, in the same type"""
     e=empty(at,parent); box(*BAR,M['glass'],bevel=.045,seg=4,parent=e); r,i,u=row; y=-BAR[1]/2-.004
-    k=.6*SIZE; x0=-18*k; T=lambda s,col,m: text(s,SIZE,'GeistMono-500',m=m,align='LEFT',at=(x0+col*k,y,-.004),parent=e); T(r,0,M['text'] if lit else M['etch']); T(f'item {i}',22,M['white']); T(u.rjust(5).strip(),36-len(u),M['white'])
+    k=.6*SIZE; x0=-18*k; T=lambda w,col,m: text(w,SIZE*s,'GeistMono-500',m=m,align='LEFT',at=(x0+col*k,y,-.004),parent=e); T(r,0,M['text'] if lit else M['etch']); T(f'item {i}',22,M['white']); T(u.rjust(5).strip(),36-len(u),M['white'])
     return e
 def area(at,to,size,power,color=(1,1,1),shape='RECTANGLE',spread=math.pi):
     l=bpy.data.lights.new('a','AREA'); l.shape=shape; l.size,l.size_y=size; l.energy=power; l.color=color; l.spread=spread; o=bpy.data.objects.new('a',l); bpy.context.scene.collection.objects.link(o); o.location=at; o.rotation_euler=(Vector(to)-Vector(at)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; o.visible_transmission=False; return o
