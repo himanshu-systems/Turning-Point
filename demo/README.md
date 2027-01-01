@@ -1,7 +1,7 @@
 # The demo film
 
-**[Watch it on YouTube](https://youtu.be/iAjloCT_qpo)**, or take [the file](Turning-Point.mp4): 3 minutes, 1920 × 1080, 30 pictures a second, with [captions](Turning-Point.srt). [The script](script.md) has every line with its time, and says
-for each picture where it comes from.
+**[Watch it on YouTube](https://youtu.be/iAjloCT_qpo)**: 3 minutes. The film itself is not in this folder. [The script](script.md) has every line with its time, and says for each picture
+where it comes from; the [captions](Turning-Point.srt) are here too.
 
 Eight deliveries wait in the memory of a running machine. An agent restarts the service, repairs the code, and all tests pass. The film follows one of the eight,
 receipt 05, from the queue to the finished ledger.
@@ -40,7 +40,7 @@ the script and the sound take their times from there.
 | `make.sh` | everything after the recordings and the 3D shots, in order |
 | `peek.py`, `check.py`, `heard.py` | look at single seconds; measure the finished film (length, loudness, black or still pictures); listen to it and compare it with the script |
 
-The raw recordings are not published. `make.sh` names what it expects to find in `work/`.
+The raw recordings are not published. `make.sh` names what it expects to find in `work/`, and writes `Turning-Point.mp4`.
 
 ## Rights
 

@@ -232,7 +232,7 @@ Rust, with `unsafe` forbidden in the whole workspace. Every event is on disk in 
 | [`lab/`](lab) | a computer becomes a one-node cluster; the model; the study |
 | [`evidence/`](evidence/README.md) | every journal and page, and `check.py`, which shares no code with the program |
 | [`docs/`](docs) | [how it works](docs/how-it-works.md), [measurements](docs/measurements.md), [the study](docs/real-recovery.md), [what else is there](docs/rivals.md), [the plan it was built from, page by page](docs/fieldbook-check.md) |
-| [`demo/`](demo/README.md) | the film, and everything needed to make it again |
+| [`demo/`](demo/README.md) | what is recorded in the film and what is drawn, its script, and the programs that made it |
 
 ## What was built during the event
 
