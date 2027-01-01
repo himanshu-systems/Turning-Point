@@ -55,12 +55,12 @@ Middle values on a computer with 2 CPUs and 7 GiB. [All times, slowest values an
 
 ```mermaid
 flowchart TD
-    A["An agent works on a live machine<br/>after every action: a Point, and the conversation"] -->|"it fails"| B{"Is a save left<br/>whose memory is whole?"}
+    A["An agent on a live machine,<br/>saved after every action"] -->|"it fails"| B(["Is a save left whose<br/>memory is whole?"])
+    B -->|"yes"| C(["Did any save have<br/>the right code?"])
     B -->|"no"| N["Nothing is handed back,<br/>and it says why"]
-    B -->|"yes"| C{"Did any save<br/>have the right code?"}
-    C -->|"yes"| G["<b>GRAFT</b><br/>that code onto living memory<br/>no model is asked"]
-    C -->|"no"| T["The same Point is started twice<br/><b>KEEP</b> the old conversation · <b>RESET</b> to a clean one"]
-    G --> V["Five gates on three fresh copies"]
+    C -->|"yes"| G["<b>GRAFT</b><br/>its code, living memory,<br/>no model is asked"]
+    C -->|"no"| T["<b>KEEP</b> and <b>RESET</b><br/>one Point, started twice:<br/>old conversation, clean one"]
+    G --> V["Five gates on<br/>three fresh copies"]
     T --> V
     V -->|"pass"| H["A running, verified machine,<br/>and what broke"]
     V -->|"fail"| O["An older save, or nothing"]
