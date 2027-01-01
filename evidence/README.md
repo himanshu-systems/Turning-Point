@@ -23,7 +23,12 @@ and the whole Point. In `split-1822b1` the best save was taken away first. `hope
 
 [Run 52817420279](https://github.com/himanshu-systems/Virtax/actions/runs/52817420279), of commit `c8fa18d`, on 30 December 2026, on a
 runner with 2 CPUs and 7 GiB: 33 journals, 2116 checks. The journals were taken out of that job's log. The pages and the tally were made
-from them with the present program. This is the run that the film shows.
+from them with the present program.
+
+The same workflow ran again on 1 January 2027 on a later commit, `a2beed2`: [run 53082174520](https://github.com/himanshu-systems/Virtax/actions/runs/53082174520), T01 to T10
+10 of 10, 33 journals, 2140 checks, and every falsification noticed. Its journals are in the log of that job.
+
+[The film](../demo/README.md) shows a run of its own, recorded on 31 December, and then `natural/natural-000131`.
 
 ## `natural/`: the study of ten runs of a real model
 
