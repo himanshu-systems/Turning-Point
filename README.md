@@ -1,102 +1,116 @@
+<div align="center">
+
 # Turning Point
 
-**Recover a failed coding agent without losing a running machine’s memory.**
+**A coding agent failed on a live machine. What broke: the machine, or the thinking?**<br>
+Turning Point finds out, rolls back only that part, and hands back a running machine that passes every check.
 
-An agent restarts Redis and loses eight accepted deliveries. Three actions later it writes the correct fix.
-No checkpoint contains both the working code and the queue.
+[![Tests on real Virtax](https://github.com/himanshu-systems/Virtax/actions/workflows/live.yml/badge.svg?branch=main)](https://github.com/himanshu-systems/Virtax/actions/workflows/live.yml)
+[![Tests in the simulator](https://github.com/himanshu-systems/Virtax/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/himanshu-systems/Virtax/actions/workflows/ci.yml)
 
-Turning Point combines the code from save 6 with the running machine from save 2, verifies the result
-in isolated [Virtax](https://github.com/boxd-sh/virtax) forks and returns a working machine without another model call.
+[**Watch the film**](https://youtu.be/iAjloCT_qpo) · [Run it](#run-it) · [Break it yourself](#for-judges-break-it-yourself) · [Evidence](evidence/README.md) · [How it works](docs/how-it-works.md)
 
-[Watch the film](https://youtu.be/iAjloCT_qpo) · [Run it](#run-it) · [Verify the evidence](evidence/README.md) · [Natural recovery study](docs/real-recovery.md) · [Architecture](docs/how-it-works.md)
+<a href="https://youtu.be/iAjloCT_qpo"><img src="demo/thumbnail.jpg" width="820" alt="The demo film, 3 minutes: 5 of 5 tests passed, 8 deliveries gone"></a>
 
-[![The demo film, 3 minutes: 5 of 5 tests passed, 8 deliveries gone](demo/thumbnail.jpg)](https://youtu.be/iAjloCT_qpo)
+*The film, 3 minutes, recorded on real Virtax. [What is recorded in it, and what is drawn.](demo/README.md)*
+
+</div>
+
+## The problem
+
+Eight accepted deliveries wait in the memory of a running process, and nowhere else. An agent restarts that process, and they are gone. Then it
+writes the right fix. All five public tests pass, and it hands in its work.
+
+- **Git** brings back files. **A chat log** brings back words. Neither brings back a program *with its memory still in it*.
+- **Going back to one save does not help either.** The last living machine has the wrong code, and the right code sits on a dead machine.
 
 ![A run where the agent lost the queue first and found the right code later. The code of save 6 is put into the living machine of save 2.](docs/split.png)
 
-Git can bring back files, and a chat log can bring back words. Neither brings back a program *with its memory still in it*. If
-eight accepted deliveries exist only in the memory of a running process, a restart loses them for good, and no rollback of files
-helps. A Virtax Point holds the whole running machine, so the same living machine can be woken twice at the same instant: once
-with the agent's old conversation, once with a clean one. We compare repeated attempts because model inference and scheduling can still vary.
-
-## What it does
-
-After every action of the agent, the machine and the conversation are saved together. When the run fails:
-
-1. **Dead saves are rejected first**, from facts, before a token is spent.
-2. **Right code is carried to living memory.** If the agent lost the queue at step 3 and wrote the right code at step 6, no single
-   save has both. The code of one goes into the living machine of the other. No model is asked.
-3. **Otherwise the newest living machine is woken in pairs**, with the old conversation and with a clean one, a fixed number of times.
-4. **Five gates**, on three fresh copies, decide whether anything is handed back.
-5. **It says what broke:** the machine, the thinking, both, or neither. If the counts do not separate them, it says that instead.
-
-The failed run stays as it was. **[The demo film](https://youtu.be/iAjloCT_qpo)**, 3 minutes, was recorded on real Virtax; [what is recorded in it and what is drawn](demo/README.md). [How it works](docs/how-it-works.md) has the details, [what else is there](docs/rivals.md) compares it
-with other projects, and [the fieldbook, page by page](docs/fieldbook-check.md) holds this repository against the plan it was built from.
-
-## What was measured
-
-Everything here ran on real Virtax 0.1.26, on a cluster of one node that [`lab/up.sh`](lab/up.sh) made of a GitHub runner with
-2 CPUs and 7 GiB of memory, on 30 December. The journals, the pages and the way to check them are in
-[`evidence/`](evidence/README.md).
-
-| | Result |
-|---|---|
-| T01 to T10: faults put into machines, answers and models | 10 of 10 pass |
-| Eleven planted failures | 11 of 11 diagnosed as planted, 15 to 30 s each |
-| Three sealed ones, drawn at random | 3 of 3 |
-| One broken by hand, one with its best save taken away | both understood and finished |
-| The batch finished in the handed-over machine | every row right, wherever something was handed over |
-| Stopped with Ctrl-C in the middle | nothing of it left on the cluster |
-| The claim with nothing but `vx`: [`lab/two-forks.sh`](lab/two-forks.sh) | 8 waiting in both living copies, 0 on the same disk without its memory |
-
-In these runs a script plays the agent and the model that tries again, so that the right answer is known. They show that the
-mechanism works. They do not show how often agents fail like this.
-
-**The same right code with less than a Point**, in the run of the picture above:
+Turning Point wakes the living machine of S2, puts only the code of S6 into it, and proves the result on fresh copies. **No model is asked.**
+This is what the memory was worth, with the same right code each time:
 
 | Brought back | Result |
 |---|---|
-| only the files | fails: all 12 deliveries are gone |
-| the disk too | fails: the 8 deliveries in memory are gone |
-| the whole Point | passes: 12 deliveries, 5,500 units, 2 duplicates found |
+| only the files, as Git does | ❌ all 12 deliveries are gone |
+| the disk too, as a disk snapshot does | ❌ the 8 deliveries in memory are gone |
+| **the whole Virtax Point** | ✅ **12 of 12 deliveries**, 5,500 units, 2 duplicates found |
 
-**What Virtax took for it**, in three jobs, as middle value / slowest (how often). `python3 evidence/check.py --times <directory>` works it
-out again from the journals. Two of the jobs had the same kind of runner, and still differ a lot:
+## What it does with Virtax
 
-| | 2 CPUs, 7 GiB, present code | 2 CPUs, 7 GiB, earlier that day | 4 CPUs, 15 GiB |
-|---|---|---|---|
-| A save after an action, until it is kept for good | 111 / 161 ms (56) | 89 / 124 ms (56) | 60 / 90 ms (43) |
-| The first save of a machine, which has all of its memory in it | 2.9 / 3.4 s (17) | 7.8 / 8.1 s (17) | 3.1 / 3.2 s (14) |
-| A living copy, until it answers as itself | 642 / 969 ms (169) | 376 / 443 ms (145) | 255 / 282 ms (122) |
-| A machine from the image, until it answers | 1.5 / 1.7 s (36) | 1.3 / 1.4 s (36) | 1.2 / 1.3 s (30) |
+[Virtax](https://github.com/boxd-sh/virtax) can freeze a whole running machine, with memory, processes and disk, as a *Point*, and start many machines from it. This project
+is not possible without that: the same living machine has to wake up twice at the same instant, once with the agent's old conversation and once with a clean one.
 
-**What a living copy takes**: about 7 MiB of memory each, right after it woke. Booting the same disk cold took 135 MiB. Middle values of
-ten rounds with 2 CPUs, on a computer that did nothing else; a copy that works for a while takes more. [All ten rounds, and what the
-numbers do not say](evidence/resources/summary.md).
+| Of Virtax | Used for | Measured |
+|---|---|---|
+| Points of a running machine | a save after every action, while the work goes on | kept for good after 111 ms |
+| Machines from a Point | twins that differ only in the conversation, and a fresh copy for the gates | answers after 642 ms, about 7 MiB of memory |
+| Hooks around a capture and a start | hold the intake still; take the lease from a copy, so two copies never both believe they are the original | a program in the machine was held for 37 and 149 ms |
+| The disk of a Point | the control without memory | the 8 deliveries are missing, as expected |
+| Machines with no network, and `exec` | an agent's machine reaches nobody, and nobody has to trust it | checked in the self-test |
+| Labels | find a machine again when the answer to its creation was lost, and clean up after Ctrl-C | nothing left behind |
 
-How long a Point holds the program still was measured with a program in the machine that speaks every millisecond. It fell
-silent for 37 ms and, in another job, 149 ms with 2 CPUs; for 32 and 47 ms with 4.
+Middle values on a computer with 2 CPUs and 7 GiB. [All times, slowest values and other computers.](docs/measurements.md)
 
-**A real model on real Virtax, nothing planted: real failures, and real rescues.** In a study of ten runs, the seeds
-301 to 310, every agent failed by itself, four of them with all 5 public tests passed. **2 of the 10 were rescued**: 68 of 68 unseen cases, five gates,
-all 12 deliveries. One was rescued with the old conversation, one with a clean one, after 24 and 14 minutes. **8 were not**, and nothing was handed back. It takes many tries: 3 of 198
-from the saves passed, and 0 of 36 fresh starts. [One rescue, step by step](docs/real-recovery-case-study.md), [all the runs](docs/real-recovery.md).
+## How it works
 
-**Three trial runs before it, with fewer tries: 3 failures, 0 of 3 rescued.** The same small open model, `Qwen3.5-4B` (Q4_K_M), beside the
-cluster on 2 CPUs. In two of the runs its code passed all 5 public tests, and 52 and 53 of 68 unseen cases. What was left wrong are rules
-that the README of the task states and no public test covers. None of 11 further tries got everything right (0 of 5 with the old
-conversation, 0 of 6 with a clean one), nor did 3 fresh starts, so **nothing was handed back**. Two of the three were
-stopped at 75 minutes, before they had made all their tries. [All of it, and why](docs/real-recovery.md#what-three-runs-showed).
+```mermaid
+flowchart TD
+    A["An agent works on a live machine<br/>after every action: a Point, and the conversation"] -->|"it fails"| B{"Is a save left<br/>whose memory is whole?"}
+    B -->|"no"| N["Nothing is handed back,<br/>and it says why"]
+    B -->|"yes"| C{"Did any save<br/>have the right code?"}
+    C -->|"yes"| G["<b>GRAFT</b><br/>that code onto living memory<br/>no model is asked"]
+    C -->|"no"| T["The same Point is started twice<br/><b>KEEP</b> the old conversation · <b>RESET</b> to a clean one"]
+    G --> V["Five gates on three fresh copies"]
+    T --> V
+    V -->|"pass"| H["A running, verified machine,<br/>and what broke"]
+    V -->|"fail"| O["An older save, or nothing"]
+    classDef good fill:#0f7a4a,stroke:#0f7a4a,color:#ffffff
+    classDef bad fill:#a32626,stroke:#a32626,color:#ffffff
+    class H good
+    class N,O bad
+```
 
-**Not measured yet: how often this rescues a real agent.** Ten runs do not say,
-and one small model never will. In the simulator, `gemma-4-12b` did the task by itself in 3 of 3 runs, `gpt-oss-20b` in 3 of 4, and `gemma-4-e2b` failed 3 of 3, with
-none of its 36 further tries passing.
+1. **Dead saves are rejected first**, from facts, before a token is spent.
+2. **Right code is carried to living memory** if some save had it.
+3. **Otherwise a model tries again in pairs**, from the newest living machine: old conversation against a clean one. The number of tries is fixed before the first.
+4. **Five gates decide:** only source files changed; the same process, rows and queue; a copy finishes the batch right; 68 more unseen cases pass; a last untouched copy opens.
+5. **It says what broke:** the machine, the thinking, both, or neither. If the counts do not separate them, it says that instead.
+
+The failed run stays as it was. [The reasoning in full](docs/how-it-works.md).
+
+## What was measured
+
+**Does the mechanism work?** Failures planted on real Virtax 0.1.26, so that the right answer is known. A script plays the agent and the model here.
+
+| Test | Result |
+|---|---|
+| T01 to T10: faults put into machines, answers and models | **10 of 10** pass |
+| Eleven planted failures, 15 to 30 s each | **11 of 11** diagnosed as planted |
+| Sealed failures, drawn at random and opened only after the diagnosis | **3 of 3** |
+| One broken by hand, one with its best save taken away | both understood and finished |
+| The batch finished in the handed-over machine | every row right, wherever something was handed over |
+| The claim with nothing but Virtax's own `vx`: [`lab/two-forks.sh`](lab/two-forks.sh) | 8 waiting in both living copies, 0 on the same disk without its memory |
+
+**Does it rescue a real AI model?** Sometimes. Ten runs of a small open model (`Qwen3.5-4B`) with nothing planted, and the seeds fixed before the first run:
+
+| Ten real runs | Result |
+|---|---|
+| Agents that failed by themselves | 10 of 10, four of them with 5 of 5 public tests passed |
+| **Rescued**: 68 of 68 unseen cases, five gates, all 12 deliveries | **2 of 10**, after 14 and 24 minutes |
+| Not rescued, and nothing handed back | 8 of 10 |
+| Tries from saves / fresh starts that passed | 3 of 198 / 0 of 36 |
+
+Three trial runs before the study, with fewer tries, were not rescued either. Every run that was started is published, good or bad: [the study](docs/real-recovery.md), and
+[one rescue, step by step](docs/real-recovery-case-study.md). Ten runs of one small model do not say how often this rescues agents in general.
 
 ## Run it
 
-From the repository root, `./verify.sh` checks the recorded journals, tamper detection and timings using Python 3.
-Use `./verify.sh --rust` to include the Rust tests. On a configured Virtax lab, `./verify.sh --live` also creates
-temporary machines, runs the Redis isolation check and fault suite, and demonstrates recovery with S2 removed.
+| You have | Do this | It shows |
+|---|---|---|
+| only Python 3 | `./verify.sh`, a few seconds | checks every published journal again, and falsifies them in 17 ways to show that it notices |
+| Rust | `cargo run --release -p tp -- demo split --backend sim --controls --finish` | the logic, with directories in place of machines. Everything says **SIMULATED**; it proves nothing about Virtax |
+| a GitHub account | fork it, keep the fork public, open *Actions* → **live** → *Run workflow* | everything on **real Virtax**, on a free runner. The evidence here was made this way |
+| a Linux server | the steps below | everything on **real Virtax**, on your own computer |
 
 ### On your own Linux server
 
@@ -104,9 +118,10 @@ You need x86-64, Ubuntu, `/dev/kvm`, a kernel of 6.17 or later, 8 GiB of memory,
 password, and Secure Boot off. Ubuntu 26.04 has such a kernel, and is what all of this was tried on. On 24.04,
 `sudo apt install linux-generic-hwe-24.04` and a restart should bring one. No Virtax license and no API key are needed.
 
-**Use a server you can wipe afterwards.** The script installs Virtax, Docker and a kernel module and changes network settings, and
-there is no way back but a new install. **Close every port but SSH to the outside**: the script starts an image registry without a
-password on port 5000, and Virtax listens on ports of its own.
+> [!WARNING]
+> **Use a server you can wipe afterwards.** The script installs Virtax, Docker and a kernel module and changes network settings, and
+> there is no way back but a new install. **Close every port but SSH to the outside**: the script starts an image registry without a
+> password on port 5000, and Virtax listens on ports of its own.
 
 ```sh
 uname -r; ls -l /dev/kvm; df -h /var/lib             # is this computer fit for it?
@@ -121,26 +136,11 @@ cargo run --release -p tp -- selftest                # T01 to T10, about 5 minut
 cargo run --release -p tp -- demo split --controls --finish
 ```
 
-Each run ends with the path of a page, `runs/<run>/report.html`. It is one file and needs no network.
+Each run ends with the path of a page, `runs/<run>/report.html`. It is one file and needs no network. `lab/up.sh` does what Virtax's own guide
+does and adds the guest image and the guest service of this project. If the server is not fit, it says why before it changes anything.
 
-`lab/up.sh` does what Virtax's own guide does (`install-vx.sh`, then `virtax-install up` with a file for one host) and adds the
-guest image and the guest service of this project. If the server is not fit, it says why before it changes anything.
-
-### Without a server
-
-Fork this repository, keep the fork public, open *Actions*, choose **live** and press *Run workflow*. The runner of a public
-repository has KVM, a new enough kernel, 4 CPUs and enough disk. It becomes a cluster and runs everything below on real Virtax.
-That is how the evidence here was made. A private repository gets a smaller runner, 2 CPUs and 7 GiB. The workflow makes room on it
-first; it works there too, and uses the minutes of the account.
-
-### Without virtual machines at all
-
-```sh
-cargo run --release -p tp -- demo split --backend sim --controls --finish
-```
-
-This needs only Rust. Directories stand in for machines, and everything it prints and writes says **SIMULATED**. It shows the
-logic and proves nothing about Virtax.
+`./verify.sh --rust` adds the Rust tests, and `./verify.sh --live` the checks on a cluster. A private fork gets a smaller runner, 2 CPUs and 7 GiB; the workflow works there too, and uses the
+minutes of the account.
 
 ## For judges: break it yourself
 
@@ -152,42 +152,33 @@ cargo run --release -p tp -- challenge --rounds 3
 ```
 
 **Be the agent.** You get the same six tools as the agent. Write wrong code, restart the queue, process deliveries with a bad build,
-in any order. Then `submit`, and see whether it understands what you did.
+in any order. Then `submit`, and see whether it understands what you did. This is what the film shows.
 
 ```sh
 cargo run --release -p tp -- break --model script
 ```
 
-**A real model.** This fetches an open model and serves it on the same computer. Nothing is planted; the agent fails by itself or
-does not.
-
-```sh
-lab/model.sh && cargo run --release -p tp -- run --all --depth 2 --tries 6 --finish --clean
-```
-
-For a fixed set of 10 or 20 seeds, follow the [study protocol](docs/real-recovery.md).
-Normal recovery examines two living saves by default. `--all` studies every selected save after a failure,
-even after handoff. Limit it with `--depth`. `--tokens` caps each attempt and `--search-budget` caps
-output tokens separately for the search and the fresh retry baseline (default 400,000 each).
-
-Any server with OpenAI's chat interface works too (`TP_MODEL_URL`, `TP_MODEL_KEY`), and so does Claude
-(`--model claude:<model>` with `ANTHROPIC_API_KEY`).
-
-**Take a save away.** `--without S2,S3` hides the best saves before the search. It has to find another way, or say that there is none.
+**Take a save away.** `--without` hides the best saves before the search. It has to find another way, or say that there is none.
 
 ```sh
 cargo run --release -p tp -- demo split --without S2 --finish
 ```
 
-**Do not trust our program.** The claim with nothing but Virtax's own command line, and the journals checked by a Python script that
-shares no code with us. It also falsifies them in 17 ways, to show that it notices.
+**Do not trust our program.** The claim with nothing but Virtax's own command line, and the journals checked by a Python script that shares no code with us.
 
 ```sh
 lab/two-forks.sh
 python3 evidence/check.py && python3 evidence/check.py --tamper
 ```
 
-### The failures it can plant
+**A real model, nothing planted.** This fetches an open model and serves it on the same computer.
+
+```sh
+lab/model.sh && cargo run --release -p tp -- run --all --depth 2 --tries 6 --finish --clean
+```
+
+<details>
+<summary><b>The eleven failures it can plant</b></summary>
 
 | `tp demo …` | What the agent does | Right answer |
 |---|---|---|
@@ -203,6 +194,21 @@ python3 evidence/check.py && python3 evidence/check.py --tamper
 | `quiet` | a wrong rule while the queue is empty | the thinking. **A disk snapshot does just as well here; you do not need this** |
 | `files-only` | a wrong rule before anything was handled | the thinking. **Git does just as well here; you do not need this** |
 
+</details>
+
+<details>
+<summary><b>Other models, and limits for the search</b></summary>
+
+Any server with OpenAI's chat interface works (`TP_MODEL_URL`, `TP_MODEL_KEY`), and so does Claude
+(`--model claude:<model>` with `ANTHROPIC_API_KEY`).
+
+Normal recovery examines two living saves by default. `--all` studies every selected save after a failure,
+even after handoff. Limit it with `--depth`. `--tokens` caps each attempt and `--search-budget` caps
+output tokens separately for the search and the fresh retry baseline (default 400,000 each).
+For a fixed set of 10 or 20 seeds, follow the [study protocol](docs/real-recovery.md).
+
+</details>
+
 ## What this does not show
 
 - **One kind of task.** A small Rust program and a queue with its data in memory. Another task may give other counts.
@@ -215,10 +221,23 @@ python3 evidence/check.py && python3 evidence/check.py --tamper
 - **It can cost more than starting over.** The page of every run says what was spent. Where nothing lives in memory, use Git.
 - If the computer under the cluster restarts, begin a new run ([Virtax issue 2966](https://github.com/boxd-sh/virtax/issues/2966)).
 
+## How it is built
+
+Rust, with `unsafe` forbidden in the whole workspace. Every event is on disk in a journal before the next step begins, and the pages, counts and tables are made from the journals alone.
+
+| Where | What |
+|---|---|
+| [`crates/tp`](crates/tp) | the controller: saves, copies, the search, the gates, the report |
+| [`crates/guest`](crates/guest), [`crates/contract`](crates/contract) | the service inside the machine, and what it and the host say to each other |
+| [`lab/`](lab) | a computer becomes a one-node cluster; the model; the study |
+| [`evidence/`](evidence/README.md) | every journal and page, and `check.py`, which shares no code with the program |
+| [`docs/`](docs) | [how it works](docs/how-it-works.md), [measurements](docs/measurements.md), [the study](docs/real-recovery.md), [what else is there](docs/rivals.md), [the plan it was built from, page by page](docs/fieldbook-check.md) |
+| [`demo/`](demo/README.md) | the film, and everything needed to make it again |
+
 ## What was built during the event
 
 Everything in this repository, from the first commit on 29 December 2026: the guest service, the controller, the checks, the
-report, the scripts that turn a computer into a cluster, and the workflows. It stands on Virtax 0.1.26 and its Rust SDK, Redis, and
+report, the scripts that turn a computer into a cluster, the workflows and the film. It stands on Virtax 0.1.26 and its Rust SDK, Redis, and
 the crates in `Cargo.toml`. The typeface of the report is Overpass (its license is beside it).
 
 Work that was there before and is close to this:
@@ -230,4 +249,4 @@ Work that was there before and is close to this:
 - The projects lumuti118/virtax-probe and agadape/virtax-hackathon wrote down what goes wrong when Virtax is brought up on a
   small computer. That saved us hours.
 
-MIT license.
+MIT [license](LICENSE).
