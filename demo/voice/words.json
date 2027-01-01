@@ -1581,8 +1581,8 @@
 "timed": 14
 },
 "g5": {
-"text": "But it doesn't always work. Of seven runs like this one, two were rescued. Every run is published.",
-"dur": 6.056,
+"text": "But it doesn't always work. Of ten runs like this one, two were rescued. Every run is published.",
+"dur": 5.931,
 "words": [
 [
 "But",
@@ -1609,52 +1609,52 @@
 1.68
 ],
 [
-"seven",
+"ten",
 1.92
 ],
 [
 "runs",
-2.4
+2.32
 ],
 [
 "like",
-2.8
+2.72
 ],
 [
 "this",
-2.96
+2.88
 ],
 [
 "one,",
-3.2
+3.12
 ],
 [
 "two",
-3.52
+3.44
 ],
 [
 "were",
-3.76
+3.68
 ],
 [
 "rescued.",
-3.92
+3.84
 ],
 [
 "Every",
-4.64
+4.48
 ],
 [
 "run",
-4.88
+4.8
 ],
 [
 "is",
-5.2
+5.04
 ],
 [
 "published.",
-5.36
+5.28
 ]
 ],
 "timed": 18

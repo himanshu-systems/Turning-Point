@@ -25,10 +25,10 @@ and the whole Point. In `split-1822b1` the best save was taken away first. `hope
 runner with 2 CPUs and 7 GiB: 33 journals, 2116 checks. The journals were taken out of that job's log. The pages and the tally were made
 from them with the present program. This is the run that the film shows.
 
-## `natural/`: the study of ten runs of a real model, 7 of 10 so far
+## `natural/`: the study of ten runs of a real model
 
-**Not finished.** The seeds 301 to 310 and all limits were fixed before the first run ([`plan.json`](natural/plan.json)). Seven have ended:
-2 rescued, 5 not. [`study.md`](natural/study.md) lists 307, 309 and 310 as missing until they are done. Every one is added here, rescued or not.
+The seeds 301 to 310 and all limits were fixed before the first run ([`plan.json`](natural/plan.json)). All ten agents failed by themselves:
+**2 were rescued, 8 were not.** Every run that was started is here, rescued or not.
 
 | File | What it is |
 |---|---|
@@ -39,7 +39,7 @@ from them with the present program. This is the run that the film shows.
 
 [Run 52971358779](https://github.com/himanshu-systems/Virtax/actions/runs/52971358779), of commit `cbf5fc2`, has the seeds 301 to 305, each on
 its own runner with 2 CPUs and 7.7 GiB, and [run 53009156397](https://github.com/himanshu-systems/Virtax/actions/runs/53009156397), of commit `df916eb`, the others, with
-4 CPUs and 15.6 GiB. Both on 31 December 2026, with the same program, the same `Qwen3.5-4B` (Q4_K_M) and the same limits. 301, 303 and 304 were stopped after five hours, in the middle
+4 CPUs and 15.6 GiB. Both on 31 December 2026, with the same program, the same `Qwen3.5-4B` (Q4_K_M) and the same limits. 301, 303, 304 and 310 were stopped after five hours, in the middle
 of the search, so their journals end there. [What the runs show](../docs/real-recovery.md).
 [One of them, step by step](../docs/real-recovery-case-study.md).
 

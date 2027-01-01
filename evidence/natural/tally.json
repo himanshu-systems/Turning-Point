@@ -205,6 +205,40 @@
       "try_tokens": 25590
     },
     {
+      "run": "natural-000133",
+      "mode": "LIVE",
+      "model": "qwen3.5-4b (requested), temperature 0.7",
+      "scripted": false,
+      "planted": null,
+      "ended": "its turns are used up",
+      "valid": true,
+      "cut": false,
+      "machine": "alive",
+      "machine_broke": false,
+      "code_right": false,
+      "passed": false,
+      "status": "NO_RECOVERY",
+      "headline": "Not separable: these counts do not say.",
+      "handed": null,
+      "finished": null,
+      "base": "S8",
+      "keep": {
+        "passed": 0,
+        "of": 6
+      },
+      "reset": {
+        "passed": 0,
+        "of": 6
+      },
+      "over": {
+        "passed": 0,
+        "of": 6
+      },
+      "spoiled": 0,
+      "run_tokens": 3496,
+      "try_tokens": 111219
+    },
+    {
       "run": "natural-000134",
       "mode": "LIVE",
       "model": "qwen3.5-4b (requested), temperature 0.7",
@@ -237,32 +271,100 @@
       "spoiled": 0,
       "run_tokens": 1514,
       "try_tokens": 16799
+    },
+    {
+      "run": "natural-000135",
+      "mode": "LIVE",
+      "model": "qwen3.5-4b (requested), temperature 0.7",
+      "scripted": false,
+      "planted": null,
+      "ended": "its turns are used up",
+      "valid": true,
+      "cut": false,
+      "machine": "alive",
+      "machine_broke": false,
+      "code_right": false,
+      "passed": false,
+      "status": "NO_RECOVERY",
+      "headline": "Not separable: these counts do not say.",
+      "handed": null,
+      "finished": null,
+      "base": "S8",
+      "keep": {
+        "passed": 0,
+        "of": 6
+      },
+      "reset": {
+        "passed": 0,
+        "of": 6
+      },
+      "over": {
+        "passed": 0,
+        "of": 6
+      },
+      "spoiled": 0,
+      "run_tokens": 4944,
+      "try_tokens": 62935
+    },
+    {
+      "run": "natural-000136",
+      "mode": "LIVE",
+      "model": "qwen3.5-4b (requested), temperature 0.7",
+      "scripted": false,
+      "planted": null,
+      "ended": "its turns are used up",
+      "valid": true,
+      "cut": true,
+      "machine": "alive",
+      "machine_broke": false,
+      "code_right": false,
+      "passed": false,
+      "status": "CANCELLED",
+      "headline": "no diagnosis",
+      "handed": null,
+      "finished": null,
+      "base": "S6",
+      "keep": {
+        "passed": 0,
+        "of": 6
+      },
+      "reset": {
+        "passed": 0,
+        "of": 6
+      },
+      "over": {
+        "passed": 0,
+        "of": 0
+      },
+      "spoiled": 0,
+      "run_tokens": 4022,
+      "try_tokens": 79415
     }
   ],
-  "began": 7,
-  "valid": 7,
+  "began": 10,
+  "valid": 10,
   "passed": 0,
-  "failed": 7,
+  "failed": 10,
   "machine_broke": 0,
   "code_right_but_machine_broke": 0,
   "without_model": 0,
   "with_model": 2,
-  "nothing": 5,
-  "cut": 3,
+  "nothing": 8,
+  "cut": 4,
   "keep": {
     "passed": 1,
-    "of": 40
+    "of": 58
   },
   "reset": {
     "passed": 1,
-    "of": 40
+    "of": 58
   },
   "over": {
     "passed": 0,
-    "of": 24
+    "of": 36
   },
   "reset_better": 1,
   "keep_better": 1,
-  "level": 5,
+  "level": 8,
   "sign_test": 1.0
 }

@@ -75,10 +75,10 @@ numbers do not say](evidence/resources/summary.md).
 How long a Point holds the program still was measured with a program in the machine that speaks every millisecond. It fell
 silent for 37 ms and, in another job, 149 ms with 2 CPUs; for 32 and 47 ms with 4.
 
-**A real model on real Virtax, nothing planted: real failures, and real rescues.** The study of ten runs, the seeds 301 to 310, is still
-running. In the 7 that have ended, every agent failed by itself, four of them with all 5 public tests passed. **2 of the 7 were rescued**: 68 of 68 unseen cases, five gates,
-all 12 deliveries. One was rescued with the old conversation, one with a clean one, after 24 and 14 minutes. **5 were not**, and nothing was handed back. It takes many tries: 3 of 132
-from the saves passed, and 0 of 24 fresh starts. [One rescue, step by step](docs/real-recovery-case-study.md), [all the runs](docs/real-recovery.md).
+**A real model on real Virtax, nothing planted: real failures, and real rescues.** In a study of ten runs, the seeds
+301 to 310, every agent failed by itself, four of them with all 5 public tests passed. **2 of the 10 were rescued**: 68 of 68 unseen cases, five gates,
+all 12 deliveries. One was rescued with the old conversation, one with a clean one, after 24 and 14 minutes. **8 were not**, and nothing was handed back. It takes many tries: 3 of 198
+from the saves passed, and 0 of 36 fresh starts. [One rescue, step by step](docs/real-recovery-case-study.md), [all the runs](docs/real-recovery.md).
 
 **Three trial runs before it, with fewer tries: 3 failures, 0 of 3 rescued.** The same small open model, `Qwen3.5-4B` (Q4_K_M), beside the
 cluster on 2 CPUs. In two of the runs its code passed all 5 public tests, and 52 and 53 of 68 unseen cases. What was left wrong are rules
@@ -86,7 +86,7 @@ that the README of the task states and no public test covers. None of 11 further
 conversation, 0 of 6 with a clean one), nor did 3 fresh starts, so **nothing was handed back**. Two of the three were
 stopped at 75 minutes, before they had made all their tries. [All of it, and why](docs/real-recovery.md#what-three-runs-showed).
 
-**Not measured yet: how often this rescues a real agent.** Seven runs do not say,
+**Not measured yet: how often this rescues a real agent.** Ten runs do not say,
 and one small model never will. In the simulator, `gemma-4-12b` did the task by itself in 3 of 3 runs, `gpt-oss-20b` in 3 of 4, and `gemma-4-e2b` failed 3 of 3, with
 none of its 36 further tries passing.
 

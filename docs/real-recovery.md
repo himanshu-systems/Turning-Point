@@ -1,28 +1,28 @@
 # Natural recovery study
 
-**Status: 7 of the 10 runs have ended** ([workflow `study`](../.github/workflows/study.yml), the seeds 301 to 310). All seven agents failed by themselves. **Two were rescued, five
+**Status: finished, ten runs of ten** ([workflow `study`](../.github/workflows/study.yml), the seeds 301 to 310). All ten agents failed by themselves. **Two were rescued, eight
 were not.** Three pilot runs before it, with fewer tries, failed too, and none of those was rescued.
 
-## The study so far: 7 of 10
+## The study: ten runs
 
-Counted from the journals by `lab/study.py`: [study.md](../evidence/natural/study.md), and [as a page](../evidence/natural/tally.html). The three that are missing are the ones that take
-longest, so this is not a fair sample of the ten.
+Counted from the journals by `lab/study.py`: [study.md](../evidence/natural/study.md), and [as a page](../evidence/natural/tally.html). Every run that was
+started is there.
 
 | Measured | Result |
 |---|---|
-| Runs ended | 7 of 10 |
-| Did the job by itself | 0 of 7 |
-| Failed by itself | 7 of 7, four of them with 5 of 5 public tests passed |
-| Rescued, handed over and finished right | **2 of 7** |
+| Runs ended | 10 of 10 |
+| Did the job by itself | 0 of 10 |
+| Failed by itself | 10 of 10, four of them with 5 of 5 public tests passed |
+| Rescued, handed over and finished right | **2 of 10** |
 | By KEEP / RESET / GRAFT | 1 / 1 / 0 |
-| Not rescued after all 30 tries | 2 |
-| Not rescued, the search stopped at its limit of 5 hours | 3 |
+| Not rescued after all 30 tries | 4 |
+| Not rescued, the search stopped at its limit of 5 hours | 4 |
 | Failures of Virtax or of the model's server | 0 |
-| KEEP tries that passed, all saves | 2 of 66 |
-| RESET tries that passed, all saves | 1 of 66 |
-| Fresh starts from S0 that passed | 0 of 24 |
+| KEEP tries that passed, all saves | 2 of 99 |
+| RESET tries that passed, all saves | 1 of 99 |
+| Fresh starts from S0 that passed | 0 of 36 |
 | Median time from the failure to a verified machine | 19.1 minutes (14.0 and 24.1) |
-| Tokens read / written | 2,854,528 / 244,209 |
+| Tokens read / written | 5,793,845 / 514,467 |
 
 | Seed | Its own run | Unseen cases | What was wrong | Rescued by |
 |---|---|---|---|---|
@@ -32,10 +32,13 @@ longest, so this is not a fair sample of the ten.
 | [304](../evidence/natural/natural-000130/report.html) | 3 of 5, out of turns | 46 of 68 | did not know an item again; took `+5` for a number | no: stopped after 16 tries |
 | [305](../evidence/natural/natural-000131/report.html) | 5 of 5, handed in with 8 deliveries waiting | 59 of 68 | took `+5` for a number | **RESET, the 3rd try**: [step by step](real-recovery-case-study.md) |
 | [306](../evidence/natural/natural-000132/report.html) | 5 of 5, handed in | 58 of 68 | `CONFLICT`, `+5`, and units of 64 bits | no: 30 tries failed |
+| [307](../evidence/natural/natural-000133/report.html) | 1 of 5, out of turns | 46 of 68 | refused deliveries that are right | no: 30 tries failed |
 | [308](../evidence/natural/natural-000134/report.html) | 5 of 5, handed in | 59 of 68 | `CONFLICT` and `+5` | no: 30 tries failed |
+| [309](../evidence/natural/natural-000135/report.html) | 3 of 5, out of turns | 52 of 68 | `CONFLICT`, `+5`, and units of 64 bits | no: 30 tries failed |
+| [310](../evidence/natural/natural-000136/report.html) | 1 of 5, out of turns | 45 of 68 | refused deliveries that are right; crashes on large units | no: stopped after 18 tries |
 
 **What the two rescued runs have in common:** their code broke one rule. The code of the others broke two or more, or did not get through the public tests, and no try got all of it right. That is
-seven runs, seen afterwards, so it is an observation and not a rule. In all seven the machine was still alive: none of these agents lost the queue, so
+ten runs, seen afterwards, so it is an observation and not a rule. In all ten the machine was still alive: none of these agents lost the queue, so
 nothing here shows what saving memory is worth. That is shown by [the planted failures](../README.md#what-was-measured).
 
 The model file is the same as in the pilot. Each run had a GitHub runner of its own, without a graphics card, with the cluster and the model side by side: 2 CPUs and 7.7 GiB for the seeds

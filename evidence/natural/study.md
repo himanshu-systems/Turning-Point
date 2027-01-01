@@ -1,28 +1,28 @@
 # Live Virtax · natural agent runs
 
 Model requested: local:qwen3.5-4b. Planned runs: 10.
-Initial passes: 0. Verified rescues: 2 of the 7 runs that failed.
-Stopped by the time limit while searching, counted as not rescued: 3. Invalid runs: 0. Missing runs: 3. Invalid trials: 0.
+Initial passes: 0. Verified rescues: 2 of the 10 runs that failed.
+Stopped by the time limit while searching, counted as not rescued: 4. Invalid runs: 0. Missing runs: 0. Invalid trials: 0.
 Median time to verified handoff (ms): 1143112.5.
 
 | Measured | Result |
 |---|---|
-| Runs planned / begun | 10 / 7 |
+| Runs planned / begun | 10 / 10 |
 | Did the job by itself | 0 |
-| Failed by itself | 7 |
+| Failed by itself | 10 |
 | Rescued, handed over and finished right | 2 |
 | Rescued by KEEP | 1 |
 | Rescued by RESET | 1 |
 | Rescued by GRAFT | 0 |
 | Rescued by AS_IS | 0 |
-| Not rescued after all tries | 2 |
-| Not rescued: the search was stopped by the time limit | 3 |
+| Not rescued after all tries | 4 |
+| Not rescued: the search was stopped by the time limit | 4 |
 | Invalid: the agent was stopped, or a machine or the model's server failed | 0 |
-| KEEP tries at the newest living save that passed | 1 of 40 |
-| RESET tries at the newest living save that passed | 1 of 40 |
-| Fresh starts that passed | 0 of 24 |
+| KEEP tries at the newest living save that passed | 1 of 58 |
+| RESET tries at the newest living save that passed | 1 of 58 |
+| Fresh starts that passed | 0 of 36 |
 | Median time to a verified handoff | 19.1 min |
-| Tokens read / written | 2,854,528 / 244,209 |
+| Tokens read / written | 5,793,845 / 514,467 |
 
 KEEP and RESET show preliminary passes at the newest living save. Fresh starts from S0. A dash means no valid trials.
 
@@ -34,22 +34,22 @@ KEEP and RESET show preliminary passes at the newest living save. Fresh starts f
 | [304](natural-000130/journal.jsonl) | stopped | 0/6 | 0/6 | — | — |
 | [305](natural-000131/journal.jsonl) | rescued | 0/6 | 1/6 | 0/6 | RESET |
 | [306](natural-000132/journal.jsonl) | unrecovered | 0/6 | 0/6 | 0/6 | — |
-| 307 | missing | — | — | — | — |
+| [307](natural-000133/journal.jsonl) | unrecovered | 0/6 | 0/6 | 0/6 | — |
 | [308](natural-000134/journal.jsonl) | unrecovered | 0/6 | 0/6 | 0/6 | — |
-| 309 | missing | — | — | — | — |
-| 310 | missing | — | — | — | — |
+| [309](natural-000135/journal.jsonl) | unrecovered | 0/6 | 0/6 | 0/6 | — |
+| [310](natural-000136/journal.jsonl) | stopped | 0/6 | 0/6 | — | — |
 
 ## Total tokens across all runs
 
-- agent cached: 111360
-- agent input: 127689
-- agent output: 16389
-- fresh cached: 467422
-- fresh input: 488278
-- fresh output: 53650
-- search cached: 1943709
-- search input: 2186174
-- search output: 169340
+- agent cached: 178585
+- agent input: 200732
+- agent output: 28851
+- fresh cached: 700691
+- fresh input: 739431
+- fresh output: 85168
+- search cached: 4269650
+- search input: 4774327
+- search output: 391391
 
 ## Verified recoveries
 

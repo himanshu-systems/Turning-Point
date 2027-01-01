@@ -18,8 +18,8 @@ Read this first. The rest of the page is the better news.
 
 | Page | Asked | Why it is open |
 |---|---|---|
-| U4, 28, 35 | 10 to 20 runs of a real agent, and the ones that failed by themselves rescued | the study of ten is still running, with a small open model on real Virtax. 7 of 10 have ended: all failed by themselves, [2 were rescued](real-recovery-case-study.md) and [5 were not](real-recovery.md). Of 3 trial runs before it, with fewer tries, [none was](real-recovery.md#what-three-runs-showed) |
-| U5, 38 | "rescued / failed runs tried", KEEP and RESET per save of a real model | trial runs: 0 of 3 rescued, KEEP 0 of 5 tries, RESET 0 of 6. The study so far: 2 of 7, KEEP 2 of 66, RESET 1 of 66, per save in the [journals](../evidence/natural/study.md). Too few to say how often this helps. **No rate of ours does** |
+| U4, 28, 35 | 10 to 20 runs of a real agent, and the ones that failed by themselves rescued | the study of ten is finished, with a small open model on real Virtax: all ten failed by themselves, [2 were rescued](real-recovery-case-study.md) and [8 were not](real-recovery.md). Of 3 trial runs before it, with fewer tries, [none was](real-recovery.md#what-three-runs-showed) |
+| U5, 38 | "rescued / failed runs tried", KEEP and RESET per save of a real model | trial runs: 0 of 3 rescued, KEEP 0 of 5 tries, RESET 0 of 6. The study of ten: 2 of 10, KEEP 2 of 99, RESET 1 of 99, per save in the [journals](../evidence/natural/study.md). Too few to say how often this helps. **No rate of ours does** |
 | U4, 28, 31 | a second person installs it from the README | nobody has yet. A new clone was built and run here, and every `live` job starts from an empty computer |
 | U5, 35 | save and fork times of the team's own server | the times in the README are those of a GitHub runner |
 | 31 | who did what, the Discord channel, handing in | for the team |
