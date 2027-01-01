@@ -4,16 +4,4 @@
 *.gguf
 .env
 __pycache__/
-/video/node_modules
-/video/out
-/video/voice
-/film/node_modules
-/film/renders
-/film/voice/lines
-/film/raw/*
-!/film/raw/clips.json
-!/film/raw/pub
-/film/raw/pub/*
-!/film/raw/pub/fonts
-!/film/raw/pub/*.png
 /demo/work

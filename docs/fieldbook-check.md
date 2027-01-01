@@ -113,7 +113,7 @@ Read this first. The rest of the page is the better news.
 | 26 | T01 to T10 | live | `selftest.json` |
 | 27 | caps, and no half pair | sim | a pair begins only if both fit into the tokens left |
 | 28 | gates G0 to G2 | live / open | with a script as the model. With a real one: see the top |
-| 29 | the recording plan | other | a film of 3 minutes with the program recorded on real Virtax, [demo/](../demo/README.md). Two earlier films were made as code from the records, [film/](../film/README.md) and [video/](../video/README.md). [video.md](video.md) is the script for a live recording |
+| 29 | the recording plan | other | a film of 3 minutes with the program recorded on real Virtax, [demo/](../demo/README.md). |
 | 30 | a judge picks, changes the seed, or takes a save away | live | `challenge`, `--seed`, `--without` |
 | 31 | pins, licenses, what was there before, cleanup | done | base images by digest, `Cargo.lock`, README, `tp gc` |
 | 35 | everything needed to check it without a key | done | `evidence/` |

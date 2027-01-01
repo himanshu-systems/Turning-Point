@@ -8,7 +8,9 @@ No checkpoint contains both the working code and the queue.
 Turning Point combines the code from save 6 with the running machine from save 2, verifies the result
 in isolated [Virtax](https://github.com/boxd-sh/virtax) forks and returns a working machine without another model call.
 
-[Run it](#run-it) · [Verify the evidence](evidence/README.md) · [Natural recovery study](docs/real-recovery.md) · [Architecture](docs/how-it-works.md)
+[Watch the film](https://youtu.be/iAjloCT_qpo) · [Run it](#run-it) · [Verify the evidence](evidence/README.md) · [Natural recovery study](docs/real-recovery.md) · [Architecture](docs/how-it-works.md)
+
+[![The demo film, 3 minutes: 5 of 5 tests passed, 8 deliveries gone](demo/thumbnail.jpg)](https://youtu.be/iAjloCT_qpo)
 
 ![A run where the agent lost the queue first and found the right code later. The code of save 6 is put into the living machine of save 2.](docs/split.png)
 
@@ -28,7 +30,7 @@ After every action of the agent, the machine and the conversation are saved toge
 4. **Five gates**, on three fresh copies, decide whether anything is handed back.
 5. **It says what broke:** the machine, the thinking, both, or neither. If the counts do not separate them, it says that instead.
 
-The failed run stays as it was. **[The demo film](demo/README.md)**, 3 minutes, was recorded on real Virtax. [How it works](docs/how-it-works.md) has the details, [what else is there](docs/rivals.md) compares it
+The failed run stays as it was. **[The demo film](https://youtu.be/iAjloCT_qpo)**, 3 minutes, was recorded on real Virtax; [what is recorded in it and what is drawn](demo/README.md). [How it works](docs/how-it-works.md) has the details, [what else is there](docs/rivals.md) compares it
 with other projects, and [the fieldbook, page by page](docs/fieldbook-check.md) holds this repository against the plan it was built from.
 
 ## What was measured

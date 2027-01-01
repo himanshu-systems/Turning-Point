@@ -1,6 +1,6 @@
 # The demo film
 
-**[Watch it](Turning-Point.mp4)**: 3 minutes, 1920 × 1080, 30 pictures a second, with [captions](Turning-Point.srt). [The script](script.md) has every line with its time, and says
+**[Watch it on YouTube](https://youtu.be/iAjloCT_qpo)**, or take [the file](Turning-Point.mp4): 3 minutes, 1920 × 1080, 30 pictures a second, with [captions](Turning-Point.srt). [The script](script.md) has every line with its time, and says
 for each picture where it comes from.
 
 Eight deliveries wait in the memory of a running machine. An agent restarts the service, repairs the code, and all tests pass. The film follows one of the eight,
@@ -36,6 +36,7 @@ the script and the sound take their times from there.
 | `voice/` | the words, the voice, and when each word is said (a second program listens to it) |
 | `sound/` | the music and all sounds, computed in numpy, and the mix |
 | `compose.py` | puts recordings on the display, with camera, light, labels and clock |
+| `thumb.py` | renders [the thumbnail](thumbnail.jpg), a drawn picture, in Blender: `thumb.py thumbnail.jpg 1920 72` |
 | `make.sh` | everything after the recordings and the 3D shots, in order |
 | `peek.py`, `check.py`, `heard.py` | look at single seconds; measure the finished film (length, loudness, black or still pictures); listen to it and compare it with the script |
 
