@@ -28,7 +28,7 @@ After every action of the agent, the machine and the conversation are saved toge
 4. **Five gates**, on three fresh copies, decide whether anything is handed back.
 5. **It says what broke:** the machine, the thinking, both, or neither. If the counts do not separate them, it says that instead.
 
-The failed run stays as it was. There is [a film of 3 minutes](film/README.md), made from the records of these runs. [How it works](docs/how-it-works.md) has the details, [what else is there](docs/rivals.md) compares it
+The failed run stays as it was. **[The demo film](demo/README.md)**, 3 minutes, was recorded on real Virtax. [How it works](docs/how-it-works.md) has the details, [what else is there](docs/rivals.md) compares it
 with other projects, and [the fieldbook, page by page](docs/fieldbook-check.md) holds this repository against the plan it was built from.
 
 ## What was measured
