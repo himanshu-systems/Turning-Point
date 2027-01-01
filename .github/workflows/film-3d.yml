@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [shot_a 195-203, shot_a 204-212, shot_a 213-221, shot_a 222-230, shot_a 231-239, shot_a 240-248, shot_a 249-257, shot_a 258-266, shot_a 267-275, shot_a 276-284, shot_a 285-293, shot_a 294-302, shot_a 303-311, shot_a 312-320, shot_a 321-329]
+        part: [shot_a 0-35, shot_a 36-71, shot_a 72-107, shot_a 108-143, shot_a 144-179, shot_a 180-215, shot_a 216-251, shot_a 252-287, shot_a 288-323, shot_a 324-329, shot_b 0-35, shot_b 36-71, shot_b 72-107, shot_b 108-143, shot_b 144-179, shot_b 180-215, shot_b 216-251, shot_b 252-287, shot_b 288-323, shot_b 324-359, shot_b 360-395, shot_c 0-35, shot_c 36-71, shot_c 72-107, shot_c 108-143, shot_c 144-179, shot_c 180-215, shot_c 216-251, shot_c 252-284, shot_d 0-35, shot_d 36-71, shot_d 72-107, shot_d 108-143, shot_d 144-179, shot_d 180-215, shot_d 216-251, shot_d 252-287, shot_d 288-289, shot_e 0-35, shot_e 36-71, shot_e 72-107, shot_e 108-143, shot_e 144-179, shot_e 180-189]
     runs-on: ubuntu-24.04
     timeout-minutes: 170
     steps:

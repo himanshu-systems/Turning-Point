@@ -32,7 +32,7 @@ the script and the sound take their times from there.
 | Folder or file | What it does |
 |---|---|
 | `record/` | makes the recordings |
-| `three/` | the 3D shots, in Blender's Cycles; [`film-3d.yml`](../.github/workflows/film-3d.yml) renders them on 12 build machines, and `shots.py <run id>` takes them out of the logs |
+| `three/` | the 3D shots, in Blender's Cycles; [`film-3d.yml`](../.github/workflows/film-3d.yml) renders them on build machines, and `shots.py <run id>...` takes them out of the logs |
 | `voice/` | the words, the voice, and when each word is said (a second program listens to it) |
 | `sound/` | the music and all sounds, computed in numpy, and the mix |
 | `compose.py` | puts recordings on the display, with camera, light, labels and clock |

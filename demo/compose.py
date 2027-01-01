@@ -17,6 +17,7 @@ def cam(C,t):
         v=[np.log(k[d]) if d==3 else k[d] for k in K]; s=[(v[j+1]-v[j])/(ts[j+1]-ts[j]) for j in range(len(v)-1)]; m=[0.]+[0. if s[j-1]*s[j]<=0 else 2*s[j-1]*s[j]/(s[j-1]+s[j]) for j in range(1,len(s))]+[0. if len(s)<2 else s[-1]*.5]
         h=ts[i+1]-ts[i]; u=(t-ts[i])/h; y=(2*u**3-3*u*u+1)*v[i]+(u**3-2*u*u+u)*h*m[i]+(-2*u**3+3*u*u)*v[i+1]+(u**3-u*u)*h*m[i+1]; out.append(float(np.exp(y) if d==3 else y))
     return tuple(out)
+def push(t): return 1+.045*ease((t-8.5)/4.1)*(1-ease((t-12.5)/2.2)) if t<15 else 1.   # one slow push on receipt 05, through the cut from the drawn row to the live one
 @functools.lru_cache(8)
 def idx(s): return np.load(f'{WORK}/clips/{s}/idx.npy')
 @functools.lru_cache(3)
@@ -64,7 +65,7 @@ def glow():
     if GLOW is None: l=np.zeros((60,RW),np.float32); l[30,1775:2455]=np.sin(np.pi*np.linspace(0,1,680))**.5; GLOW=cv2.GaussianBlur(l,(0,0),1.1)*2.1+cv2.GaussianBlur(l,(0,0),9)*5
     return GLOW
 def recording(sc,f):
-    t=f/FPS; cx,cy,w=cam(sc['C'],t); z=W/w; a,still,k=src(sc,t); im=pic(sc['src'],k); M=lit(sc,t)
+    t=f/FPS; cx,cy,w=cam(sc['C'],t); w/=push(t); z=W/w; a,still,k=src(sc,t); im=pic(sc['src'],k); M=lit(sc,t)
     SS=2 if z<1.05 else 1; pl=plate(); ph,pw=pl.shape[:2]; s=RW/(.76*pw); ox,oy=-.12*pw*s,(-(ph/2-.03*pw)*s+RH/2)
     A=lambda sx,tx,ty,q=1: np.array([[z*sx*q,0,((tx-cx)*z+W/2)*q+(q-1)/2+(z*sx*q-1)/2*(sx!=1)],[0,z*sx*q,((ty-cy)*z+HT/2)*q+(q-1)/2+(z*sx*q-1)/2*(sx!=1)]],np.float64)
     if cx-w/2<20 or cx+w/2>RW-20 or cy-w*9/32<20 or cy+w*9/32>RH-20:
@@ -102,7 +103,8 @@ def frame(f):
     for n,(s,c) in THREE.items():
         i=f-round(s*FPS)
         if 0<=i<c: 
-            o=shot(n,i,c)
+            o=shot(n,i,c); z=push(t)
+            if n=='a' and z>1.0005: o=cv2.warpAffine(o,np.float32([[z,0,960*(1-z)],[0,z,540*(1-z)]]),(W,HT),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
             if n in NOTE: k=ease((t-s-.6)/.6)*ease((s+c/30-t)/.5); o[900:]*=1-.72*k*np.clip((np.arange(900,HT)-900)/90,0,1)[:,None,None]; put(o,text(NOTE[n],20),78,1000,(196,204,199),k)
     if o is None:
         for sc in SCENES:

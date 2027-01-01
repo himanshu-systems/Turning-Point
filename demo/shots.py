@@ -17,7 +17,7 @@ for run in sys.argv[1:]:
             if b<lo or a>hi: K.append((a,b,p))
             elif a<lo:
                 q=p[:-4]+f'-{lo-1:04d}.mkv'; K.append((a,lo-1,q))
-                if not os.path.exists(q): subprocess.run(['ffmpeg','-y','-v','error','-i',p,'-frames:v',str(lo-a),'-c:v','libx264','-qp','0','-preset','fast','-pix_fmt','yuv444p10le',q],check=True)
+                if not os.path.exists(q): subprocess.run(['ffmpeg','-y','-v','error','-i',p,'-frames:v',str(lo-a),'-c:v','libx265','-preset','medium','-x265-params','crf=6:log-level=error','-pix_fmt','yuv444p10le',q],check=True)
         P[n]=K+L
 for n,L in P.items():
     L.sort(); o=f'{H}/shots/{n}.mkv'; assert L[0][0]==0 and all(x[1]+1==y[0] for x,y in zip(L,L[1:])),(n,L); names=''.join(f"file '{p}'\n" for *_,p in L); l=f'{H}/shots/{n}.txt'

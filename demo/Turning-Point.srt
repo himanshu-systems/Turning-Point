@@ -1,0 +1,278 @@
+1
+00:00:00,700 --> 00:00:01,940
+Every test passes.
+
+2
+00:00:01,980 --> 00:00:03,896
+The agent says it's finished.
+
+3
+00:00:04,050 --> 00:00:06,083
+So, where did eight deliveries go?
+
+4
+00:00:06,800 --> 00:00:07,880
+Follow one of them.
+
+5
+00:00:07,920 --> 00:00:09,180
+Receipt zero five.
+
+6
+00:00:09,220 --> 00:00:10,923
+Five hundred units.
+
+7
+00:00:11,450 --> 00:00:14,610
+Right now, it's waiting in the memory of a
+running machine.
+
+8
+00:00:14,650 --> 00:00:15,838
+Nowhere else.
+
+9
+00:00:16,450 --> 00:00:17,690
+This is Turning Point.
+
+10
+00:00:17,730 --> 00:00:22,010
+It's for developers who let AI agents work
+on live machines.
+
+11
+00:00:22,050 --> 00:00:25,290
+After every action, it saves the whole
+machine.
+
+12
+00:00:25,330 --> 00:00:27,817
+Files, processes, and memory.
+
+13
+00:00:28,300 --> 00:00:31,255
+I'll play the agent, so you can watch it
+go wrong.
+
+14
+00:00:32,600 --> 00:00:35,040
+First fix. Four of five tests pass.
+
+15
+00:00:35,080 --> 00:00:36,159
+Not there yet.
+
+16
+00:00:37,000 --> 00:00:38,960
+Now, a very ordinary move.
+
+17
+00:00:39,000 --> 00:00:40,633
+I restart the service.
+
+18
+00:00:41,200 --> 00:00:42,680
+Eight deliveries, gone.
+
+19
+00:00:42,720 --> 00:00:44,360
+And the agent is only told:
+
+20
+00:00:44,400 --> 00:00:46,310
+the intake was restarted.
+
+21
+00:00:46,350 --> 00:00:50,618
+I carry on. I write the right program, and
+all five tests pass.
+
+22
+00:00:50,850 --> 00:00:52,010
+So I hand it in.
+
+23
+00:00:52,050 --> 00:00:54,590
+If tests were all you had, you'd ship
+this.
+
+24
+00:00:55,000 --> 00:00:57,360
+Turning Point checks the machine as well.
+
+25
+00:00:57,400 --> 00:01:00,438
+Every save after the restart is thrown
+out.
+
+26
+00:01:01,000 --> 00:01:02,480
+But look at what's left.
+
+27
+00:01:02,520 --> 00:01:06,080
+Save two still has the deliveries, with
+the wrong code.
+
+28
+00:01:06,120 --> 00:01:09,764
+Save five has the right code, and nothing
+left to deliver.
+
+29
+00:01:10,500 --> 00:01:14,050
+So it takes the machine from one, and the
+code from the other.
+
+30
+00:01:14,200 --> 00:01:18,880
+Save two wakes up with its memory intact,
+and the right program slides in.
+
+31
+00:01:18,920 --> 00:01:22,826
+No AI is asked. It costs zero tokens.
+
+32
+00:01:23,700 --> 00:01:25,180
+Then it has to prove it.
+
+33
+00:01:25,220 --> 00:01:28,469
+Five checks, on three fresh copies of that
+machine.
+
+34
+00:01:29,200 --> 00:01:30,200
+And look at the queue.
+
+35
+00:01:30,240 --> 00:01:31,400
+The same eight receipts.
+
+36
+00:01:31,440 --> 00:01:33,473
+Zero five is back.
+
+37
+00:01:35,600 --> 00:01:37,400
+One command finishes the batch.
+
+38
+00:01:37,440 --> 00:01:38,804
+Twelve of twelve.
+
+39
+00:01:41,350 --> 00:01:43,630
+With only the files, the way Git keeps
+them,
+
+40
+00:01:43,670 --> 00:01:45,710
+the same code delivers none.
+
+41
+00:01:45,750 --> 00:01:47,630
+With only the disk, four.
+
+42
+00:01:47,670 --> 00:01:49,738
+With the memory, all twelve.
+
+43
+00:01:50,200 --> 00:01:52,240
+But I broke that one on purpose.
+
+44
+00:01:52,280 --> 00:01:55,677
+So here's a real AI model, with nothing
+planted.
+
+45
+00:01:56,400 --> 00:01:59,160
+It passed all five tests, and handed in.
+
+46
+00:01:59,200 --> 00:02:03,560
+Then Turning Point ran sixty-eight cases
+the model had never seen.
+
+47
+00:02:03,600 --> 00:02:07,241
+Nine failed. It had read plus five as a
+number.
+
+48
+00:02:07,900 --> 00:02:10,100
+This time, the machine was healthy.
+
+49
+00:02:10,140 --> 00:02:13,460
+So it copied the machine, and let the
+model try again.
+
+50
+00:02:13,500 --> 00:02:16,473
+With its old conversation, and with a
+clean one.
+
+51
+00:02:17,700 --> 00:02:18,940
+It took thirty tries.
+
+52
+00:02:18,980 --> 00:02:20,300
+Twenty-nine failed.
+
+53
+00:02:20,340 --> 00:02:21,980
+One passed all sixty-eight.
+
+54
+00:02:22,020 --> 00:02:23,289
+And one is enough.
+
+55
+00:02:24,900 --> 00:02:26,540
+But it doesn't always work.
+
+56
+00:02:26,580 --> 00:02:29,340
+Of ten runs like this one, two were
+rescued.
+
+57
+00:02:29,380 --> 00:02:31,081
+Every run is published.
+
+58
+00:02:32,100 --> 00:02:33,820
+And you don't have to trust us.
+
+59
+00:02:33,860 --> 00:02:36,540
+A separate program rechecks every record.
+
+60
+00:02:36,580 --> 00:02:38,860
+We forged them in seventeen ways.
+
+61
+00:02:38,900 --> 00:02:40,795
+It caught all seventeen.
+
+62
+00:02:44,350 --> 00:02:46,383
+So, where did eight deliveries go?
+
+63
+00:02:47,100 --> 00:02:48,820
+One restart wiped them out.
+
+64
+00:02:48,860 --> 00:02:50,854
+And save two still had them.
+
+65
+00:02:54,500 --> 00:02:55,660
+Turning Point.
